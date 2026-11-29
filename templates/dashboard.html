@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LabCore Kontrol Paneli</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark px-4 mb-4">
+    <span class="navbar-brand fw-bold">LabCore <span class="badge bg-primary ms-2">{{ session['role']|upper }}</span></span>
+    <div class="d-flex align-items-center text-white">
+        <span class="me-3 small">{{ session['full_name'] }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">Çıkış Yap</a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Ozet Kartlar -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small">Toplam Ekipman</div>
+                <div class="fs-3 fw-bold">{{ stats.total }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small">Müsait Cihaz</div>
+                <div class="fs-3 fw-bold text-success">{{ stats.available }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small">Rezerve / Kullanımda</div>
+                <div class="fs-3 fw-bold text-primary">{{ stats.checked_out }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small">Bakımda (Arızalı)</div>
+                <div class="fs-3 fw-bold text-danger">{{ stats.maintenance }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Laboratuvar Ekipman Envanteri -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-bold py-3">Laboratuvar Ekipman Envanteri</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Demirbaş Kodu</th>
+                        <th>Ekipman Adı</th>
+                        <th>Kategori</th>
+                        <th>Konum</th>
+                        <th>Durum</th>
+                        {% if session['role'] == 'student' %}
+                        <th>Rezervasyon Talebi</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in equipment_list %}
+                    <tr>
+                        <td class="fw-semibold">{{ item.asset_code }}</td>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.lab_location }}</td>
+                        <td>
+                            {% if item.status == 'available' %}
+                                <span class="badge bg-success">Müsait</span>
+                            {% elif item.status == 'reserved' %}
+                                <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                            {% elif item.status == 'checked_out' %}
+                                <span class="badge bg-primary">Kullanımda</span>
+                            {% else %}
+                                <span class="badge bg-danger">Bakımda</span>
+                            {% endif %}
+                        </td>
+                        {% if session['role'] == 'student' %}
+                        <td>
+                            {% if item.status == 'available' %}
+                            <form method="POST" action="{{ url_for('reserve_equipment', equipment_id=item.id) }}" class="d-flex gap-2">
+                                <input type="text" name="purpose" class="form-control form-control-sm" placeholder="Kullanım amacı..." required>
+                                <button type="submit" class="btn btn-primary btn-sm text-nowrap">Talep Et</button>
+                            </form>
+                            {% else %}
+                            <span class="text-muted small">Talep edilemez</span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 2. Rezervasyon ve Iade Islemleri -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-bold py-3">Rezervasyon ve Teslim/İade Kayıtları</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Öğrenci</th>
+                        <th>Ekipman</th>
+                        <th>Kullanım Amacı</th>
+                        <th>Durum</th>
+                        {% if session['role'] == 'staff' %}
+                        <th>Görevli İşlemi</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reservations %}
+                    <tr>
+                        <td>{{ r.id }}</td>
+                        <td>{{ r.student_name }}</td>
+                        <td>{{ r.asset_code }} - {{ r.equipment_name }}</td>
+                        <td>{{ r.purpose }}</td>
+                        <td>
+                            {% if r.status == 'pending' %}<span class="badge bg-warning text-dark">Beklemede</span>
+                            {% elif r.status == 'approved' %}<span class="badge bg-primary">Teslim Edildi</span>
+                            {% elif r.status == 'rejected' %}<span class="badge bg-secondary">Reddedildi</span>
+                            {% elif r.status == 'returned_ok' %}<span class="badge bg-success">Sorunsuz İade</span>
+                            {% else %}<span class="badge bg-danger">Arızalı İade</span>{% endif %}
+                        </td>
+                        {% if session['role'] == 'staff' %}
+                        <td>
+                            {% if r.status == 'pending' %}
+                            <div class="d-flex gap-1">
+                                <form method="POST" action="{{ url_for('handle_reservation', res_id=r.id, action='approve') }}">
+                                    <button class="btn btn-success btn-sm">Onayla & Teslim Et</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('handle_reservation', res_id=r.id, action='reject') }}">
+                                    <button class="btn btn-outline-danger btn-sm">Reddet</button>
+                                </form>
+                            </div>
+                            {% elif r.status == 'approved' %}
+                            <div class="d-flex flex-column gap-1">
+                                <form method="POST" action="{{ url_for('return_equipment', res_id=r.id) }}">
+                                    <input type="hidden" name="condition" value="ok">
+                                    <button class="btn btn-outline-success btn-sm w-100">Sorunsuz İade Al</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('return_equipment', res_id=r.id) }}" class="d-flex gap-1">
+                                    <input type="hidden" name="condition" value="faulty">
+                                    <input type="text" name="issue_description" class="form-control form-control-sm" placeholder="Arıza açıklaması..." required>
+                                    <button class="btn btn-danger btn-sm text-nowrap">Arızalı İade</button>
+                                </form>
+                            </div>
+                            {% else %}
+                            <span class="text-muted small">İşlem tamamlandı</span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">Henüz rezervasyon kaydı bulunmuyor.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 3. Otomatik Ariza Kayitlari (Fault Tickets) -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-bold py-3">Otomatik Arıza ve Bakım Kayıtları (Fault Tickets)</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ticket #</th>
+                        <th>Ekipman</th>
+                        <th>Konum</th>
+                        <th>Arıza Açıklaması</th>
+                        <th>Bildiren</th>
+                        <th>Durum</th>
+                        {% if session['role'] == 'technician' %}
+                        <th>Teknisyen İşlemi</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in fault_tickets %}
+                    <tr>
+                        <td class="fw-bold">#{{ t.id }}</td>
+                        <td>{{ t.asset_code }} - {{ t.equipment_name }}</td>
+                        <td>{{ t.lab_location }}</td>
+                        <td>{{ t.issue_description }}</td>
+                        <td>{{ t.reporter_name }}</td>
+                        <td>
+                            {% if t.ticket_status == 'open' %}<span class="badge bg-danger">Açık</span>
+                            {% elif t.ticket_status == 'in_progress' %}<span class="badge bg-warning text-dark">Bakımda</span>
+                            {% else %}<span class="badge bg-success">Çözüldü</span>{% endif %}
+                        </td>
+                        {% if session['role'] == 'technician' %}
+                        <td>
+                            {% if t.ticket_status == 'open' %}
+                            <form method="POST" action="{{ url_for('update_ticket', ticket_id=t.id, action='progress') }}" class="d-inline">
+                                <button class="btn btn-warning btn-sm">İşleme Al</button>
+                            </form>
+                            {% endif %}
+                            {% if t.ticket_status in ('open', 'in_progress') %}
+                            <form method="POST" action="{{ url_for('update_ticket', ticket_id=t.id, action='resolve') }}" class="d-inline">
+                                <button class="btn btn-success btn-sm">Onarıldı & Kullanıma Aç</button>
+                            </form>
+                            {% else %}
+                            <span class="text-muted small">Tamamlandı</span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-3">Açık arıza kaydı bulunmuyor.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
