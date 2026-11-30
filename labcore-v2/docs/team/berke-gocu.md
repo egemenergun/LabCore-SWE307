@@ -69,7 +69,7 @@ Operasyonel: mevcut sırayı korur; Teknik: olgun açık kaynak yığın, riskle
 ## 4. Muhtemel sorular ve kısa cevaplar
 
 1. **Fayda rakamları gerçek mi?** Hayır, tahmin: haftada 150 ödünç, 8→3 dk, 300 cihaz, %4 kayıp varsayımdır; anket ve görüşmelerle doğrulanıp betik yeniden çalıştırılacak. Slaytta ve raporda "estimate" olarak etiketli.
-2. **İskonto oranı neden %32?** Nominal TL iskonto oranı, yüksek enflasyon ortamına göre; %25 ve %40 duyarlılığı gösterdik. NPV üç durumda da pozitif.
+2. **İskonto oranı neden %32?** Nominal TL iskonto oranı, yüksek enflasyon ortamına göre; %25 ve %40 duyarlılığı gösterdik. NPV üç durumda da pozitif. TCMB politika faizi 22 Ekim 2026'da %36'ya indirildi (basın duyurusu 2026-45). %32, 5 yıllık ortalama olarak seçildi çünkü faizler düşüş eğiliminde. Güncel %36 ile hesaplasak bile NPV = 90.265 TL, ROI = %20,4; yani yatırım yine kârlı.
 3. **Öğrenci emeği neden ücretlendirildi?** Fırsat maliyetini görmek için 300 TL/sa genç geliştirici eşdeğeri; ücretlendirmeyince (nakit görünüm) NPV 386.607 olur.
 4. **COCOMO ile gerçek efor neden bu kadar farklı?** COCOMO tam zamanlı profesyonel ve nominal takvim varsayar; biz kısmi zamanlı, sıkıştırılmış takvimle 800 saatle çıktık. Bu yüzden COCOMO-eşdeğer maliyetle NPV −1.200.033 olur; yalnızca duyarlılık senaryosu.
 5. **NPV pozitif ama kırılgan, ne yapılmalı?** Evet: faydalar −%30 veya büyüme yoksa NPV negatif. Önlem: anketle doğrulama, fonksiyonlar azaltılabilir; başabaş %78,9.

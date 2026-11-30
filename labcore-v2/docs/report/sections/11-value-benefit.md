@@ -138,7 +138,7 @@ Cash flow in year t: benefits = 170,400 × 1.25^(t−1), operating costs = 54,45
 
 **Discount rate.** A nominal rate of **32 %** is used. Rationale: cash flows are in nominal lira, and Turkish nominal interest rates are high because of high inflation. A rate in the low 30s is taken as the opportunity cost of public funds and is consistent with the 25 % escalation of wages and prices (the implied real rate is 1.32 / 1.25 − 1 = 5.6 %). The rate is an assumption, not a published figure. Sensitivity to 25 % and 40 % is shown below.
 
-> **[TEAM INPUT REQUIRED]** Look up the current policy rate of the Central Bank of the Republic of Türkiye (state the value, date and source) and confirm that 32 % lies within the sensitivity range of 25–40 %; if not, change `disc` in `docs/calculations/calculations.py` and re-run it.
+**Check against the policy rate.** The Central Bank of the Republic of Türkiye lowered its policy rate (the one-week repo auction rate) from 37 % to **36 %** at its Monetary Policy Committee meeting of 22 October 2026, and that rate was still in force on 1 December 2026 [@tcmb2026]. The 32 % used here is below today's policy rate. This is deliberate: the rate is meant to be an average over the five-year horizon, and the policy rate is falling as inflation comes down. Both 32 % and 36 % lie within the 25–40 % sensitivity range. As a direct check, discounting the same cash flows at the current policy rate of 36 % gives PV benefits = 533,000 TRY, PV costs = 442,735 TRY, **NPV = 90,265 TRY** and ROI = 90,265 / 442,735 = **20.4 %**. The investment therefore remains clearly profitable at today's policy rate.
 
 **Formulas.**
 
@@ -202,6 +202,7 @@ Cash flow in year t: benefits = 170,400 × 1.25^(t−1), operating costs = 54,45
 
 
 <!-- refs
+@tcmb2026: Central Bank of the Republic of Türkiye, "Press Release on Interest Rates (2026-45)," Oct. 22, 2026. [Online]. Available: https://www.tcmb.gov.tr/wps/wcm/connect/en/tcmb+en/main+menu/announcements/press+releases/2026/ano2026-45. Accessed: Dec. 1, 2026.
 @boehm1981: B. W. Boehm, *Software Engineering Economics*. Englewood Cliffs, NJ, USA: Prentice-Hall, 1981.
 @pmi2021: Project Management Institute, *A Guide to the Project Management Body of Knowledge (PMBOK Guide)*, 7th ed. Newtown Square, PA, USA: PMI, 2021.
 @kvkk2016: Law No. 6698 on the Protection of Personal Data, *Official Gazette of the Republic of Türkiye*, no. 29677, Apr. 7, 2016.
