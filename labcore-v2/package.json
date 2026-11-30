@@ -1,0 +1,31 @@
+{
+  "name": "labcore",
+  "private": true,
+  "version": "2.0.0",
+  "description": "LabCore v2 — Smart Lab Equipment Checkout & Automated Fault Management (SWE307 Group 18)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run migrate -w @labcore/api",
+    "db:seed": "npm run seed -w @labcore/api",
+    "db:reset": "npm run seed:reset -w @labcore/api",
+    "dev": "npm run dev -w @labcore/api & npm run dev -w @labcore/web",
+    "dev:api": "npm run dev -w @labcore/api",
+    "dev:web": "npm run dev -w @labcore/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test -w @labcore/api",
+    "test:e2e": "playwright test",
+    "build": "npm run build -w @labcore/web"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "mermaid": "^12.4.0"
+  }
+}

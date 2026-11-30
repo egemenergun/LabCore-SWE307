@@ -1,0 +1,23 @@
+# LabCore v2 — local environment (not deployed publicly)
+#   docker compose up -d db        -> PostgreSQL only (for npm run dev)
+#   docker compose --profile full up --build  -> db + api + web (demo mode, http://localhost:8080)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: labcore
+      POSTGRES_PASSWORD: labcore
+      POSTGRES_DB: labcore
+    ports:
+      - "5433:5432"
+    volumes:
+      - labcore-pgdata:/var/lib/postgresql/data
+      - ./apps/api/db/init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U labcore -d labcore"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  labcore-pgdata:

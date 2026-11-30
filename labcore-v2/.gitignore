@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+*.log
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+docs/video/tmp/
+docs/report/build/
