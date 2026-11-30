@@ -119,6 +119,7 @@ The layout collapses into one column with a menu button, satisfying NFR-15.
 | FR-29 | TC-50 | — |
 | NFR-02 | TC-32 | — |
 | NFR-04 | TC-12 | — |
+| NFR-07 | TC-86 | — |
 | NFR-09 | TC-36 | — |
 | NFR-14 | TC-11 | — |
 | NFR-16 | TC-65, TC-66 | — |
@@ -311,15 +312,26 @@ The type check (`npm run typecheck` for `packages/shared`, `apps/api` and `apps/
 
 No change to `packages/shared` and no change to the API was necessary. The API behaviour required by the contract (including the 409/403 messages and the least-loaded assignment) was confirmed by the tests unchanged.
 
-**Limitations.** The E2E suite runs in Chromium only (NFR-22 requires a manual check in the other browsers); performance requirements NFR-10 to NFR-12 and the usability test of NFR-13 were not measured automatically.
+**Limitations.** The E2E suite runs in Chromium only (NFR-22 requires a manual check in the other browsers); the login rate limit (NFR-03) is disabled under `NODE_ENV=test` and must be checked manually; performance requirements NFR-10 to NFR-12 and the usability test of NFR-13 were not measured automatically.
 
 ## 5.12.4 Source Code Repository and Running Instructions
 
 **Repository:** <https://github.com/egemenergun/LabCore-SWE307> (folder `labcore-v2/`). The folder is an npm workspace with `packages/shared` (contract: types, Zod schemas, state tables), `apps/api` (Node.js/Express API), `apps/web` (React single-page application), `e2e/` (Playwright), and `docs/`.
 
-**Prerequisites:** Node.js 22 or newer, npm, Docker (for PostgreSQL), and a free port 3000, 5173 and 5433.
+**Prerequisites:** Docker (Option A); Node.js 22 or newer, npm and Docker for the database (Option B, development mode); free ports 8080 (A) or 3000, 5173 (B), and 5433 (database host port).
 
-**Steps:**
+**Option A – complete stack in Docker (one command, demonstration mode).** The `full` profile of `docker-compose.yml` builds and starts three containers: `db` (PostgreSQL 16, host port 5433), `api` (Node.js 22; migrates the schema and seeds the demo data when the database is empty, then starts the server; port 3000 is reachable inside the Docker network only) and `web` (Nginx serving the Vite build and proxying `/api` to `api:3000`).
+
+```bash
+git clone https://github.com/egemenergun/LabCore-SWE307.git
+cd LabCore-SWE307/labcore-v2
+docker compose --profile full up -d --build
+# open http://localhost:8080      (docker compose --profile full down stops the stack)
+```
+
+The API container runs with `NODE_ENV=production`, which refuses to start without a non-default `SESSION_SECRET` (the compose file supplies a local demo value, overridable through the environment) and defaults `COOKIE_SECURE` to true; because the local demonstration uses plain HTTP, the compose file sets `COOKIE_SECURE=false`.
+
+**Option B – development mode (hot reload, used for the test runs).**
 
 ```bash
 git clone https://github.com/egemenergun/LabCore-SWE307.git
@@ -333,7 +345,7 @@ npm run dev:api             # terminal 1: API on http://localhost:3000
 npm run dev:web             # terminal 2: web application on http://localhost:5173
 ```
 
-Open <http://localhost:5173> and sign in with one of the demo accounts. The password of all accounts is `LabCore!2026`; the login page also offers one-click buttons.
+Open <http://localhost:5173> (Option A: <http://localhost:8080>) and sign in with one of the demo accounts. The password of all accounts is `LabCore!2026`; the login page also offers one-click buttons.
 
 **Table 5.12-6:** Demo accounts
 

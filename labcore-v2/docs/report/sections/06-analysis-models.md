@@ -8,7 +8,7 @@ The analysis models describe *what* the system must do, independently of the imp
 
 ![Figure 5.6-1: Use case diagram of LabCore](../../diagrams/png/use-case.png)
 
-The diagram shows the system boundary *LabCore* with four actors. The student, lab staff and technician are the primary actors of the loan-to-repair process; the administrator is a specialisation of lab staff (an administrator can do everything staff can do, plus user management).
+The diagram shows the system boundary *LabCore* with four actors. The student, lab staff and technician are the primary actors of the loan-to-repair process; the administrator is a specialisation of lab staff (generalisation arrow "Administrator is a Lab Staff": an administrator inherits every staff use case and adds user management, UC-12). The diagram contains the 13 numbered use cases UC-01 to UC-13 and four supporting use cases without a number: *Check Eligibility (C1–C4)*, *Create Fault Ticket*, *Assign Technician (auto, least loaded)* and *Start Ticket*. The relationships are: UC-03 Request Reservation «include» Check Eligibility; Create Fault Ticket «extend» UC-06 Inspect Return (extension point "device is faulty"); Create Fault Ticket «include» Assign Technician; UC-08 Resolve Fault Ticket «include» Start Ticket. There is no separate "check out" use case: approving a reservation (UC-05) is the hand-over of the device and sets `checkedOutAt`.
 
 **Table 5.6-1:** Actors.
 
@@ -24,18 +24,24 @@ The diagram shows the system boundary *LabCore* with four actors. The student, l
 | ID | Use case | Primary actor | Relationships | Related FR |
 |---|---|---|---|---|
 | UC-01 | Log in (and log out) | All actors | – | FR-01, FR-02, FR-03 |
-| UC-02 | Browse equipment | Student, Staff, Technician | – | FR-04, FR-05 |
-| UC-03 | Request reservation | Student | «include» Check eligibility (C1–C4) | FR-09, FR-10, FR-29 |
+| UC-02 | Browse equipment | Student, Lab Staff | – | FR-04, FR-05 |
+| UC-03 | Request reservation | Student | «include» Check Eligibility (C1–C4) | FR-09, FR-10, FR-29 |
 | UC-04 | Cancel reservation | Student | – | FR-11 |
-| UC-05 | Approve / reject reservation | Lab Staff | – | FR-13, FR-14 |
-| UC-06 | Inspect return | Lab Staff | «extend» Create fault ticket when faulty; «include» Assign technician | FR-15, FR-16, FR-17 |
+| UC-05 | Approve / reject reservation (approval = hand-over / check-out) | Lab Staff | – | FR-13, FR-14 |
+| UC-06 | Inspect return | Lab Staff | extended by Create Fault Ticket («extend», when the device is faulty); Create Fault Ticket «include» Assign Technician | FR-15, FR-16, FR-17 |
 | UC-07 | Assign / reassign ticket | Lab Staff | – | FR-22 |
-| UC-08 | Resolve fault ticket | Technician | «include» Start ticket | FR-19, FR-20, FR-21 |
+| UC-08 | Resolve fault ticket | Technician | «include» Start Ticket | FR-19, FR-20, FR-21 |
 | UC-09 | Manage equipment | Lab Staff | – | FR-06, FR-07, FR-08 |
 | UC-10 | View dashboard | All actors | – | FR-23 |
 | UC-11 | View audit log | Lab Staff | – | FR-24, FR-25 |
 | UC-12 | Manage users | Administrator | – | FR-26 |
 | UC-13 | View reservations | Student, Lab Staff | – | FR-12, FR-18 |
+| – | Check Eligibility (C1–C4) | (supporting, included by UC-03) | – | FR-09 |
+| – | Create Fault Ticket | (supporting, extends UC-06) | «include» Assign Technician | FR-16 |
+| – | Assign Technician (auto, least loaded) | (supporting, included by Create Fault Ticket) | – | FR-17 |
+| – | Start Ticket | (supporting, included by UC-08) | – | FR-20 |
+
+The administrator reaches UC-01, UC-02, UC-05 to UC-07, UC-09 to UC-11 and UC-13 through the generalisation of Lab Staff.
 
 ### Detailed use case descriptions
 
@@ -203,13 +209,13 @@ Activity diagrams show the flow of control of a use case, with decisions and the
 
 ![Figure 5.6-2: Activity diagram – reservation request](../../diagrams/png/activity-reservation-request.png)
 
-The student starts by selecting a device in the catalogue and entering purpose and due date. The system validates the input; invalid input returns the student to the form. The system then evaluates the four eligibility conditions in the order C1→C4 as decision nodes. Each failing decision leads to a rejection message and ends the flow without any change. If all four decisions pass, the system creates the reservation as `pending`, sets the equipment to `reserved` and writes the audit entry. The flow then moves to the staff lane: the staff member reviews the request and either approves (equipment `checked_out`, handover to the student) or rejects with a reason (equipment `available`); the student may also cancel while the request is pending. The diagram ends in the final states *approved*, *rejected* and *cancelled*.
+The student starts by selecting a device in the catalogue and entering purpose and due date. The system authenticates the session and validates the request body (purpose, due date format). It then evaluates the four eligibility conditions in the order C1→C4 as decision nodes; the due-date validation is part of C4 (a due date in the past or more than 14 days ahead gives HTTP 400, while C1–C3 give 409). Every failing decision leads to the same activity "Error message shown (409 / 400), request not created", which ends in a single error end node without any change. If all four decisions pass, the system creates the reservation as `pending`, sets the equipment to `reserved`, publishes `ReservationCreated` and writes the audit entry. A fork then shows the confirmation (status Pending) to the student and adds the request to the staff Pending queue. Afterwards either the staff member reviews the request and approves (status `approved`, equipment `checked_out`, which is the hand-over to the student) or rejects with a reason (status `rejected`, equipment `available`), or the student cancels while the request is pending (status `cancelled`, equipment `available`). All three outcomes lead to the activity "Notified of decision (Approved / Rejected / Cancelled)" and to the second end node of the diagram.
 
 ### Return inspection
 
 ![Figure 5.6-3: Activity diagram – return inspection](../../diagrams/png/activity-return-inspection.png)
 
-The flow starts when the student returns the device at the desk. The staff member inspects it and decides *OK* or *faulty*. On *OK*, the system sets the reservation `returned_ok`, the equipment `available` and writes an audit entry. On *faulty*, the staff member enters the issue description and priority; the system validates the description and then performs, as one atomic unit of work, the following actions: reservation `returned_faulty`, equipment `under_maintenance`, create the ticket, select the technician with the fewest open tickets, assign the ticket and write the audit entries. A decision node checks whether a technician is available; if none is, the ticket remains unassigned. In the technician lane, the technician starts the ticket, repairs the device and resolves it with a note; the system then sets the equipment to `available`. The diagram ends when the equipment is available again.
+The flow starts when the staff member inspects the returned device and submits the return (condition *ok* or *faulty* with description and priority). The system validates the request body (a missing description or invalid priority gives HTTP 400 and changes nothing) and begins the database transaction. A first decision checks that the reservation status is `approved`; otherwise the flow ends in the single error end node (409 CONFLICT, rollback, nothing changed). A second decision examines the condition. On *ok*, the system sets the reservation `returned_ok` and the equipment `available`, writes the audit entry `EquipmentReturnedOk`, commits and shows the confirmation. On *faulty*, a fork performs the three updates of the unit of work in parallel (reservation `returned_faulty`, equipment `under_maintenance`, audit entry `EquipmentReturnedFaulty`); after the join the system creates the fault ticket (status `open`) and picks the technician with the fewest open tickets (`LeastLoadedAssignmentStrategy`). A decision node checks whether a technician was found: if so the ticket is assigned, otherwise it is left unassigned for manual assignment. The branches merge, the audit entries `FaultTicketCreated` and `FaultTicketAssigned` are written and the transaction is committed. A second fork then shows the confirmation with ticket and technician to the staff member, while in the technician lane the technician opens the ticket, starts the repair (`in_progress`) and resolves it with a note; the system sets the ticket `resolved`, the equipment `available` and writes the audit entry. The join of both branches leads to the final node of the diagram.
 
 ## 5.6.4 Data Flow Diagrams
 
@@ -242,21 +248,22 @@ The single process **0 LabCore System** exchanges data with four external entiti
 | F15 | System → Technician | Ticket list and details |
 | F16 | Administrator → System | User data (create, role, deactivate) |
 | F17 | System → Administrator | User list and confirmation |
+| F18 | Administrator → System | Login credentials |
 
 ### Level 0 diagram
 
 ![Figure 5.6-5: DFD Level 0](../../diagrams/png/dfd-level0.png)
 
-Level 0 decomposes the system into six processes with five data stores.
+Level 0 decomposes the system into six processes with five data stores. The context flows keep their F-numbers; flow F12 leaves two processes (3.0 Process Reservations: pending and overdue lists; 4.0 Handle Returns: return outcome and ticket confirmation) and flows F16 and F18 (user data, login credentials of the administrator) enter 1.0.
 
 **Table 5.6-13:** Level 0 processes and data stores.
 
 | Element | Name | Main inputs | Main outputs / stores used |
 |---|---|---|---|
-| 1.0 | Authenticate User | Credentials (F1, F8, F14); user data (F16); user record from D1 | User identity and role to all other processes; session; user list (F17); writes D1 |
+| 1.0 | Authenticate User | Credentials (F1, F8, F14, F18); user data (F16); user record from D1 | User identity and role to all other processes; session; user list (F17); writes D1 |
 | 2.0 | Manage Equipment | Equipment data and retire requests (F11), catalogue queries (F4) | Equipment list (F5); reads and writes D2; audit entry to D5 |
-| 3.0 | Process Reservations | Reservation request (F2), cancel (F3), decisions (F9); equipment status from D2; reservations from D3; user data from D1 | Reservation to D3; equipment status to D2; status messages (F6, F7, F12); audit entry to D5 |
-| 4.0 | Handle Returns | Inspection result (F10); reservation from D3; equipment from D2; technicians from D1 | Reservation and equipment update to D3 and D2; ticket to D4; audit entry to D5; outcome (F12) |
+| 3.0 | Process Reservations | Reservation request (F2), cancel (F3), decisions (F9); equipment status from D2; reservations from D3; user data from D1 | Reservation to D3; equipment status to D2; status messages (F6, F7); pending and overdue lists (F12); audit entry to D5 |
+| 4.0 | Handle Returns | Inspection result (F10); reservation from D3; equipment from D2; technicians from D1 | Reservation and equipment update to D3 and D2; ticket to D4; audit entry to D5; return outcome and ticket confirmation (F12) |
 | 5.0 | Manage Fault Tickets | Start/resolve (F14), assignment (F11); tickets from D4 | Ticket updates to D4; equipment to `available` in D2; ticket list (F15); audit entry to D5 |
 | 6.0 | Produce Reports / Dashboard | Reads D2, D3, D4, D5 | Dashboard and audit log (F13) |
 | D1 | Users | Written by 1.0 | Read by 1.0, 3.0, 4.0, 5.0 |
@@ -275,10 +282,10 @@ Process 4.0 is decomposed into five sub-processes.
 
 | ID | Sub-process | Inputs | Outputs |
 |---|---|---|---|
-| 4.1 | Record Return Inspection | Inspection result (F10) from Lab Staff; reservation record from D3 | Reservation status update to D3; inspection record to 4.2; issue details to 4.3 (faulty only); return outcome (F12) to Lab Staff |
-| 4.2 | Update Equipment Status | Inspection record from 4.1 | Equipment status (`available` or `under_maintenance`) to D2; status event to 4.5 |
-| 4.3 | Create Fault Ticket | Issue details from 4.1 (faulty returns only) | New ticket to D4; ticket data to 4.4; ticket event to 4.5 |
-| 4.4 | Assign Technician | Ticket data from 4.3; technician list from D1; open ticket counts from D4 | Assignment (technician id) to D4; assignment event to 4.5 |
+| 4.1 | Record Return Inspection | Inspection result (F10) from Lab Staff; reservation record from D3; ticket and technician info from 4.4 | Reservation status update to D3; inspection record to 4.2; issue details to 4.3 (faulty only); return outcome and ticket confirmation (F12) to Lab Staff (the only Level 1 process connected to F12); ticket and technician info from 4.4 |
+| 4.2 | Update Equipment Status | Inspection record from 4.1 | Equipment status update (`available` or `under_maintenance`) to D2; status event to 4.5 |
+| 4.3 | Create Fault Ticket | Issue details from 4.1 (faulty returns only) | New fault ticket to D4; ticket data to 4.4; ticket event to 4.5 |
+| 4.4 | Assign Technician | Ticket data from 4.3; technician list from D1; open ticket counts from D4 | Assigned fault ticket (technician id) to D4; ticket and technician info to 4.1 (for the confirmation F12); assignment event to 4.5 |
 | 4.5 | Write Audit Entry | Events from 4.2, 4.3, 4.4 (and from 4.1 for the reservation change) | Audit record to D5 |
 
 ### Balancing check
@@ -289,10 +296,10 @@ Balancing requires that the inputs and outputs of a process at one level equal t
 
 | Context flows | Level 0 process | Balanced |
 |---|---|---|
-| F1, F8, F14 (credentials), F16, F17 | 1.0 Authenticate User | Yes |
+| F1, F8, F14, F18 (credentials), F16, F17 | 1.0 Authenticate User | Yes |
 | F4, F5, F11 (equipment data) | 2.0 Manage Equipment | Yes |
-| F2, F3, F6, F7, F9 | 3.0 Process Reservations | Yes |
-| F10, F12 (return outcome) | 4.0 Handle Returns | Yes |
+| F2, F3, F6, F7, F9, F12 (pending / overdue lists) | 3.0 Process Reservations | Yes |
+| F10, F12 (return outcome and ticket confirmation) | 4.0 Handle Returns | Yes |
 | F11 (assignment), F14 (start/resolve), F15 | 5.0 Manage Fault Tickets | Yes |
 | F13 | 6.0 Produce Reports / Dashboard | Yes |
 
@@ -303,12 +310,12 @@ Balancing requires that the inputs and outputs of a process at one level equal t
 | Input: inspection result (F10) | 4.1 | Yes |
 | Input: reservation record from D3 | 4.1 | Yes |
 | Input: technician list from D1 | 4.4 | Yes |
-| Input / output: equipment record D2 | 4.2 | Yes |
+| Input / output: equipment record D2 | 4.2 (update of the equipment status; the read of the current status is a lookup inside 4.1/4.2 and is not drawn separately) | Yes |
 | Output: reservation update to D3 | 4.1 | Yes |
-| Output: new ticket to D4 (and assignment) | 4.3, 4.4 | Yes |
+| Output: new / assigned fault ticket to D4; input: open ticket counts from D4 | 4.3 (new ticket), 4.4 (assignment, counts) | Yes |
 | Output: audit entry to D5 | 4.5 | Yes |
-| Output: return outcome (F12) | 4.1 | Yes |
-| Internal flows (inspection record, issue details, ticket data, events) | between 4.1–4.5 only; no counterpart at Level 0 | n/a (internal) |
+| Output: return outcome and ticket confirmation (F12) | 4.1 (receives ticket and technician info from 4.4) | Yes |
+| Internal flows (inspection record, issue details, ticket data, ticket and technician info, events) | between 4.1–4.5 only; no counterpart at Level 0 | n/a (internal) |
 
 Additional consistency rules checked: every process has at least one input and one output; no data store is connected directly to another data store; the store names D1–D5 are identical at all levels; D5 is written by every state-changing process (2.0, 3.0, 4.0, 5.0) and only read by 6.0.
 
@@ -376,7 +383,7 @@ Rules are merged when they lead to the same action and differ in exactly one con
 | **Action** | A2 reject "Equipment is not available" (409) | A3 reject "You have overdue equipment; return it first" (409) | A4 reject "Maximum of 3 active reservations reached" (409) | A5 reject, validation error (400) | A1 create reservation (`pending`), equipment `reserved` |
 | Original rules covered | R9–R16 | R5–R8 | R3, R4 | R2 | R1 |
 
-The reduced table maps one to one to the sequential checks of the code: RR1 is the first check, RR2 the second, RR3 the third, RR4 the fourth and RR5 the success path. The test cases (section 5.12) should cover all five reduced rules and, for completeness, all 16 rules of the full table (NFR-20).
+The reduced table maps one to one to the sequential checks of the code: RR1 is the first check, RR2 the second, RR3 the third, RR4 the fourth and RR5 the success path. The test cases of section 5.12 cover all five reduced rules, and therefore all 16 rules of the full table, which are merged into them: RR1 by TC-40 to TC-42, RR2 by TC-43, RR3 by TC-45, RR4 by TC-46 and TC-47, RR5 by TC-44 and TC-48 (NFR-20).
 
 ### Decision table 2 – return inspection
 

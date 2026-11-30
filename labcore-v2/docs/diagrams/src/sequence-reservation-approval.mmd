@@ -1,43 +1,43 @@
-%%{init: {'sequence': {'wrap': true, 'width': 160, 'actorMargin': 30, 'messageMargin': 28, 'boxMargin': 8, 'noteMargin': 8, 'useMaxWidth': false}}}%%
+%%{init: {'themeVariables': {'fontSize': '14px'}, 'sequence': {'wrap': true, 'messageFontSize': 14, 'actorFontSize': 14, 'noteFontSize': 14, 'width': 115, 'actorMargin': 10, 'messageMargin': 26, 'boxMargin': 5, 'noteMargin': 5, 'useMaxWidth': false}}}%%
 sequenceDiagram
     autonumber
     actor Staff as Lab Staff
-    participant UI as React UI<br/>(Reservations desk)
-    participant R as Express route<br/>(reservation.routes)
-    participant MW as Middleware<br/>(requireAuth, requireRole)
+    participant UI as React UI<br/>(Reservations<br/>desk)
+    participant R as Express route<br/>(reservation<br/>.routes)
+    participant MW as Middleware<br/>(requireAuth,<br/>requireRole)
     participant S as Reservation<br/>Service
-    participant SM as ReservationState<br/>Machine
+    participant SM as Reservation<br/>State<br/>Machine
     participant Repo as Repositories
-    participant Bus as DomainEventBus
+    participant Bus as Domain<br/>EventBus
     participant AS as AuditLog<br/>Subscriber
     participant DB as PostgreSQL
 
     Staff->>UI: click "Approve"
-    UI->>R: POST /api/reservations/:id/approve (cookie labcore.sid)
-    R->>MW: requireAuth, requireRole('staff','admin')
-    MW-->>R: session user (role = staff)
+    UI->>R: POST /api/reservations<br/>/:id/approve<br/>(cookie labcore.sid)
+    R->>MW: requireAuth,<br/>requireRole(<br/>'staff','admin')
+    MW-->>R: session user<br/>(role = staff)
     R->>S: approve(id, actor)
     S->>DB: BEGIN (withTransaction)
     S->>Repo: findByIdForUpdate(id)
     Repo->>DB: SELECT ... FOR UPDATE
     DB-->>Repo: reservation row
     Repo-->>S: reservation
-    S->>SM: transition(status, 'approve', actor.role)
+    S->>SM: transition(status,<br/>'approve', role)
     alt transition allowed (status = pending)
         SM-->>S: 'approved'
-        S->>Repo: markApproved(id, actorId), setStatus(equipmentId, 'checked_out')
-        Repo->>DB: UPDATE reservations + UPDATE equipment
+        S->>Repo: markApproved(id, actorId),<br/>setStatus(equipmentId,<br/>'checked_out')
+        Repo->>DB: UPDATE reservations, UPDATE equipment
         S->>Bus: publish(ReservationApproved)
         Bus->>AS: handle(event)
-        AS->>DB: INSERT INTO audit_logs (same transaction)
+        AS->>DB: INSERT INTO<br/>audit_logs<br/>(same transaction)
         S->>DB: COMMIT
         S-->>R: ReservationDTO
-        R-->>UI: 200 ReservationDTO
-        UI-->>Staff: row moves to "Checked out"
+        R-->>UI: 200<br/>ReservationDTO
+        UI-->>Staff: row moves to<br/>"Checked out"
     else not pending, or role not allowed
-        SM-->>S: throws ConflictError / ForbiddenError
+        SM-->>S: throws<br/>ConflictError /<br/>ForbiddenError
         S->>DB: ROLLBACK
         S-->>R: error
-        R-->>UI: 409 CONFLICT / 403 FORBIDDEN (errorHandler)
+        R-->>UI: 409 CONFLICT /<br/>403 FORBIDDEN<br/>(errorHandler)
         UI-->>Staff: error message
     end

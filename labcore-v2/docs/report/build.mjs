@@ -6,6 +6,7 @@
 //   -->
 // block. Keys are numbered in order of first appearance and §5.15 References is generated.
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { marked } from 'marked';
@@ -79,9 +80,22 @@ renderer.heading = function ({ tokens, depth }) {
   if (depth <= 2) toc.push({ depth, text, id });
   return `<h${depth} id="${id}">${text}</h${depth}>\n`;
 };
+// Wide figures (CSS width > 1100 px and landscape aspect) get their own A4-landscape page so text stays legible.
+function pngSize(file) {
+  try {
+    const buf = readFileSync(file);
+    if (buf.toString('ascii', 1, 4) !== 'PNG') return null;
+    return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  } catch {
+    return null;
+  }
+}
 renderer.image = function ({ href, title, text }) {
-  const src = href.startsWith('../../') ? pathToFileURL(join(sectionsDir, href)).href : href;
-  return `<figure><img src="${src}" alt="${text}"${title ? ` title="${title}"` : ''}><figcaption>${text}</figcaption></figure>`;
+  const local = href.startsWith('../../') ? join(sectionsDir, href) : null;
+  const src = local ? pathToFileURL(local).href : href;
+  const size = local ? pngSize(local) : null;
+  const wide = size && local.includes('/diagrams/') && size.w / 2 > 1100 && size.w / size.h > 1.3;
+  return `<figure${wide ? ' class="wide"' : ''}><img src="${src}" alt="${text}"${title ? ` title="${title}"` : ''}><figcaption>${text}</figcaption></figure>`;
 };
 marked.use({ renderer, gfm: true });
 
@@ -135,6 +149,7 @@ const pdfPath = join(here, 'LabCore_Group18_Report.pdf');
 await page.pdf({
   path: pdfPath,
   format: 'A4',
+  preferCSSPageSize: true,
   printBackground: true,
   displayHeaderFooter: true,
   margin: { top: '22mm', bottom: '20mm', left: '20mm', right: '20mm' },

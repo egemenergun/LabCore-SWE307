@@ -21,7 +21,7 @@ The problem is analysed using the fact-finding techniques of section 5.4.1 and t
 | ID | Objective | Specific | Measurable target | Achievable / Relevant | Time-bound |
 |---|---|---|---|---|---|
 | O1 | Give students live availability information and online booking | Every piece of equipment shows one of five statuses (available, reserved, checked out, under maintenance, retired) in the catalogue | 100 % of the 12 seed items show a correct status after each state change; catalogue page loads in ≤ 2 s (p95, local deployment) | Uses the existing equipment list; directly addresses unavailability | Implemented and demonstrated by the final presentation (Dec 2026) |
-| O2 | Enforce loan rules automatically | Reservation eligibility decision table C1–C4 is checked on every request | 100 % of the 16 combinations of C1–C4 produce the specified outcome in automated tests; 0 reservations created for a student with an overdue loan | Rules are small and fully testable | Tests pass in the final build |
+| O2 | Enforce loan rules automatically | Reservation eligibility decision table C1–C4 is checked on every request | 100 % of the five rules of the reduced decision table (covering all 16 combinations of C1–C4) produce the specified outcome in automated tests; 0 reservations created for a student with an overdue loan | Rules are small and fully testable | Tests pass in the final build |
 | O3 | Reduce staff effort per loan and return | Approval, hand-over and return are performed in one screen with at most 3 clicks per action | Staff time per loan decreases by at least 30 % compared with the baseline measured in the fact-finding (baseline: **[TEAM INPUT REQUIRED]** minutes per loan) | Baseline is measured by observation and staff survey | Measured in the usability test before submission |
 | O4 | Make every faulty return traceable | A faulty return automatically creates a fault ticket, locks the equipment as `under_maintenance` and assigns the ticket to the technician with the fewest open tickets | 100 % of faulty returns create exactly one ticket within the same database transaction (0 returns that leave the equipment available); assignment time ≤ 1 s | Implemented by the transactional workflow of the prototype and the v2 service layer | Automated test passes in the final build |
 | O5 | Provide management information | Dashboard shows counts of equipment by status, overdue loans, open tickets, average resolution time and the five most faulty devices | All dashboard figures match database counts in 100 % of test cases | Aggregations are simple SQL queries | Final build |
@@ -109,7 +109,7 @@ Staff and technicians have medium influence because the system cannot work witho
 <!-- refs
 @dennis2015: A. Dennis, B. H. Wixom, and R. M. Roth, *Systems Analysis and Design*, 6th ed. Hoboken, NJ, USA: Wiley, 2015.
 @kendall2014: K. E. Kendall and J. E. Kendall, *Systems Analysis and Design*, 9th ed. Boston, MA, USA: Pearson, 2014.
-@kvkk2016: Law No. 6698 on the Protection of Personal Data, Official Gazette of the Republic of Türkiye, no. 29677, 7 Apr. 2016.
+@kvkk2016: Law No. 6698 on the Protection of Personal Data, *Official Gazette of the Republic of Türkiye*, no. 29677, Apr. 7, 2016.
 @owasp2021: OWASP Foundation, *OWASP Top 10:2021*, 2021. [Online]. Available: https://owasp.org/Top10/
 @schwaber2020: K. Schwaber and J. Sutherland, *The Scrum Guide*, Nov. 2020. [Online]. Available: https://scrumguides.org/
 -->

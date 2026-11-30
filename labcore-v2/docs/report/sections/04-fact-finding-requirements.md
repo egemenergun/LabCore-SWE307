@@ -107,7 +107,7 @@ Priority uses MoSCoW (**M**ust, **S**hould, **C**ould, **W**on't this release). 
 | FR-06 | The system shall let staff and admin add equipment with a unique asset code (`LAB-nnn`), name, category, lab and description. | Must | SH-2, Doc review | Creation returns 201; duplicate asset code returns 409; invalid code format returns 400. |
 | FR-07 | The system shall let staff and admin edit equipment attributes. | Should | SH-2 | At least one field must be supplied; the changed values are shown in the catalogue and written to the audit log. |
 | FR-08 | The system shall let staff and admin retire equipment only while its status is `available`. | Should | SH-2, SH-7 | Retiring an `available` item sets `retired`; retiring any other status returns 409. |
-| FR-09 | The system shall create a reservation (status `pending`) only when the eligibility rules are satisfied, evaluated in the order C1 equipment is available, C2 student has no overdue loan, C3 student has fewer than 3 active reservations, C4 due date is in the future and ≤ 14 days; and shall return the specific message of the first failed rule. | Must | SH-1, SH-4, Brief, Fishbone (Policies) | All 16 combinations of C1–C4 yield the outcome of the decision table in section 5.6.5; on success the equipment becomes `reserved`. |
+| FR-09 | The system shall create a reservation (status `pending`) only when the eligibility rules are satisfied, evaluated in the order C1 equipment is available, C2 student has no overdue loan, C3 student has fewer than 3 active reservations, C4 due date is in the future and ≤ 14 days; and shall return the specific message of the first failed rule. | Must | SH-1, SH-4, Brief, Fishbone (Policies) | Every rule of the reduced decision table in section 5.6.5 (RR1–RR5, which cover all 16 combinations of C1–C4) yields the specified outcome; on success the equipment becomes `reserved`. |
 | FR-10 | The system shall assign a default due date of 7 days when the student gives none and shall require a purpose of at least 3 characters. | Must | SH-2 | A request without `dueAt` has due date now + 7 days; a purpose shorter than 3 characters returns 400. |
 | FR-11 | The system shall let a student cancel their own pending reservation, setting the equipment to `available`. | Should | SH-1, Survey Q13 | Owner cancels `pending` → `cancelled`, equipment `available`; another user receives 403; a non-pending reservation returns 409. |
 | FR-12 | The system shall list reservations (newest first) with views all/active/overdue/history; students shall see only their own. | Must | SH-1, SH-2 | A student never sees another student's reservation; staff can filter overdue and history. |
@@ -139,7 +139,7 @@ Out of the release (**Won't**): e-mail/SMS notifications, SSO integration, barco
 |---|---|---|---|---|
 | NFR-01 | Security | The system shall store passwords only as salted bcrypt hashes. | Cost factor 12; no plain-text password in database or logs. | Code review, DB inspection |
 | NFR-02 | Security | The system shall protect all non-public endpoints by session authentication and role checks. | 0 endpoints return data without the required role in the authorisation test matrix (401/403). | Automated tests |
-| NFR-03 | Security | The system shall limit login attempts. | After 10 attempts in 15 minutes from one IP, the 11th returns 429. | Automated test |
+| NFR-03 | Security | The system shall limit login attempts. | After 10 attempts in 15 minutes from one IP, the 11th returns 429. | Manual check (the limiter is skipped when `NODE_ENV=test`, so the automated suite does not exercise it) |
 | NFR-04 | Security | The system shall validate all input on the server and use parameterised SQL. | 100 % of request bodies/queries pass a schema; no SQL built by string concatenation; mitigates injection (A03) of [@owasp2021]. | Code review, tests |
 | NFR-05 | Security | The system shall set secure HTTP headers and restrict cross-origin access; session cookie is `HttpOnly`. | Security headers present on responses; only the configured origin is allowed. | Manual check, tests |
 | NFR-06 | Privacy / KVKK | The system shall process only the personal data needed for the loan process (full name, e-mail, role, student number). | No additional personal attributes in the schema; data inventory documented. | Schema review |
@@ -156,56 +156,56 @@ Out of the release (**Won't**): e-mail/SMS notifications, SSO integration, barco
 | NFR-17 | Reliability / integrity | The database shall enforce integrity (foreign keys, unique asset code, one active reservation per item). | Violations return 409; verified with concurrent requests. | Automated test |
 | NFR-18 | Reliability / integrity | Every state change shall be recorded in the audit log. | 100 % of state-changing calls produce an audit entry. | Automated test |
 | NFR-19 | Maintainability | The code shall use a layered architecture (routes, services, repositories) and shared types between front end and back end. | SQL only in repositories; at least 2 design patterns documented (5 implemented). | Code review |
-| NFR-20 | Maintainability | Business logic shall be covered by automated tests. | ≥ 70 % line coverage of services and domain classes; all 16 decision-table rules tested. | Coverage report |
-| NFR-21 | Portability | The complete system shall start with one command on any machine with Docker. | `docker compose up` brings up database, API and web within 5 minutes on a clean machine. | Manual test |
+| NFR-20 | Maintainability | Business logic shall be covered by automated tests. | ≥ 70 % line coverage of services and domain classes; all five reduced decision-table rules (covering the 16 combinations) tested. | Coverage report |
+| NFR-21 | Portability | The complete system shall start with one command on any machine with Docker. | `docker compose --profile full up -d --build` brings up database, API and web (http://localhost:8080) within 5 minutes on a clean machine. | Manual test |
 | NFR-22 | Portability | The web interface shall work in current versions of Chrome, Firefox, Edge and Safari. | All main flows pass on the four browsers. | Manual test |
 | NFR-23 | Accessibility | The interface shall be operable by keyboard and have sufficient contrast. | All interactive elements reachable by Tab; text contrast ≥ 4.5:1 (WCAG 2.1 AA). | Manual check, tool |
 | NFR-24 | Accessibility | Form fields shall have visible labels and error text. | 100 % of form inputs have an associated label. | Manual check |
 
 ## 5.4.5 Requirements Traceability Matrix
 
-The matrix links each requirement to the use case (section 5.6.1, IDs UC-xx), the API endpoint (CONTRACT, §5) and the test cases. Test identifiers are defined in section 5.12 (*see 5.12*); until then the column refers to that section as a whole.
+The matrix links each requirement to the use case (section 5.6.1, IDs UC-xx), the API endpoint (CONTRACT, §5) and the test cases. Test identifiers (TC-xx for unit and API tests, E2E-xx for end-to-end tests) are defined in Table 5.12-3; the coverage in both directions is given in Table 5.12-2.
 
 **Table 5.4-7:** Traceability matrix (FR → use case → API endpoint → test).
 
 | FR | Use case | API endpoint(s) | Test |
 |---|---|---|---|
-| FR-01 | UC-01 Log in | `POST /auth/login` | see 5.12 |
-| FR-02 | UC-01 Log in | `POST /auth/logout`, `GET /auth/me` | see 5.12 |
-| FR-03 | all | all protected endpoints (middleware) | see 5.12 |
-| FR-04 | UC-02 Browse equipment | `GET /equipment`, `GET /equipment/categories` | see 5.12 |
-| FR-05 | UC-02 Browse equipment | `GET /equipment/:id` | see 5.12 |
-| FR-06 | UC-09 Manage equipment | `POST /equipment` | see 5.12 |
-| FR-07 | UC-09 Manage equipment | `PATCH /equipment/:id` | see 5.12 |
-| FR-08 | UC-09 Manage equipment | `POST /equipment/:id/retire` | see 5.12 |
-| FR-09 | UC-03 Request reservation | `POST /reservations` | see 5.12 |
-| FR-10 | UC-03 Request reservation | `POST /reservations` | see 5.12 |
-| FR-11 | UC-04 Cancel reservation | `POST /reservations/:id/cancel` | see 5.12 |
-| FR-12 | UC-13 View reservations | `GET /reservations` | see 5.12 |
-| FR-13 | UC-05 Approve/reject reservation | `POST /reservations/:id/approve` | see 5.12 |
-| FR-14 | UC-05 Approve/reject reservation | `POST /reservations/:id/reject` | see 5.12 |
-| FR-15 | UC-06 Inspect return | `POST /reservations/:id/return` (condition ok) | see 5.12 |
-| FR-16 | UC-06 Inspect return | `POST /reservations/:id/return` (condition faulty) | see 5.12 |
-| FR-17 | UC-06 Inspect return | `POST /reservations/:id/return` (internal assignment) | see 5.12 |
-| FR-18 | UC-13 View reservations | `GET /reservations?view=overdue`, `GET /dashboard/stats` | see 5.12 |
-| FR-19 | UC-08 Resolve fault ticket | `GET /tickets`, `GET /tickets/:id` | see 5.12 |
-| FR-20 | UC-08 Resolve fault ticket | `POST /tickets/:id/start` | see 5.12 |
-| FR-21 | UC-08 Resolve fault ticket | `POST /tickets/:id/resolve` | see 5.12 |
-| FR-22 | UC-07 Assign ticket | `POST /tickets/:id/assign` | see 5.12 |
-| FR-23 | UC-10 View dashboard | `GET /dashboard/stats` | see 5.12 |
-| FR-24 | UC-05, UC-06, UC-08, UC-09, UC-12 | internal (audit subscriber) | see 5.12 |
-| FR-25 | UC-11 View audit log | `GET /audit-logs` | see 5.12 |
-| FR-26 | UC-12 Manage users | `GET /users`, `POST /users`, `PATCH /users/:id` | see 5.12 |
-| FR-27 | UC-03..UC-08 | all state-changing endpoints (409) | see 5.12 |
-| FR-28 | – (operations) | `GET /health` | see 5.12 |
-| FR-29 | UC-03 Request reservation | `POST /reservations` (unique index) | see 5.12 |
+| FR-01 | UC-01 Log in | `POST /auth/login` | TC-02..06; E2E-01..04 |
+| FR-02 | UC-01 Log in | `POST /auth/logout`, `GET /auth/me` | TC-07..09; E2E-05, E2E-06, E2E-10 |
+| FR-03 | all | all protected endpoints (middleware) | TC-14, TC-32..39, TC-69, TC-74, TC-75, TC-79; E2E-01, E2E-06..09, E2E-14 |
+| FR-04 | UC-02 Browse equipment | `GET /equipment`, `GET /equipment/categories` | TC-18..22; E2E-11..13 |
+| FR-05 | UC-02 Browse equipment | `GET /equipment/:id` | TC-23..25; E2E-21, E2E-27 |
+| FR-06 | UC-09 Manage equipment | `POST /equipment` | TC-26..28; E2E-28 |
+| FR-07 | UC-09 Manage equipment | `PATCH /equipment/:id` | TC-29; E2E-29 |
+| FR-08 | UC-09 Manage equipment | `POST /equipment/:id/retire` | TC-30, TC-31; E2E-30 |
+| FR-09 | UC-03 Request reservation | `POST /reservations` | TC-16, TC-17, TC-31, TC-40..48; E2E-14..16, E2E-18, E2E-19 |
+| FR-10 | UC-03 Request reservation | `POST /reservations` | TC-44, TC-49; E2E-15 |
+| FR-11 | UC-04 Cancel reservation | `POST /reservations/:id/cancel` | TC-51..53; E2E-17 |
+| FR-12 | UC-13 View reservations | `GET /reservations` | TC-59, TC-60; E2E-16, E2E-22 |
+| FR-13 | UC-05 Approve/reject reservation | `POST /reservations/:id/approve` | TC-54, TC-55; E2E-23, E2E-45 |
+| FR-14 | UC-05 Approve/reject reservation | `POST /reservations/:id/reject` | TC-56; E2E-24 |
+| FR-15 | UC-06 Inspect return | `POST /reservations/:id/return` (condition ok) | TC-58; E2E-25 |
+| FR-16 | UC-06 Inspect return | `POST /reservations/:id/return` (condition faulty) | TC-62, TC-65..68; E2E-26 |
+| FR-17 | UC-06 Inspect return | `POST /reservations/:id/return` (internal assignment) | TC-62, TC-64; E2E-26, E2E-36 |
+| FR-18 | UC-13 View reservations | `GET /reservations?view=overdue`, `GET /dashboard/stats` | TC-59; E2E-19, E2E-20, E2E-22, E2E-43 |
+| FR-19 | UC-08 Resolve fault ticket | `GET /tickets`, `GET /tickets/:id` | TC-70, TC-71; E2E-31, E2E-33, E2E-34 |
+| FR-20 | UC-08 Resolve fault ticket | `POST /tickets/:id/start` | TC-75, TC-77, TC-78, TC-83; E2E-36 |
+| FR-21 | UC-08 Resolve fault ticket | `POST /tickets/:id/resolve` | TC-35, TC-76, TC-79..81; E2E-35, E2E-36 |
+| FR-22 | UC-07 Assign ticket | `POST /tickets/:id/assign` | TC-72..74, TC-82; E2E-31 |
+| FR-23 | UC-10 View dashboard | `GET /dashboard/stats` | TC-85; E2E-35, E2E-42..46 |
+| FR-24 | UC-05, UC-06, UC-08, UC-09, UC-12 | internal (audit subscriber) | TC-63, TC-84; E2E-32, E2E-41 |
+| FR-25 | UC-11 View audit log | `GET /audit-logs` | TC-92; E2E-32, E2E-41 |
+| FR-26 | UC-12 Manage users | `GET /users`, `POST /users`, `PATCH /users/:id` | TC-06, TC-10, TC-39, TC-86..91; E2E-37..40 |
+| FR-27 | UC-03..UC-08 | all state-changing endpoints (409) | TC-13..15, TC-53, TC-55, TC-57, TC-61, TC-68, TC-76, TC-78, TC-82 |
+| FR-28 | – (operations) | `GET /health` | TC-01 |
+| FR-29 | UC-03 Request reservation | `POST /reservations` (unique index) | TC-50 |
 
-NFRs are verified as stated in the *Verification* column of Table 5.4-6; their test cases are also listed in section 5.12.
+NFRs are verified as stated in the *Verification* column of Table 5.4-6; those that are automated are covered by the test cases NFR-02 → TC-32, NFR-04 → TC-12, NFR-07 → TC-86, NFR-09 → TC-36, NFR-14 → TC-11, NFR-16 → TC-65, TC-66, NFR-17 → TC-50 and NFR-18 → TC-63 (Table 5.12-2). NFR-15 is checked by Figure 5.12-15; NFR-01, NFR-03, NFR-05, NFR-06, NFR-08, NFR-10 to NFR-13, NFR-19 to NFR-24 are verified by review, inspection or manual checks and not by an automated test case; the limitations are stated in section 5.12.3.
 
 <!-- refs
 @dennis2015: A. Dennis, B. H. Wixom, and R. M. Roth, *Systems Analysis and Design*, 6th ed. Hoboken, NJ, USA: Wiley, 2015.
 @kendall2014: K. E. Kendall and J. E. Kendall, *Systems Analysis and Design*, 9th ed. Boston, MA, USA: Pearson, 2014.
 @ishikawa1990: K. Ishikawa, *Introduction to Quality Control*. Tokyo, Japan: 3A Corporation, 1990.
-@kvkk2016: Law No. 6698 on the Protection of Personal Data, Official Gazette of the Republic of Türkiye, no. 29677, 7 Apr. 2016.
+@kvkk2016: Law No. 6698 on the Protection of Personal Data, *Official Gazette of the Republic of Türkiye*, no. 29677, Apr. 7, 2016.
 @owasp2021: OWASP Foundation, *OWASP Top 10:2021*, 2021. [Online]. Available: https://owasp.org/Top10/
 -->

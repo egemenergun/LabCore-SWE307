@@ -98,7 +98,7 @@ Limitations should be stated. LabCore has no RFID or QR scanning [@liu2010], no 
 @raman2011: A. Raman, "University management information system (UMIS) acceptance among university student: Applying the extended technology acceptance model (ETAM)," *J. Stud. Educ.*, vol. 1, no. 1, Aug. 2011, doi: 10.5296/jse.v1i1.990.
 @sandhu1996: R. S. Sandhu, E. J. Coyne, H. L. Feinstein, and C. E. Youman, "Role-based access control models," *Computer*, vol. 29, no. 2, pp. 38–47, Feb. 1996, doi: 10.1109/2.485845.
 @ferraiolo2001: D. F. Ferraiolo, R. Sandhu, S. Gavrila, D. R. Kuhn, and R. Chandramouli, "Proposed NIST standard for role-based access control," *ACM Trans. Inf. Syst. Secur.*, vol. 4, no. 3, pp. 224–274, Aug. 2001, doi: 10.1145/501978.501980.
-@kvkk2016: Law No. 6698 on the Protection of Personal Data, Official Gazette of the Republic of Türkiye, no. 29677, 7 Apr. 2016.
+@kvkk2016: Law No. 6698 on the Protection of Personal Data, *Official Gazette of the Republic of Türkiye*, no. 29677, Apr. 7, 2016.
 @snipeitsite: Snipe-IT, "Snipe-IT: Open source asset management." snipeitapp.com. [Online]. Available: https://snipeitapp.com/. Accessed: Dec. 1, 2026.
 @snipeitdocs: Snipe-IT, "Requestable assets," Snipe-IT documentation. [Online]. Available: https://snipe-it.readme.io/docs/requestable-assets. Accessed: Dec. 1, 2026.
 @snipeitgithub: Grokability, "Snipe-IT," GitHub repository. [Online]. Available: https://github.com/snipe/snipe-it. Accessed: Dec. 1, 2026.

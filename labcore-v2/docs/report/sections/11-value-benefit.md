@@ -47,6 +47,8 @@ All amounts are in Turkish lira (TRY). **Every benefit figure is an estimate bas
 | inv_cut | 0.5 | reduction | Live status per asset |
 | infl | 0.25 | per year | Wage and price escalation assumed for benefits and operating costs |
 | disc | 0.32 | per year | Nominal discount rate (see rationale below) |
+| fx | 45 | TRY/USD | Assumed exchange rate (only for the SaaS alternative A1 of section 5.9) |
+| saas_usd | 250 | USD/month | Assumed mid-tier SaaS equipment-checkout plan for about 300 assets and 4 labs (alternative A1 of section 5.9) |
 
 
 ## 5.11.1 Development and Operating Costs
@@ -134,7 +136,9 @@ Cash flow in year t: benefits = 170,400 × 1.25^(t−1), operating costs = 54,45
 
 ## 5.11.4 NPV, ROI and Payback Period
 
-**Discount rate.** A nominal rate of **32 %** is used. Rationale: cash flows are in nominal lira, and Turkish nominal interest rates are high because of high inflation. The central bank policy rate has been far above 25 % in recent years (to be checked against the current published rate); a rate in the low 30s represents the opportunity cost of public funds and is consistent with the 25 % escalation of wages and prices (the implied real rate is 1.32 / 1.25 − 1 = 5.6 %). The rate is an assumption and should be compared with the current policy rate when the report is finalised. Sensitivity to 25 % and 40 % is shown below.
+**Discount rate.** A nominal rate of **32 %** is used. Rationale: cash flows are in nominal lira, and Turkish nominal interest rates are high because of high inflation. A rate in the low 30s is taken as the opportunity cost of public funds and is consistent with the 25 % escalation of wages and prices (the implied real rate is 1.32 / 1.25 − 1 = 5.6 %). The rate is an assumption, not a published figure. Sensitivity to 25 % and 40 % is shown below.
+
+> **[TEAM INPUT REQUIRED]** Look up the current policy rate of the Central Bank of the Republic of Türkiye (state the value, date and source) and confirm that 32 % lies within the sensitivity range of 25–40 %; if not, change `disc` in `docs/calculations/calculations.py` and re-run it.
 
 **Formulas.**
 
@@ -181,6 +185,8 @@ Cash flow in year t: benefits = 170,400 × 1.25^(t−1), operating costs = 54,45
 
 ## 5.11.5 Value Created and for Whom
 
+**Table 5.11-8:** Value created for each stakeholder.
+
 | Stakeholder | Value created | Related benefit |
 |---|---|---|
 | Students | Check availability and request equipment online; transparent decision; fewer delays when devices are faulty (a device under repair is visible, not discovered at the lab door) | Intangible; indirect B4 |
@@ -198,6 +204,6 @@ Cash flow in year t: benefits = 170,400 × 1.25^(t−1), operating costs = 54,45
 <!-- refs
 @boehm1981: B. W. Boehm, *Software Engineering Economics*. Englewood Cliffs, NJ, USA: Prentice-Hall, 1981.
 @pmi2021: Project Management Institute, *A Guide to the Project Management Body of Knowledge (PMBOK Guide)*, 7th ed. Newtown Square, PA, USA: PMI, 2021.
-@kvkk2016: Law No. 6698 on the Protection of Personal Data, *Official Gazette of the Republic of Türkiye*, no. 29677, 7 Apr. 2016.
+@kvkk2016: Law No. 6698 on the Protection of Personal Data, *Official Gazette of the Republic of Türkiye*, no. 29677, Apr. 7, 2016.
 -->
 

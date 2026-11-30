@@ -1,0 +1,72 @@
+%%{init: {'themeVariables': {'fontSize': '15px'}, 'class': {'nodeSpacing': 20, 'rankSpacing': 60}}}%%
+classDiagram
+    direction TB
+    class UserRepository {
+        +findById(id)
+        +findByEmail(email)
+        +list(role?)
+        +insert(user)
+        +update(id, changes)
+        +findLeastLoadedTechnicianId()
+    }
+    class EquipmentRepository {
+        +findById(id)
+        +findByIdForUpdate(id)
+        +list(query)
+        +insert(input)
+        +update(id, input)
+        +setStatus(id, status)
+        +countByStatus()
+    }
+    class ReservationRepository {
+        +findDetailById(id)
+        +findByIdForUpdate(id)
+        +list(query)
+        +insert(data)
+        +markApproved(id, decidedBy)
+        +markRejected(id, decidedBy, reason)
+        +markCancelled(id)
+        +markReturned(id, status, receivedBy)
+        +countActiveForUser(userId)
+        +countOverdueForUser(userId)
+    }
+    class FaultTicketRepository {
+        +findDetailById(id)
+        +findByIdForUpdate(id)
+        +list(query)
+        +insert(data)
+        +setAssignee(id, technicianId)
+        +markStarted(id, technicianId)
+        +markResolved(id, resolutionNote)
+        +stats()
+        +mostFaultyEquipment(limit)
+    }
+    class AuditLogRepository {
+        +insert(log)
+        +list(query)
+    }
+    class Queryable {
+        <<type>>
+        +query()
+        first parameter db of every repository method
+    }
+    class Pool {
+        +connect()
+    }
+    class withTransaction {
+        <<function>>
+        BEGIN / COMMIT / ROLLBACK
+    }
+
+    UserRepository ..> Queryable
+    EquipmentRepository ..> Queryable
+    ReservationRepository ..> Queryable
+    FaultTicketRepository ..> Queryable
+    AuditLogRepository ..> Queryable
+    Queryable <.. Pool : PoolClient
+    Pool <.. withTransaction : connect()
+    note for UserRepository "used by: AuthService, UserService,<br/>ReservationService, FaultTicketService,<br/>LeastLoadedAssignmentStrategy"
+    note for EquipmentRepository "used by: EquipmentService,<br/>DashboardService, ReservationService,<br/>FaultTicketService"
+    note for ReservationRepository "used by: ReservationService,<br/>EquipmentService, DashboardService,<br/>ReservationEligibilityPolicy"
+    note for FaultTicketRepository "used by: FaultTicketService,<br/>ReservationService, EquipmentService,<br/>DashboardService"
+    note for AuditLogRepository "used by: AuditLogService,<br/>AuditLogSubscriber"

@@ -42,10 +42,10 @@
 | Lawfulness and general principles (Art. 4): lawful, fair, accurate, specific, limited and proportionate purpose | Single purpose: administration of laboratory equipment loans and repairs. Data are not used for any other purpose, profiling or marketing |
 | Processing conditions (Art. 5/2) | Processing is necessary for the university's legitimate interest in managing its property and accountability for loans (Art. 5/2(f)) and for performing the service requested by the student; no consent is relied upon for core processing. To be confirmed by the controller |
 | Data minimisation (Art. 4/2(ç)) | Only name, e-mail, student number, role and loan data are stored; no identity number, no address, no phone number |
-| Obligation to inform (Art. 10) | A privacy notice is shown at first login and in the user guide: purpose, legal basis, recipients (lab staff, technicians, administrators), retention and rights |
+| Obligation to inform (Art. 10) | A privacy notice (purpose, legal basis, recipients (lab staff, technicians, administrators), retention and rights) is to be provided with the user guide and the account hand-over; an in-application notice is future work (section 5.8.5) |
 | Data-subject rights (Art. 11) | Users can see their own reservations; access, correction and deletion requests are handled through the administrator (UserService) and the audit log shows changes |
-| Data security (Art. 12) | Role-based access control, bcrypt-hashed passwords, httpOnly session cookie, rate-limited login (10 attempts per 15 minutes per IP), helmet security headers, parameterised queries; HTTPS and encrypted disk are required in the university deployment; backups kept on university storage |
-| Storage limitation and erasure (Art. 7) | Proposed retention: loan and ticket history for five years after the loan (equipment accountability, to be aligned with the university's records schedule), then anonymised; accounts of graduated students are deactivated and personal fields anonymised on request |
+| Data security (Art. 12) | Role-based access control, bcrypt-hashed passwords, httpOnly session cookie (`secure` flag configurable through `COOKIE_SECURE`; HTTPS terminates at a reverse proxy in a real deployment), rate-limited login (10 attempts per 15 minutes per IP), helmet security headers, parameterised queries; HTTPS and encrypted disk are required in the university deployment; backups kept on university storage |
+| Storage limitation and erasure (Art. 7) | Proposed retention (Table 5.8-9): loan and ticket history for two academic years after the return, audit log two years, then anonymised or deleted (to be aligned with the university's records schedule); accounts of departed users are deactivated at once and anonymised one year after leaving; the retention job itself is not yet implemented |
 | Transfer abroad (Art. 9) | None: the server is hosted by the university in Türkiye; no third-party cloud service or analytics. This is the decisive disadvantage of alternative A1 (vendor cloud) |
 | Data Controllers' Registry (VERBİS, Art. 16) | Registration obligations rest with the university as data controller. The system's data inventory (categories, purposes, recipients, retention, security measures) is documented in this section so that the university can update its VERBİS entry; whether a specific exemption applies is for the university to determine |
 
@@ -82,7 +82,7 @@ Section 5.11 quantifies the economics. In the base case the initial investment i
 
 
 <!-- refs
-@kvkk2016: Law No. 6698 on the Protection of Personal Data, *Official Gazette of the Republic of Türkiye*, no. 29677, 7 Apr. 2016.
+@kvkk2016: Law No. 6698 on the Protection of Personal Data, *Official Gazette of the Republic of Türkiye*, no. 29677, Apr. 7, 2016.
 @owasp2021: OWASP Foundation, *OWASP Top 10:2021*, 2021. [Online]. Available: https://owasp.org/Top10/
 -->
 

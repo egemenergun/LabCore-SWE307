@@ -1,78 +1,63 @@
+%%{init: {'themeVariables': {'fontSize': '15px'}, 'class': {'nodeSpacing': 25, 'rankSpacing': 45}}}%%
 classDiagram
     direction TB
     class ReservationService {
-        +create(input, actor) ReservationDTO
-        +cancel(id, actor) ReservationDTO
-        +approve(id, actor) ReservationDTO
-        +reject(id, input, actor) ReservationDTO
-        +returnEquipment(id, input, actor) ReturnResult
+        +create(input, actor)
+        +cancel(id, actor)
+        +approve(id, actor)
+        +reject(id, input, actor)
+        +returnEquipment(id, input, actor)
     }
     class FaultTicketService {
-        +createFromReturn(client, reservation, input) FaultTicketDTO
-        +assign(id, technicianId, actor) FaultTicketDTO
-        +start(id, actor) FaultTicketDTO
-        +resolve(id, input, actor) FaultTicketDTO
+        +createFromReturn(client, reservation, input)
+        +assign(id, technicianId, actor)
+        +start(id, actor)
+        +resolve(id, input, actor)
     }
-    class EquipmentService
-    class AuthService
-    class DashboardService
-    class UserService
+    class OtherServices["Other services"] {
+        EquipmentService
+        AuthService
+        DashboardService
+        UserService
+        AuditLogService
+    }
 
     class ReservationStateMachine {
-        +transition(from, action, actorRole) ReservationStatus
+        +transition(from, action, actorRole)
     }
     class TicketStateMachine {
-        +transition(from, action, actorRole) TicketStatus
+        +transition(from, action, actorRole)
     }
     class ReservationEligibilityPolicy {
-        +check(client, studentId, equipmentId, dueAt?) void
+        +check(client, studentId, equipmentId, dueAt?)
     }
-
     class AssignmentStrategy {
         <<interface>>
-        +pickTechnician(client) Promise~number | null~
+        +pickTechnician(client)
     }
     class LeastLoadedAssignmentStrategy {
-        +pickTechnician(client) Promise~number | null~
+        +pickTechnician(client)
     }
     AssignmentStrategy <|.. LeastLoadedAssignmentStrategy
 
     class DomainEvent {
-        +type: string
-        +entity: string
-        +entityId: number
-        +actorId: number
-        +payload: object
+        +type, entity, entityId
+        +actorId, payload
     }
     class DomainEventBus {
-        +publish(event: DomainEvent) void
-        +subscribe(type, handler) void
+        +publish(event)
+        +subscribe(type, handler)
     }
     class AuditLogSubscriber {
-        +handle(event: DomainEvent) Promise~void~
+        +handle(event)
     }
     DomainEventBus "1" o-- "0..*" AuditLogSubscriber : notifies
     DomainEventBus ..> DomainEvent
-    AuditLogSubscriber ..> AuditLogRepository
 
-    class UserRepository
-    class EquipmentRepository
-    class ReservationRepository
-    class FaultTicketRepository
-    class AuditLogRepository
-
+    ReservationService --> FaultTicketService
     ReservationService ..> ReservationStateMachine
     ReservationService ..> ReservationEligibilityPolicy
-    ReservationService --> ReservationRepository
-    ReservationService --> EquipmentRepository
     ReservationService --> DomainEventBus
-    ReservationService --> FaultTicketService
     FaultTicketService ..> TicketStateMachine
     FaultTicketService --> AssignmentStrategy
-    FaultTicketService --> FaultTicketRepository
     FaultTicketService --> DomainEventBus
-    ReservationEligibilityPolicy ..> ReservationRepository
-    LeastLoadedAssignmentStrategy ..> UserRepository
-    EquipmentService --> EquipmentRepository
-    AuthService --> UserRepository
-    UserService --> UserRepository

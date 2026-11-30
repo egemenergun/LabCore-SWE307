@@ -34,6 +34,6 @@ Section 9 of the project brief permits AI tools as long as every use is declared
 | Software – source code | Yes | Claude Code (Claude Opus 5.5, Claude Sonnet) | Generating backend, shared and frontend code from the team's contract; debugging; code review | Egemen Efe Ergün (API), Muhammet Aytaç İpekel (architecture, shared, domain), Emin İbrahimoğlu (web) |
 | Software – UI design | Yes | Claude Code (Claude Sonnet) | Implementing the design system (colours, components, layouts) and wireframes from the team's UX requirements | Ertuğrul Doğan |
 | Software – tests | Yes | Claude Code (Claude Sonnet) | Writing the API integration tests and Playwright end-to-end tests | İlyas Güney |
-| Presentation and video | Yes | Claude Code (Claude Opus 5.5) | Drafting slides and speaker notes, scripting and recording the demo video | Ertuğrul Doğan, Deniz Çalışkan |
+| Presentation and video | Yes | Claude Code (Claude Opus 5.5) | Drafting slides and speaker notes, scripting the demo video | Ertuğrul Doğan, Deniz Çalışkan |
 
 **Declaration.** Every student in Group 18 understands the AI-assisted parts of this project and can explain them, and takes responsibility for the submitted work as required by Section 9 of the brief.

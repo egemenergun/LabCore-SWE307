@@ -9,14 +9,17 @@ This section presents the object-oriented design of LabCore v2 as it is implemen
 | Diagram | File | Content |
 |---|---|---|
 | Class diagram (domain) | `class-diagram.png` | Domain entities, enumerations and their associations |
-| Class diagram (services) | `class-diagram-services.png` | Services, repositories, domain objects, strategy and event bus with their dependencies |
+| Class diagram (services) | `class-diagram-services.png` | Services, state machines, eligibility policy, assignment strategy and domain event bus with their dependencies |
+| Class diagram (repositories) | `class-diagram-repositories.png` | Repository classes with their key methods, the `Queryable` abstraction, `Pool` and `withTransaction` |
 | Class diagram (errors) | `class-diagram-errors.png` | `AppError` hierarchy |
 
 ![Figure 5.7-1: UML class diagram – domain model](../../diagrams/png/class-diagram.png)
 
-![Figure 5.7-2: UML class diagram – services, repositories and domain collaborators](../../diagrams/png/class-diagram-services.png)
+![Figure 5.7-2: UML class diagram – services and domain collaborators](../../diagrams/png/class-diagram-services.png)
 
-![Figure 5.7-3: UML class diagram – error hierarchy](../../diagrams/png/class-diagram-errors.png)
+![Figure 5.7-3: UML class diagram – data-access layer (repositories and transaction helper)](../../diagrams/png/class-diagram-repositories.png)
+
+![Figure 5.7-4: UML class diagram – error hierarchy](../../diagrams/png/class-diagram-errors.png)
 
 ### Domain model (Figure 5.7-1)
 
@@ -54,7 +57,7 @@ Four design decisions are visible in the diagram:
 1. **Services depend on abstractions of behaviour, not on the HTTP layer.** No service imports Express; the routes (`routes/*.routes.ts`) only parse the request, call one service method and serialise the result. This keeps the business rules testable without HTTP.
 2. **Repositories are stateless.** Every repository method receives a `Queryable` (`Pick<pg.PoolClient, 'query'>`, declared in `db/pool.ts`) as its first argument. The same method can therefore run on the shared pool (single statement) or on a transaction client (inside `withTransaction`). The classes hold no connection, so one instance of each is shared by the whole application.
 3. **Domain rules are separate from services.** The state machines and the eligibility policy have no database access. `ReservationService` first loads the facts (equipment status, overdue count, active count), then passes them to `ReservationEligibilityPolicy.assertEligible`. This is why `tests/domain.test.ts` can test the rules as pure unit tests.
-4. **Errors are a small class hierarchy.** `AppError` (carrying `status`, `code`, `message`, optional `details`) is specialised by `ValidationError` (400), `UnauthenticatedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409) and `RateLimitedError` (429) in `errors.ts`. The central `errorHandler` maps every `AppError` to the response envelope of Section 5.8.4 (Figure 5.7-3).
+4. **Errors are a small class hierarchy.** `AppError` (carrying `status`, `code`, `message`, optional `details`) is specialised by `ValidationError` (400), `UnauthenticatedError` (401), `ForbiddenError` (403), `NotFoundError` (404), `ConflictError` (409) and `RateLimitedError` (429) in `errors.ts`. The central `errorHandler` maps every `AppError` to the response envelope of Section 5.8.4 (Figure 5.7-4).
 
 ## 5.7.2 UML Sequence Diagrams
 
@@ -62,7 +65,7 @@ Two scenarios are modelled because they contain the system's most important beha
 
 ### Scenario 1: reservation request and approval
 
-![Figure 5.7-4: UML sequence diagram – reservation request and approval](../../diagrams/png/sequence-reservation-approval.png)
+![Figure 5.7-5: UML sequence diagram – reservation request and approval](../../diagrams/png/sequence-reservation-approval.png)
 
 The participants are the browser (React SPA), the Express middleware chain, `reservation.routes.ts`, `ReservationService`, `ReservationEligibilityPolicy`, `ReservationStateMachine`, the repositories, `DomainEventBus`/`AuditLogSubscriber` and PostgreSQL. The steps of the code in `ReservationService.create` and `ReservationService.approve` are:
 
@@ -85,7 +88,7 @@ The participants are the browser (React SPA), the Express middleware chain, `res
 
 ### Scenario 2: faulty return and automatic ticket assignment
 
-![Figure 5.7-5: UML sequence diagram – faulty return](../../diagrams/png/sequence-faulty-return.png)
+![Figure 5.7-6: UML sequence diagram – faulty return](../../diagrams/png/sequence-faulty-return.png)
 
 The endpoint is `POST /api/reservations/:id/return` with the body `{ "condition": "faulty", "issueDescription": "...", "priority": "..." }`. The behaviour is implemented in `ReservationService.returnItem` and the private method `openFaultTicket`:
 
@@ -123,7 +126,7 @@ The lifecycles of the three stateful entities are modelled as state machines. Th
 
 ### Reservation
 
-![Figure 5.7-6: UML state machine – reservation](../../diagrams/png/state-reservation.png)
+![Figure 5.7-7: UML state machine – reservation](../../diagrams/png/state-reservation.png)
 
 **Table 5.7-4:** Reservation transition table (`RESERVATION_TRANSITIONS`, `RESERVATION_ACTION_ROLES`) with effect on the equipment
 
@@ -136,11 +139,13 @@ The lifecycles of the three stateful entities are modelled as state machines. Th
 | `approved` | `return_ok` | `returned_ok` | staff, admin | – | `checked_out` → `available` |
 | `approved` | `return_faulty` | `returned_faulty` | staff, admin | description of at least 5 characters (schema) | `checked_out` → `under_maintenance`; a fault ticket is created |
 
+In the user interface the status values are shown with the labels of `STATUS_LABELS` in `@labcore/shared`: `approved` is displayed as "Checked out" (approval is the hand-over), `returned_ok` as "Returned", `returned_faulty` as "Returned (faulty)", `under_maintenance` as "Under maintenance" and `in_progress` as "In progress"; the role names are Student, Lab Staff, Technician and Administrator (`ROLE_LABELS`). This report uses the code values in monospace when it refers to the data and the labels when it refers to what the user sees.
+
 `rejected`, `cancelled`, `returned_ok` and `returned_faulty` are final states (empty rows in the table). *Overdue* is not a state: an `approved` reservation whose `due_at` has passed is reported with `isOverdue = true`, and the decision table (C2) blocks new requests of that student.
 
 ### Equipment
 
-![Figure 5.7-7: UML state machine – equipment](../../diagrams/png/state-equipment.png)
+![Figure 5.7-8: UML state machine – equipment](../../diagrams/png/state-equipment.png)
 
 Equipment has no state-machine class of its own. Its status is a consequence of the reservation and ticket transitions and is written by the services through `EquipmentRepository.setStatus`, using the shared map `EQUIPMENT_STATUS_AFTER_RESERVATION` (and the literal `'available'` in `FaultTicketService.resolve` and `'retired'` in `EquipmentService.retire`). Each change is performed while the equipment row is locked (`findByIdForUpdate`).
 
@@ -160,7 +165,7 @@ Equipment has no state-machine class of its own. Its status is a consequence of 
 
 ### Fault ticket
 
-![Figure 5.7-8: UML state machine – fault ticket](../../diagrams/png/state-ticket.png)
+![Figure 5.7-9: UML state machine – fault ticket](../../diagrams/png/state-ticket.png)
 
 **Table 5.7-6:** Ticket transition table (`TICKET_TRANSITIONS`, `TICKET_ACTION_ROLES`)
 
@@ -176,9 +181,9 @@ Equipment has no state-machine class of its own. Its status is a consequence of 
 
 ## 5.7.4 UML Component Diagram
 
-![Figure 5.7-9: UML component diagram](../../diagrams/png/component.png)
+![Figure 5.7-10: UML component diagram](../../diagrams/png/component.png)
 
-LabCore is organised as an npm workspaces monorepo (root `package.json`: `"workspaces": ["packages/*", "apps/*"]`) with three deployable or reusable components:
+LabCore is organised as an npm workspaces monorepo (root `package.json`: `"workspaces": ["packages/*", "apps/*"]`) with three deployable or reusable components and the external database:
 
 - **`@labcore/web`** (`apps/web`): the single-page application (React 19, React Router, TanStack Query, React Hook Form, Tailwind CSS v4, built with Vite). It requires the REST interface `/api` provided by the API component. During development the Vite dev server (port 5173) proxies `/api` to `http://localhost:3000` (`apps/web/vite.config.ts`), so the browser sees one origin.
 - **`@labcore/api`** (`apps/api`): the Express 5 application. Internally it consists of the components *middleware* (`requireAuth`, `requireRole`, `validate`, `errorHandler`), *routes* (seven routers), *services*, *domain* (state machines, eligibility policy, event bus), *assignment* (strategy), *repositories* and *db* (`pool.ts`, `migrate.ts`, `seed.ts`). It provides the interface `/api` and requires the database interface (SQL over the `pg` driver).
@@ -189,26 +194,28 @@ The session store `connect-pg-simple` is a third-party component inside the API 
 
 ## 5.7.5 UML Deployment Diagram
 
-![Figure 5.7-10: UML deployment diagram – local Docker deployment](../../diagrams/png/deployment.png)
+![Figure 5.7-11: UML deployment diagram – local Docker deployment](../../diagrams/png/deployment.png)
 
-LabCore is intentionally not deployed publicly; it runs locally on the developer or demonstration machine (CONTRACT §1). The nodes are:
+LabCore is intentionally not deployed publicly; it runs locally on the developer or demonstration machine (CONTRACT §1). Two run modes exist, both shown in Figure 5.7-11. In the **demonstration mode** the Docker Compose profile `full` (`docker compose --profile full up -d --build`) starts three containers on the Docker host: `web`, `api` and `db`. In the **development mode** only the `db` container runs in Docker and the API and the Vite dev server run as Node processes on the host. The nodes are:
 
 **Table 5.7-7:** Deployment nodes
 
 | Node | Technology | Port | Defined in |
 |---|---|---|---|
 | Browser | any current browser | – | – |
-| Web front end (development) | Vite 8 dev server, Node.js ≥ 22 | 5173 | `apps/web/vite.config.ts` (`server.port`) |
-| API server | Node.js ≥ 22 running `tsx src/server.ts` (Express 5) | 3000 (`PORT`, default 3000) | `apps/api/src/config.ts`, `apps/api/package.json` |
-| Database server | Docker container, image `postgres:16-alpine`, volume `labcore-pgdata` | container 5432, published on host **5433** | `docker-compose.yml` |
+| `web` container (profile `full`) | `nginx:1.27-alpine` serving the Vite build (`apps/web/dist`) and proxying `/api` to `api:3000` | **8080** (published on the host) | `apps/web/Dockerfile`, `apps/web/nginx.conf`, `docker-compose.yml` |
+| `api` container (profile `full`) | Node.js 22 (`node:22-alpine`), Express 5; on start it applies the migrations, seeds the demo data if the database is empty and starts the server | 3000, exposed inside the Docker network only (not published) | `apps/api/Dockerfile`, `docker-compose.yml` |
+| `db` container | image `postgres:16-alpine`, volume `labcore-pgdata` | container 5432, published on host **5433** | `docker-compose.yml` |
+| Web front end (development mode) | Vite 8 dev server, Node.js ≥ 22, proxies `/api` to `localhost:3000` | 5173 | `apps/web/vite.config.ts` (`server.port`) |
+| API server (development mode) | Node.js ≥ 22 running `tsx src/server.ts` | 3000 (`PORT`, default 3000) | `apps/api/src/config.ts`, `apps/api/package.json` |
 
-The container maps host port 5433 to 5432 so that it does not collide with a PostgreSQL instance that may already be installed on the host. The database `labcore` and, through the mounted script `apps/api/db/init-test-db.sql`, a second database `labcore_test` (used only by the automated tests) are created on first start. The container has a health check (`pg_isready`, interval 3 s). Configuration is read once from environment variables (`DATABASE_URL`, `SESSION_SECRET`, `PORT`, `CORS_ORIGIN`, `NODE_ENV`) with development defaults in `config.ts`; a `.env.example` file documents them. The API enables CORS for exactly one origin (`CORS_ORIGIN`, default `http://localhost:5173`) with credentials.
+The container maps host port 5433 to 5432 so that it does not collide with a PostgreSQL instance that may already be installed on the host. The database `labcore` and, through the mounted script `apps/api/db/init-test-db.sql`, a second database `labcore_test` (used only by the automated tests) are created on first start. The container has a health check (`pg_isready`, interval 3 s). Configuration is read once from environment variables (`DATABASE_URL`, `SESSION_SECRET`, `COOKIE_SECURE`, `PORT`, `CORS_ORIGIN`, `NODE_ENV`) with development defaults in `config.ts`; a `.env.example` file documents them. With `NODE_ENV=production` (as in the `api` container) the API refuses to start unless `SESSION_SECRET` is set to a value other than the development default, and `COOKIE_SECURE` defaults to true; because the local demonstration is served over plain HTTP, `docker-compose.yml` sets `COOKIE_SECURE=false` (and `CORS_ORIGIN=http://localhost:8080`). The API enables CORS for exactly one origin (`CORS_ORIGIN`, default `http://localhost:5173`) with credentials.
 
-Typical start-up: `npm run db:up` (container), `npm run db:migrate`, `npm run db:seed`, `npm run dev` (API and web). In the current repository the `docker-compose.yml` defines only the database service; the API and the web application run on the host as Node processes. All traffic between browser, API and database is plain HTTP / the PostgreSQL protocol on the loopback interface. A production deployment would add TLS termination (Section 5.8.5, limitations).
+Typical start-up in demonstration mode: `docker compose --profile full up -d --build`, then open <http://localhost:8080>. Start-up in development mode: `npm run db:up` (container), `npm run db:migrate`, `npm run db:reset`, `npm run dev:api` and `npm run dev:web`. All traffic between browser, web, API and database is plain HTTP / the PostgreSQL protocol on the local machine; the browser reaches only the `web` container, which forwards `/api` requests to the `api` container. A production deployment would add TLS termination (Section 5.8.5, limitations).
 
 ## 5.7.6 Software Design Patterns
 
-Six patterns of the catalogue of Gamma et al. [@gamma1994] and of enterprise application architecture are applied. For each pattern the intent, the exact location in the code, an excerpt from the real source, the reason for its use and its consequences are given. The classification into creational, structural and behavioural follows [@gamma1994]; Repository and Unit of Work are enterprise patterns that are commonly described alongside them [@sommerville2016].
+Six patterns of the catalogue of Gamma et al. [@gamma1994] and of enterprise application architecture are applied (State, Repository, Observer, Strategy, Chain of Responsibility, Unit of Work), supplemented by the composition root with dependency injection (Section 5.7.6.7). For each pattern the intent, the exact location in the code, an excerpt from the real source, the reason for its use and its consequences are given. The classification into creational, structural and behavioural follows [@gamma1994]; Repository and Unit of Work are enterprise patterns that are commonly described alongside them [@sommerville2016].
 
 ### 5.7.6.1 State
 
