@@ -1,0 +1,20 @@
+classDiagram
+    direction TB
+    class AppError {
+        <<abstract>>
+        +code: string
+        +status: number
+        +message: string
+        +details?: unknown
+    }
+    class ValidationError { status = 400 }
+    class UnauthenticatedError { status = 401 }
+    class ForbiddenError { status = 403 }
+    class NotFoundError { status = 404 }
+    class ConflictError { status = 409 }
+    AppError <|-- ValidationError
+    AppError <|-- UnauthenticatedError
+    AppError <|-- ForbiddenError
+    AppError <|-- NotFoundError
+    AppError <|-- ConflictError
+

@@ -1,0 +1,8 @@
+stateDiagram-v2
+    direction LR
+    [*] --> open : create on faulty return / auto-assign least-loaded technician
+    open --> open : assign [role staff/admin, active technician] / set assignedTo
+    open --> in_progress : start [role technician] / set startedAt, self-assign if unassigned
+    in_progress --> in_progress : assign [role staff/admin, active technician] / set assignedTo
+    in_progress --> resolved : resolve [role technician, is assignee] / set resolvedAt, note, equipment -> available
+    resolved --> [*]

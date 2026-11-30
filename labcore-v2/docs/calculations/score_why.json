@@ -1,0 +1,42 @@
+{
+ "A1": {
+  "fit": "Generic check-out; fault ticket only via integration",
+  "kvkk": "Vendor cloud, data outside Türkiye",
+  "use": "Polished, mobile apps",
+  "maint": "Vendor maintained",
+  "risk": "Live within days",
+  "scal": "Multi-tenant cloud"
+ },
+ "A2": {
+  "fit": "Two products; auto-assign needs custom webhook",
+  "kvkk": "Self-hosted, local data",
+  "use": "Two UIs, generic screens",
+  "maint": "Two PHP stacks to patch and upgrade",
+  "risk": "Customisation and glue code",
+  "scal": "Proven at thousands of assets"
+ },
+ "A3": {
+  "fit": "No state machine, no automatic assignment, manual follow-up",
+  "kvkk": "Data in a public cloud, weak access control",
+  "use": "Familiar but error-prone",
+  "maint": "Fragile formulas, no versioning",
+  "risk": "Ready in hours",
+  "scal": "Breaks beyond a few hundred rows"
+ },
+ "A4": {
+  "fit": "Tailored to rules C1-C4 and the faulty-return transaction",
+  "kvkk": "University server, full control",
+  "use": "Role-specific SPA",
+  "maint": "Layered, typed, tested code",
+  "risk": "Largest build effort in 10 weeks",
+  "scal": "Stateless API, PostgreSQL"
+ },
+ "A5": {
+  "fit": "Same workflow, server-rendered UI",
+  "kvkk": "Local file database",
+  "use": "Basic server-rendered pages",
+  "maint": "Monolith, fewer tests, SQLite-specific SQL",
+  "risk": "Already built (iteration 1)",
+  "scal": "SQLite single writer, no concurrency"
+ }
+}

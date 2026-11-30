@@ -1,0 +1,11 @@
+stateDiagram-v2
+    direction LR
+    [*] --> available : create equipment [role staff/admin]
+    available --> reserved : reservation created [C1..C4 hold] / reservation pending
+    reserved --> checked_out : approve / reservation approved
+    reserved --> available : reject or cancel / reservation closed
+    checked_out --> available : return_ok / reservation returned_ok
+    checked_out --> under_maintenance : return_faulty / fault ticket opened
+    under_maintenance --> available : resolve ticket [assignee technician] / resolution note stored
+    available --> retired : retire [role staff/admin, status = available]
+    retired --> [*]

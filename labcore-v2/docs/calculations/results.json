@@ -1,0 +1,2210 @@
+{
+ "fpa": {
+  "ilf": [
+   {
+    "id": "ILF1",
+    "name": "Users",
+    "table": "users",
+    "dets": "id, full_name, email, password_hash, role, student_no, is_active, created_at",
+    "det": 8,
+    "ret": 1,
+    "cx": "L",
+    "w": 7
+   },
+   {
+    "id": "ILF2",
+    "name": "Equipment",
+    "table": "equipment",
+    "dets": "id, asset_code, name, category, lab_location, description, status, created_at, updated_at",
+    "det": 9,
+    "ret": 1,
+    "cx": "L",
+    "w": 7
+   },
+   {
+    "id": "ILF3",
+    "name": "Reservations",
+    "table": "reservations",
+    "dets": "id, user_id, equipment_id, purpose, status, due_at, decided_by, decided_at, decision_note, checked_out_at, returned_at, received_by, created_at",
+    "det": 13,
+    "ret": 1,
+    "cx": "L",
+    "w": 7
+   },
+   {
+    "id": "ILF4",
+    "name": "FaultTickets",
+    "table": "fault_tickets",
+    "dets": "id, equipment_id, reservation_id, reported_by, assigned_to, issue_description, priority, status, resolution_note, created_at, started_at, resolved_at",
+    "det": 12,
+    "ret": 1,
+    "cx": "L",
+    "w": 7
+   },
+   {
+    "id": "ILF5",
+    "name": "AuditLog",
+    "table": "audit_logs",
+    "dets": "id, actor_id, entity, entity_id, action, from_status, to_status, details, created_at",
+    "det": 9,
+    "ret": 1,
+    "cx": "L",
+    "w": 7
+   }
+  ],
+  "tx": [
+   {
+    "id": "EI1",
+    "type": "EI",
+    "endpoint": "POST /auth/login",
+    "function": "Log in",
+    "det": 3,
+    "ftr": 1,
+    "ftrs": "Users",
+    "dets": "email, password, error message",
+    "cx": "L",
+    "w": 3
+   },
+   {
+    "id": "EI2",
+    "type": "EI",
+    "endpoint": "POST /equipment",
+    "function": "Add equipment",
+    "det": 8,
+    "ftr": 2,
+    "ftrs": "Equipment, AuditLog",
+    "dets": "assetCode, name, category, labLocation, description, submit action, duplicate-code error, success message",
+    "cx": "A",
+    "w": 4
+   },
+   {
+    "id": "EI3",
+    "type": "EI",
+    "endpoint": "PATCH /equipment/:id",
+    "function": "Edit equipment",
+    "det": 9,
+    "ftr": 2,
+    "ftrs": "Equipment, AuditLog",
+    "dets": "id, name, category, labLocation, description, submit action, error message, success message, assetCode (read-only key)",
+    "cx": "A",
+    "w": 4
+   },
+   {
+    "id": "EI4",
+    "type": "EI",
+    "endpoint": "POST /equipment/:id/retire",
+    "function": "Retire equipment",
+    "det": 2,
+    "ftr": 2,
+    "ftrs": "Equipment, AuditLog",
+    "dets": "id, confirmation",
+    "cx": "L",
+    "w": 3
+   },
+   {
+    "id": "EI5",
+    "type": "EI",
+    "endpoint": "POST /reservations",
+    "function": "Request reservation (rules C1-C4)",
+    "det": 4,
+    "ftr": 4,
+    "ftrs": "Reservations, Equipment, Users, AuditLog",
+    "dets": "equipmentId, purpose, dueAt, rule-violation message",
+    "cx": "A",
+    "w": 4
+   },
+   {
+    "id": "EI6",
+    "type": "EI",
+    "endpoint": "POST /reservations/:id/cancel",
+    "function": "Cancel own pending reservation",
+    "det": 2,
+    "ftr": 3,
+    "ftrs": "Reservations, Equipment, AuditLog",
+    "dets": "id, confirmation",
+    "cx": "A",
+    "w": 4
+   },
+   {
+    "id": "EI7",
+    "type": "EI",
+    "endpoint": "POST /reservations/:id/approve",
+    "function": "Approve and hand over",
+    "det": 2,
+    "ftr": 3,
+    "ftrs": "Reservations, Equipment, AuditLog",
+    "dets": "id, confirmation",
+    "cx": "A",
+    "w": 4
+   },
+   {
+    "id": "EI8",
+    "type": "EI",
+    "endpoint": "POST /reservations/:id/reject",
+    "function": "Reject reservation",
+    "det": 3,
+    "ftr": 3,
+    "ftrs": "Reservations, Equipment, AuditLog",
+    "dets": "id, decision note, confirmation",
+    "cx": "A",
+    "w": 4
+   },
+   {
+    "id": "EI9",
+    "type": "EI",
+    "endpoint": "POST /reservations/:id/return",
+    "function": "Return inspection (ok / faulty -> auto ticket + assignment)",
+    "det": 6,
+    "ftr": 5,
+    "ftrs": "Reservations, Equipment, FaultTickets, Users, AuditLog",
+    "dets": "id, condition (ok/faulty), receiving note, issue description, priority, confirmation",
+    "cx": "H",
+    "w": 6
+   },
+   {
+    "id": "EI10",
+    "type": "EI",
+    "endpoint": "POST /tickets/:id/assign",
+    "function": "Reassign ticket",
+    "det": 2,
+    "ftr": 3,
+    "ftrs": "FaultTickets, Users, AuditLog",
+    "dets": "id, technicianId",
+    "cx": "A",
+    "w": 4
+   },
+   {
+    "id": "EI11",
+    "type": "EI",
+    "endpoint": "POST /tickets/:id/start",
+    "function": "Start repair",
+    "det": 2,
+    "ftr": 2,
+    "ftrs": "FaultTickets, AuditLog",
+    "dets": "id, confirmation",
+    "cx": "L",
+    "w": 3
+   },
+   {
+    "id": "EI12",
+    "type": "EI",
+    "endpoint": "POST /tickets/:id/resolve",
+    "function": "Resolve ticket",
+    "det": 3,
+    "ftr": 3,
+    "ftrs": "FaultTickets, Equipment, AuditLog",
+    "dets": "id, resolution note, confirmation",
+    "cx": "A",
+    "w": 4
+   },
+   {
+    "id": "EI13",
+    "type": "EI",
+    "endpoint": "POST /users",
+    "function": "Create user",
+    "det": 6,
+    "ftr": 2,
+    "ftrs": "Users, AuditLog",
+    "dets": "fullName, email, role, studentNo, password, submit action",
+    "cx": "A",
+    "w": 4
+   },
+   {
+    "id": "EI14",
+    "type": "EI",
+    "endpoint": "PATCH /users/:id",
+    "function": "Change role / deactivate user",
+    "det": 5,
+    "ftr": 2,
+    "ftrs": "Users, AuditLog",
+    "dets": "id, fullName, role, isActive, submit action",
+    "cx": "A",
+    "w": 4
+   },
+   {
+    "id": "EO1",
+    "type": "EO",
+    "endpoint": "GET /dashboard/stats",
+    "function": "Dashboard KPIs (derived counts, overdue, most-faulty equipment)",
+    "det": 18,
+    "ftr": 4,
+    "ftrs": "Equipment, Reservations, FaultTickets, Users",
+    "dets": "total items, available, reserved, checked-out, under-maintenance, retired, pending requests, overdue loans, open tickets, in-progress tickets, resolved tickets, my active loans, my assigned tickets, most-faulty name, most-faulty code, most-faulty fault count, attention-item title, attention-item due date",
+    "cx": "H",
+    "w": 7
+   },
+   {
+    "id": "EQ1",
+    "type": "EQ",
+    "endpoint": "GET /auth/me",
+    "function": "Current user",
+    "det": 6,
+    "ftr": 1,
+    "ftrs": "Users",
+    "dets": "id, fullName, email, role, studentNo, isActive",
+    "cx": "L",
+    "w": 3
+   },
+   {
+    "id": "EQ2",
+    "type": "EQ",
+    "endpoint": "GET /equipment",
+    "function": "Equipment catalogue (search/filter/page)",
+    "det": 12,
+    "ftr": 1,
+    "ftrs": "Equipment",
+    "dets": "q, status, category, page, pageSize, id, assetCode, name, category, labLocation, status, total",
+    "cx": "L",
+    "w": 3
+   },
+   {
+    "id": "EQ3",
+    "type": "EQ",
+    "endpoint": "GET /equipment/categories",
+    "function": "Category list",
+    "det": 1,
+    "ftr": 1,
+    "ftrs": "Equipment",
+    "dets": "categories",
+    "cx": "L",
+    "w": 3
+   },
+   {
+    "id": "EQ4",
+    "type": "EQ",
+    "endpoint": "GET /equipment/:id",
+    "function": "Equipment detail with history",
+    "det": 20,
+    "ftr": 4,
+    "ftrs": "Equipment, Reservations, FaultTickets, Users",
+    "dets": "id, assetCode, name, category, labLocation, description, status, createdAt, updatedAt, reservation id, reservation user, reservation status, reservation dueAt, reservation returnedAt, ticket id, ticket status, ticket priority, ticket assignee, ticket createdAt, ticket resolvedAt",
+    "cx": "H",
+    "w": 6
+   },
+   {
+    "id": "EQ5",
+    "type": "EQ",
+    "endpoint": "GET /reservations",
+    "function": "Reservation list (role-filtered)",
+    "det": 15,
+    "ftr": 3,
+    "ftrs": "Reservations, Equipment, Users",
+    "dets": "status, page, pageSize, id, equipment name, assetCode, user name, status, purpose, createdAt, dueAt, checkedOutAt, returnedAt, overdue flag, total",
+    "cx": "A",
+    "w": 4
+   },
+   {
+    "id": "EQ6",
+    "type": "EQ",
+    "endpoint": "GET /tickets",
+    "function": "Fault-ticket list",
+    "det": 14,
+    "ftr": 3,
+    "ftrs": "FaultTickets, Equipment, Users",
+    "dets": "status, assignedTo, page, id, equipment name, assetCode, priority, status, assignee name, issue description, createdAt, startedAt, resolvedAt, total",
+    "cx": "A",
+    "w": 4
+   },
+   {
+    "id": "EQ7",
+    "type": "EQ",
+    "endpoint": "GET /tickets/:id",
+    "function": "Ticket detail",
+    "det": 13,
+    "ftr": 3,
+    "ftrs": "FaultTickets, Equipment, Users",
+    "dets": "id, equipment name, assetCode, reservation id, reporter name, assignee name, issue description, priority, status, resolution note, createdAt, startedAt, resolvedAt",
+    "cx": "A",
+    "w": 4
+   },
+   {
+    "id": "EQ8",
+    "type": "EQ",
+    "endpoint": "GET /users",
+    "function": "User list",
+    "det": 8,
+    "ftr": 1,
+    "ftrs": "Users",
+    "dets": "role filter, id, fullName, email, role, studentNo, isActive, createdAt",
+    "cx": "L",
+    "w": 3
+   },
+   {
+    "id": "EQ9",
+    "type": "EQ",
+    "endpoint": "GET /audit-logs",
+    "function": "Audit-log viewer",
+    "det": 11,
+    "ftr": 2,
+    "ftrs": "AuditLog, Users",
+    "dets": "entity filter, page, id, actor name, entity, entityId, action, fromStatus, toStatus, details, createdAt",
+    "cx": "A",
+    "w": 4
+   }
+  ],
+  "summary": [
+   {
+    "type": "ILF",
+    "L": 5,
+    "A": 0,
+    "H": 0,
+    "fp": 35
+   },
+   {
+    "type": "EIF",
+    "L": 0,
+    "A": 0,
+    "H": 0,
+    "fp": 0
+   },
+   {
+    "type": "EI",
+    "L": 3,
+    "A": 10,
+    "H": 1,
+    "fp": 55
+   },
+   {
+    "type": "EO",
+    "L": 0,
+    "A": 0,
+    "H": 1,
+    "fp": 7
+   },
+   {
+    "type": "EQ",
+    "L": 4,
+    "A": 4,
+    "H": 1,
+    "fp": 34
+   }
+  ],
+  "totals": {
+   "ILF": 35,
+   "EIF": 0,
+   "EI": 55,
+   "EO": 7,
+   "EQ": 34
+  },
+  "ufp": 131,
+  "gsc": [
+   {
+    "n": "Data communications",
+    "score": 4,
+    "why": "Browser-to-server HTTP/JSON API over TCP/IP; session cookie; rate limiting."
+   },
+   {
+    "n": "Distributed data processing",
+    "score": 1,
+    "why": "Single server and single database; only the SPA runs on the client."
+   },
+   {
+    "n": "Performance",
+    "score": 2,
+    "why": "Response time matters but load is low (tens of users); pagination only."
+   },
+   {
+    "n": "Heavily used configuration",
+    "score": 1,
+    "why": "Runs locally in Docker on one machine; no hardware constraints."
+   },
+   {
+    "n": "Transaction rate",
+    "score": 2,
+    "why": "About 150 loans/week across four labs, no peak-load requirement."
+   },
+   {
+    "n": "Online data entry",
+    "score": 5,
+    "why": "All inputs are entered online through forms and dialogs."
+   },
+   {
+    "n": "End-user efficiency",
+    "score": 4,
+    "why": "Role-specific dashboard, filters, tabs and one-click approve/return dialogs."
+   },
+   {
+    "n": "Online update",
+    "score": 4,
+    "why": "All five ILFs are updated online, with transactional integrity for the faulty-return workflow."
+   },
+   {
+    "n": "Complex processing",
+    "score": 3,
+    "why": "Decision table C1-C4, two state machines, least-loaded technician assignment, audit logging."
+   },
+   {
+    "n": "Reusability",
+    "score": 2,
+    "why": "Shared Zod/DTO package and layered code reusable, but not designed as a library."
+   },
+   {
+    "n": "Installation ease",
+    "score": 3,
+    "why": "docker compose up plus a migration/seed script; no installer needed."
+   },
+   {
+    "n": "Operational ease",
+    "score": 3,
+    "why": "Health endpoint, structured logs, automatic migrations; backup is manual."
+   },
+   {
+    "n": "Multiple sites",
+    "score": 2,
+    "why": "Four labs on one campus share one instance; no multi-organisation support."
+   },
+   {
+    "n": "Facilitate change",
+    "score": 3,
+    "why": "Layered architecture, typed contracts and tests ease change; no admin-configurable rules."
+   }
+  ],
+  "tdi": 39,
+  "vaf": 1.04,
+  "afp": 136.24,
+  "not_counted": [
+   [
+    "GET /health",
+    "technical liveness probe, no business data (IFPUG excludes non-functional/technical functions)"
+   ],
+   [
+    "POST /auth/logout",
+    "destroys the session only; session data (user_sessions) is a technical store, not a user-recognised logical file"
+   ],
+   [
+    "Overdue flagging",
+    "derived inside EQ5 and EO1 (not an additional elementary process)"
+   ]
+  ]
+ },
+ "cocomo": {
+  "loc_per_fp": 50,
+  "loc": 6812,
+  "kloc": 6.812,
+  "kloc_pow": 7.4979,
+  "basic": {
+   "E": 17.995,
+   "D": 7.497,
+   "P": 2.4,
+   "E_pow": 2.9989,
+   "hours": 2735
+  },
+  "inter": {
+   "EAF": 1.3184,
+   "E_nom": 23.993,
+   "E": 31.632,
+   "D": 9.289,
+   "P": 3.405,
+   "E_pow": 3.7158,
+   "hours": 4808
+  },
+  "drivers": [
+   {
+    "code": "RELY",
+    "name": "Required software reliability",
+    "group": "Product",
+    "rating": "Nominal",
+    "mult": 1.0,
+    "scale": {
+     "Very low": 0.75,
+     "Low": 0.88,
+     "Nominal": 1.0,
+     "High": 1.15,
+     "Very high": 1.4
+    },
+    "why": "Loss of a loan record is an inconvenience, not a safety or financial risk; audit log and backups give moderate protection.",
+    "running": 1.0
+   },
+   {
+    "code": "DATA",
+    "name": "Database size",
+    "group": "Product",
+    "rating": "Low",
+    "mult": 0.94,
+    "scale": {
+     "Low": 0.94,
+     "Nominal": 1.0,
+     "High": 1.08,
+     "Very high": 1.16
+    },
+    "why": "A few hundred devices and a few thousand loans per year: database bytes per LOC is small.",
+    "running": 0.94
+   },
+   {
+    "code": "CPLX",
+    "name": "Product complexity",
+    "group": "Product",
+    "rating": "Nominal",
+    "mult": 1.0,
+    "scale": {
+     "Very low": 0.7,
+     "Low": 0.85,
+     "Nominal": 1.0,
+     "High": 1.15,
+     "Very high": 1.3,
+     "Extra high": 1.65
+    },
+    "why": "CRUD plus two state machines and a transactional workflow; no numerical or real-time processing.",
+    "running": 0.94
+   },
+   {
+    "code": "TIME",
+    "name": "Execution time constraint",
+    "group": "Computer",
+    "rating": "Nominal",
+    "mult": 1.0,
+    "scale": {
+     "Nominal": 1.0,
+     "High": 1.11,
+     "Very high": 1.3,
+     "Extra high": 1.66
+    },
+    "why": "Less than 50 % of CPU time used on a small web workload.",
+    "running": 0.94
+   },
+   {
+    "code": "STOR",
+    "name": "Main storage constraint",
+    "group": "Computer",
+    "rating": "Nominal",
+    "mult": 1.0,
+    "scale": {
+     "Nominal": 1.0,
+     "High": 1.06,
+     "Very high": 1.21,
+     "Extra high": 1.56
+    },
+    "why": "Standard VM/Docker container, no memory constraint.",
+    "running": 0.94
+   },
+   {
+    "code": "VIRT",
+    "name": "Virtual machine volatility",
+    "group": "Computer",
+    "rating": "Nominal",
+    "mult": 1.0,
+    "scale": {
+     "Low": 0.87,
+     "Nominal": 1.0,
+     "High": 1.15,
+     "Very high": 1.3
+    },
+    "why": "Node.js, PostgreSQL and React release major versions about once a year.",
+    "running": 0.94
+   },
+   {
+    "code": "TURN",
+    "name": "Computer turnaround time",
+    "group": "Computer",
+    "rating": "Low",
+    "mult": 0.87,
+    "scale": {
+     "Low": 0.87,
+     "Nominal": 1.0,
+     "High": 1.07,
+     "Very high": 1.15
+    },
+    "why": "Interactive development with hot reload and local containers; feedback in seconds.",
+    "running": 0.8178
+   },
+   {
+    "code": "ACAP",
+    "name": "Analyst capability",
+    "group": "Personnel",
+    "rating": "Low",
+    "mult": 1.19,
+    "scale": {
+     "Very low": 1.46,
+     "Low": 1.19,
+     "Nominal": 1.0,
+     "High": 0.86,
+     "Very high": 0.71
+    },
+    "why": "Student analysts, first full analysis project (below the 35th percentile of professional analysts).",
+    "running": 0.9732
+   },
+   {
+    "code": "AEXP",
+    "name": "Applications experience",
+    "group": "Personnel",
+    "rating": "Low",
+    "mult": 1.13,
+    "scale": {
+     "Very low": 1.29,
+     "Low": 1.13,
+     "Nominal": 1.0,
+     "High": 0.91,
+     "Very high": 0.82
+    },
+    "why": "Team knows lab loans as users, but has under one year building inventory systems.",
+    "running": 1.0997
+   },
+   {
+    "code": "PCAP",
+    "name": "Programmer capability",
+    "group": "Personnel",
+    "rating": "Nominal",
+    "mult": 1.0,
+    "scale": {
+     "Very low": 1.42,
+     "Low": 1.17,
+     "Nominal": 1.0,
+     "High": 0.86,
+     "Very high": 0.7
+    },
+    "why": "Mixed ability; several members have prior course projects in web development.",
+    "running": 1.0997
+   },
+   {
+    "code": "VEXP",
+    "name": "Virtual machine experience",
+    "group": "Personnel",
+    "rating": "Low",
+    "mult": 1.1,
+    "scale": {
+     "Very low": 1.21,
+     "Low": 1.1,
+     "Nominal": 1.0,
+     "High": 0.9
+    },
+    "why": "Docker, PostgreSQL and Express are new to most members (under one year).",
+    "running": 1.2097
+   },
+   {
+    "code": "LEXP",
+    "name": "Programming language experience",
+    "group": "Personnel",
+    "rating": "Low",
+    "mult": 1.07,
+    "scale": {
+     "Very low": 1.14,
+     "Low": 1.07,
+     "Nominal": 1.0,
+     "High": 0.95
+    },
+    "why": "TypeScript (strict) and Python are known from courses, but less than one year of practice.",
+    "running": 1.2943
+   },
+   {
+    "code": "MODP",
+    "name": "Modern programming practices",
+    "group": "Project",
+    "rating": "High",
+    "mult": 0.91,
+    "scale": {
+     "Very low": 1.24,
+     "Low": 1.1,
+     "Nominal": 1.0,
+     "High": 0.91,
+     "Very high": 0.82
+    },
+    "why": "Git branches, typed contracts, layered design, automated tests and code review are used.",
+    "running": 1.1779
+   },
+   {
+    "code": "TOOL",
+    "name": "Use of software tools",
+    "group": "Project",
+    "rating": "High",
+    "mult": 0.91,
+    "scale": {
+     "Very low": 1.24,
+     "Low": 1.1,
+     "Nominal": 1.0,
+     "High": 0.91,
+     "Very high": 0.83
+    },
+    "why": "Integrated tooling: TypeScript, Vite, Vitest, Docker, GitHub, linters.",
+    "running": 1.0718
+   },
+   {
+    "code": "SCED",
+    "name": "Required development schedule",
+    "group": "Project",
+    "rating": "Very low",
+    "mult": 1.23,
+    "scale": {
+     "Very low": 1.23,
+     "Low": 1.08,
+     "Nominal": 1.0,
+     "High": 1.04,
+     "Very high": 1.1
+    },
+    "why": "Ten calendar weeks against a nominal duration of several months; the model's maximum compression rating.",
+    "running": 1.3184
+   }
+  ],
+  "capacity_h": 800,
+  "capacity_pm": 5.263,
+  "hours_per_pm": 152,
+  "weeks_needed": 60.1,
+  "ratio_basic": 3.42,
+  "ratio_inter": 6.01
+ },
+ "pert": {
+  "activities": [
+   {
+    "id": "1.1",
+    "name": "Project charter, scope statement and team organisation",
+    "short": "Charter & scope",
+    "owner": "Deniz Çalışkan",
+    "preds": [],
+    "o": 1,
+    "m": 2,
+    "p": 3,
+    "te": 2.0,
+    "var": 0.1111,
+    "ES": 0.0,
+    "EF": 2.0,
+    "LF": 2.0,
+    "LS": -0.0,
+    "slack": -0.0,
+    "crit": true
+   },
+   {
+    "id": "1.2",
+    "name": "Project plan, WBS and risk register",
+    "short": "Plan, WBS, risks",
+    "owner": "Deniz Çalışkan",
+    "preds": [
+     "1.1"
+    ],
+    "o": 1,
+    "m": 2,
+    "p": 3,
+    "te": 2.0,
+    "var": 0.1111,
+    "ES": 2.0,
+    "EF": 4.0,
+    "LF": 37.6667,
+    "LS": 35.6667,
+    "slack": 33.6667,
+    "crit": false
+   },
+   {
+    "id": "1.3",
+    "name": "Stakeholder interviews and survey design",
+    "short": "Interviews & survey",
+    "owner": "Kerem Albayrak",
+    "preds": [
+     "1.1"
+    ],
+    "o": 4,
+    "m": 5,
+    "p": 7,
+    "te": 5.1667,
+    "var": 0.25,
+    "ES": 2.0,
+    "EF": 7.1667,
+    "LF": 7.1667,
+    "LS": 2.0,
+    "slack": -0.0,
+    "crit": true
+   },
+   {
+    "id": "2.1",
+    "name": "Requirements specification and user stories",
+    "short": "Requirements",
+    "owner": "Kerem Albayrak",
+    "preds": [
+     "1.3"
+    ],
+    "o": 4,
+    "m": 5,
+    "p": 7,
+    "te": 5.1667,
+    "var": 0.25,
+    "ES": 7.1667,
+    "EF": 12.3333,
+    "LF": 12.3333,
+    "LS": 7.1667,
+    "slack": -0.0,
+    "crit": true
+   },
+   {
+    "id": "2.2",
+    "name": "Use-case, activity and DFD models",
+    "short": "Use case, activity, DFD",
+    "owner": "Ertuğrul Doğan",
+    "preds": [
+     "2.1"
+    ],
+    "o": 2,
+    "m": 3,
+    "p": 5,
+    "te": 3.1667,
+    "var": 0.25,
+    "ES": 12.3333,
+    "EF": 15.5,
+    "LF": 30.5,
+    "LS": 27.3333,
+    "slack": 15.0,
+    "crit": false
+   },
+   {
+    "id": "2.3",
+    "name": "Decision table and business rules",
+    "short": "Decision table",
+    "owner": "Berke Göçü",
+    "preds": [
+     "2.1"
+    ],
+    "o": 4,
+    "m": 5,
+    "p": 7,
+    "te": 5.1667,
+    "var": 0.25,
+    "ES": 12.3333,
+    "EF": 17.5,
+    "LF": 17.5,
+    "LS": 12.3333,
+    "slack": -0.0,
+    "crit": true
+   },
+   {
+    "id": "2.4",
+    "name": "Effort estimation (FPA, COCOMO) and feasibility baseline",
+    "short": "FPA, COCOMO",
+    "owner": "Berke Göçü",
+    "preds": [
+     "2.1",
+     "1.2"
+    ],
+    "o": 2,
+    "m": 3,
+    "p": 5,
+    "te": 3.1667,
+    "var": 0.25,
+    "ES": 12.3333,
+    "EF": 15.5,
+    "LF": 40.8333,
+    "LS": 37.6667,
+    "slack": 25.3333,
+    "crit": false
+   },
+   {
+    "id": "3.1",
+    "name": "Architecture and technology-stack decision",
+    "short": "Architecture decision",
+    "owner": "Muhammet Aytaç İpekel",
+    "preds": [
+     "2.2",
+     "2.3"
+    ],
+    "o": 2,
+    "m": 3,
+    "p": 5,
+    "te": 3.1667,
+    "var": 0.25,
+    "ES": 17.5,
+    "EF": 20.6667,
+    "LF": 33.6667,
+    "LS": 30.5,
+    "slack": 13.0,
+    "crit": false
+   },
+   {
+    "id": "3.2",
+    "name": "Database design (ER model and schema)",
+    "short": "Database design",
+    "owner": "Egemen Efe Ergün",
+    "preds": [
+     "3.1"
+    ],
+    "o": 2,
+    "m": 3,
+    "p": 4,
+    "te": 3.0,
+    "var": 0.1111,
+    "ES": 20.6667,
+    "EF": 23.6667,
+    "LF": 37.8333,
+    "LS": 34.8333,
+    "slack": 14.1667,
+    "crit": false
+   },
+   {
+    "id": "3.3",
+    "name": "API contract, class and sequence design",
+    "short": "API, class, sequence",
+    "owner": "Muhammet Aytaç İpekel",
+    "preds": [
+     "3.1"
+    ],
+    "o": 3,
+    "m": 4,
+    "p": 6,
+    "te": 4.1667,
+    "var": 0.25,
+    "ES": 20.6667,
+    "EF": 24.8333,
+    "LF": 37.8333,
+    "LS": 33.6667,
+    "slack": 13.0,
+    "crit": false
+   },
+   {
+    "id": "3.4",
+    "name": "UI wireframes and design system",
+    "short": "Wireframes & UI kit",
+    "owner": "Ertuğrul Doğan",
+    "preds": [
+     "2.2"
+    ],
+    "o": 3,
+    "m": 4,
+    "p": 6,
+    "te": 4.1667,
+    "var": 0.25,
+    "ES": 15.5,
+    "EF": 19.6667,
+    "LF": 40.6667,
+    "LS": 36.5,
+    "slack": 21.0,
+    "crit": false
+   },
+   {
+    "id": "4.1",
+    "name": "SQLite schema and seed data",
+    "short": "SQLite schema, seed",
+    "owner": "Egemen Efe Ergün",
+    "preds": [
+     "2.3"
+    ],
+    "o": 3,
+    "m": 4,
+    "p": 5,
+    "te": 4.0,
+    "var": 0.1111,
+    "ES": 17.5,
+    "EF": 21.5,
+    "LF": 21.5,
+    "LS": 17.5,
+    "slack": 0.0,
+    "crit": true
+   },
+   {
+    "id": "4.2",
+    "name": "Flask UI, RBAC login and reservation workflow",
+    "short": "Flask UI, RBAC, reservations",
+    "owner": "Emin İbrahimoğlu",
+    "preds": [
+     "4.1"
+    ],
+    "o": 9,
+    "m": 11,
+    "p": 14,
+    "te": 11.1667,
+    "var": 0.6944,
+    "ES": 21.5,
+    "EF": 32.6667,
+    "LF": 32.6667,
+    "LS": 21.5,
+    "slack": 0.0,
+    "crit": true
+   },
+   {
+    "id": "4.3",
+    "name": "Automated fault-ticket workflow, unit tests and prototype review",
+    "short": "Fault workflow, tests",
+    "owner": "Egemen Efe Ergün",
+    "preds": [
+     "4.2"
+    ],
+    "o": 4,
+    "m": 5,
+    "p": 7,
+    "te": 5.1667,
+    "var": 0.25,
+    "ES": 32.6667,
+    "EF": 37.8333,
+    "LF": 37.8333,
+    "LS": 32.6667,
+    "slack": 0.0,
+    "crit": true
+   },
+   {
+    "id": "5.1",
+    "name": "Monorepo, shared Zod contracts, Docker and CI set-up",
+    "short": "Monorepo, Docker, CI",
+    "owner": "Muhammet Aytaç İpekel",
+    "preds": [
+     "3.2",
+     "3.3",
+     "4.3"
+    ],
+    "o": 1,
+    "m": 1,
+    "p": 1,
+    "te": 1.0,
+    "var": 0.0,
+    "ES": 37.8333,
+    "EF": 38.8333,
+    "LF": 38.8333,
+    "LS": 37.8333,
+    "slack": 0.0,
+    "crit": true
+   },
+   {
+    "id": "5.2",
+    "name": "PostgreSQL migrations, repositories and seed",
+    "short": "Postgres, repositories",
+    "owner": "Egemen Efe Ergün",
+    "preds": [
+     "5.1"
+    ],
+    "o": 1,
+    "m": 2,
+    "p": 3,
+    "te": 2.0,
+    "var": 0.1111,
+    "ES": 38.8333,
+    "EF": 40.8333,
+    "LF": 41.0,
+    "LS": 39.0,
+    "slack": 0.1667,
+    "crit": false
+   },
+   {
+    "id": "5.3",
+    "name": "Domain layer (state machines, eligibility, observer, strategy)",
+    "short": "Domain layer",
+    "owner": "Muhammet Aytaç İpekel",
+    "preds": [
+     "5.1"
+    ],
+    "o": 2,
+    "m": 2,
+    "p": 3,
+    "te": 2.1667,
+    "var": 0.0278,
+    "ES": 38.8333,
+    "EF": 41.0,
+    "LF": 41.0,
+    "LS": 38.8333,
+    "slack": 0.0,
+    "crit": true
+   },
+   {
+    "id": "5.4",
+    "name": "Services, REST API routes, authentication and RBAC",
+    "short": "Services & REST API",
+    "owner": "Egemen Efe Ergün",
+    "preds": [
+     "5.2",
+     "5.3",
+     "4.3"
+    ],
+    "o": 2,
+    "m": 3,
+    "p": 4,
+    "te": 3.0,
+    "var": 0.1111,
+    "ES": 41.0,
+    "EF": 44.0,
+    "LF": 44.0,
+    "LS": 41.0,
+    "slack": 0.0,
+    "crit": true
+   },
+   {
+    "id": "5.5",
+    "name": "React SPA (pages, forms, data fetching)",
+    "short": "React SPA",
+    "owner": "Emin İbrahimoğlu",
+    "preds": [
+     "5.1",
+     "3.4"
+    ],
+    "o": 3,
+    "m": 4,
+    "p": 6,
+    "te": 4.1667,
+    "var": 0.25,
+    "ES": 38.8333,
+    "EF": 43.0,
+    "LF": 44.8333,
+    "LS": 40.6667,
+    "slack": 1.8333,
+    "crit": false
+   },
+   {
+    "id": "5.6",
+    "name": "Front-end/back-end integration and role-based UX polish",
+    "short": "Integration & UX",
+    "owner": "Emin İbrahimoğlu",
+    "preds": [
+     "5.4",
+     "5.5"
+    ],
+    "o": 1,
+    "m": 1,
+    "p": 2,
+    "te": 1.1667,
+    "var": 0.0278,
+    "ES": 44.0,
+    "EF": 45.1667,
+    "LF": 46.0,
+    "LS": 44.8333,
+    "slack": 0.8333,
+    "crit": false
+   },
+   {
+    "id": "6.1",
+    "name": "Test plan and test cases",
+    "short": "Test plan",
+    "owner": "İlyas Güney",
+    "preds": [
+     "3.3"
+    ],
+    "o": 1,
+    "m": 2,
+    "p": 3,
+    "te": 2.0,
+    "var": 0.1111,
+    "ES": 24.8333,
+    "EF": 26.8333,
+    "LF": 44.0,
+    "LS": 42.0,
+    "slack": 17.1667,
+    "crit": false
+   },
+   {
+    "id": "6.2",
+    "name": "API integration tests (Vitest, Supertest)",
+    "short": "API integration tests",
+    "owner": "İlyas Güney",
+    "preds": [
+     "5.4",
+     "6.1"
+    ],
+    "o": 1,
+    "m": 2,
+    "p": 3,
+    "te": 2.0,
+    "var": 0.1111,
+    "ES": 44.0,
+    "EF": 46.0,
+    "LF": 46.0,
+    "LS": 44.0,
+    "slack": 0.0,
+    "crit": true
+   },
+   {
+    "id": "6.3",
+    "name": "End-to-end / acceptance tests and defect fixing",
+    "short": "E2E, UAT, fixes",
+    "owner": "İlyas Güney",
+    "preds": [
+     "5.6",
+     "6.2"
+    ],
+    "o": 1,
+    "m": 2,
+    "p": 2,
+    "te": 1.8333,
+    "var": 0.0278,
+    "ES": 46.0,
+    "EF": 47.8333,
+    "LF": 47.8333,
+    "LS": 46.0,
+    "slack": 0.0,
+    "crit": true
+   },
+   {
+    "id": "7.1",
+    "name": "Report drafting: analysis, design and architecture sections",
+    "short": "Report - analysis & design",
+    "owner": "Deniz Çalışkan",
+    "preds": [
+     "3.3",
+     "2.4"
+    ],
+    "o": 6,
+    "m": 8,
+    "p": 10,
+    "te": 8.0,
+    "var": 0.4444,
+    "ES": 24.8333,
+    "EF": 32.8333,
+    "LF": 48.8333,
+    "LS": 40.8333,
+    "slack": 16.0,
+    "crit": false
+   },
+   {
+    "id": "7.2",
+    "name": "Cost, feasibility, alternatives and value sections",
+    "short": "Report - cost & value",
+    "owner": "Berke Göçü",
+    "preds": [
+     "2.4",
+     "3.1"
+    ],
+    "o": 3,
+    "m": 4,
+    "p": 6,
+    "te": 4.1667,
+    "var": 0.25,
+    "ES": 20.6667,
+    "EF": 24.8333,
+    "LF": 48.8333,
+    "LS": 44.6667,
+    "slack": 24.0,
+    "crit": false
+   },
+   {
+    "id": "7.3",
+    "name": "Implementation and testing chapter with screenshots",
+    "short": "Report - implementation",
+    "owner": "Emin İbrahimoğlu",
+    "preds": [
+     "6.3"
+    ],
+    "o": 1,
+    "m": 1,
+    "p": 1,
+    "te": 1.0,
+    "var": 0.0,
+    "ES": 47.8333,
+    "EF": 48.8333,
+    "LF": 48.8333,
+    "LS": 47.8333,
+    "slack": 0.0,
+    "crit": true
+   },
+   {
+    "id": "7.4",
+    "name": "Report assembly, proof-reading and submission",
+    "short": "Assembly & submission",
+    "owner": "Deniz Çalışkan",
+    "preds": [
+     "7.1",
+     "7.2",
+     "7.3"
+    ],
+    "o": 1,
+    "m": 1,
+    "p": 1,
+    "te": 1.0,
+    "var": 0.0,
+    "ES": 48.8333,
+    "EF": 49.8333,
+    "LF": 49.8333,
+    "LS": 48.8333,
+    "slack": 0.0,
+    "crit": true
+   },
+   {
+    "id": "7.5",
+    "name": "Presentation slides, demo video and rehearsal",
+    "short": "Slides & demo",
+    "owner": "Ertuğrul Doğan",
+    "preds": [
+     "6.3"
+    ],
+    "o": 1,
+    "m": 2,
+    "p": 3,
+    "te": 2.0,
+    "var": 0.1111,
+    "ES": 47.8333,
+    "EF": 49.8333,
+    "LF": 49.8333,
+    "LS": 47.8333,
+    "slack": 0.0,
+    "crit": true
+   }
+  ],
+  "critical_path": [
+   "1.1",
+   "1.3",
+   "2.1",
+   "2.3",
+   "4.1",
+   "4.2",
+   "4.3",
+   "5.1",
+   "5.3",
+   "5.4",
+   "6.2",
+   "6.3",
+   "7.3",
+   "7.4"
+  ],
+  "parallel_critical": [
+   "7.5"
+  ],
+  "all_zero_slack": [
+   "1.1",
+   "1.3",
+   "2.1",
+   "2.3",
+   "4.1",
+   "4.2",
+   "4.3",
+   "5.1",
+   "5.3",
+   "5.4",
+   "6.2",
+   "6.3",
+   "7.3",
+   "7.5",
+   "7.4"
+  ],
+  "TE": 49.8333,
+  "variance": 2.1944,
+  "sigma": 1.4814,
+  "deadline_day": 50,
+  "z": 0.1125,
+  "prob": 0.54479,
+  "near_critical": [
+   "5.2",
+   "5.6",
+   "5.5"
+  ],
+  "mc_mean": 50.923,
+  "mc_prob": 0.3142,
+  "plan": {
+   "1.1": {
+    "dur": 2,
+    "es": 0,
+    "ef": 2,
+    "start": "2026-09-28",
+    "end": "2026-09-29"
+   },
+   "1.2": {
+    "dur": 2,
+    "es": 2,
+    "ef": 4,
+    "start": "2026-09-30",
+    "end": "2026-10-01"
+   },
+   "1.3": {
+    "dur": 5,
+    "es": 2,
+    "ef": 7,
+    "start": "2026-09-30",
+    "end": "2026-10-06"
+   },
+   "2.1": {
+    "dur": 5,
+    "es": 7,
+    "ef": 12,
+    "start": "2026-10-07",
+    "end": "2026-10-13"
+   },
+   "2.2": {
+    "dur": 4,
+    "es": 12,
+    "ef": 16,
+    "start": "2026-10-14",
+    "end": "2026-10-19"
+   },
+   "2.3": {
+    "dur": 6,
+    "es": 12,
+    "ef": 18,
+    "start": "2026-10-14",
+    "end": "2026-10-21"
+   },
+   "2.4": {
+    "dur": 4,
+    "es": 12,
+    "ef": 16,
+    "start": "2026-10-14",
+    "end": "2026-10-19"
+   },
+   "3.1": {
+    "dur": 3,
+    "es": 18,
+    "ef": 21,
+    "start": "2026-10-22",
+    "end": "2026-10-26"
+   },
+   "3.2": {
+    "dur": 3,
+    "es": 21,
+    "ef": 24,
+    "start": "2026-10-27",
+    "end": "2026-10-29"
+   },
+   "3.3": {
+    "dur": 4,
+    "es": 21,
+    "ef": 25,
+    "start": "2026-10-27",
+    "end": "2026-10-30"
+   },
+   "3.4": {
+    "dur": 4,
+    "es": 16,
+    "ef": 20,
+    "start": "2026-10-20",
+    "end": "2026-10-23"
+   },
+   "4.1": {
+    "dur": 4,
+    "es": 18,
+    "ef": 22,
+    "start": "2026-10-22",
+    "end": "2026-10-27"
+   },
+   "4.2": {
+    "dur": 11,
+    "es": 22,
+    "ef": 33,
+    "start": "2026-10-28",
+    "end": "2026-11-11"
+   },
+   "4.3": {
+    "dur": 5,
+    "es": 33,
+    "ef": 38,
+    "start": "2026-11-12",
+    "end": "2026-11-18"
+   },
+   "5.1": {
+    "dur": 1,
+    "es": 38,
+    "ef": 39,
+    "start": "2026-11-19",
+    "end": "2026-11-19"
+   },
+   "5.2": {
+    "dur": 2,
+    "es": 39,
+    "ef": 41,
+    "start": "2026-11-20",
+    "end": "2026-11-23"
+   },
+   "5.3": {
+    "dur": 2,
+    "es": 39,
+    "ef": 41,
+    "start": "2026-11-20",
+    "end": "2026-11-23"
+   },
+   "5.4": {
+    "dur": 3,
+    "es": 41,
+    "ef": 44,
+    "start": "2026-11-24",
+    "end": "2026-11-26"
+   },
+   "5.5": {
+    "dur": 4,
+    "es": 39,
+    "ef": 43,
+    "start": "2026-11-20",
+    "end": "2026-11-25"
+   },
+   "5.6": {
+    "dur": 1,
+    "es": 44,
+    "ef": 45,
+    "start": "2026-11-27",
+    "end": "2026-11-27"
+   },
+   "6.1": {
+    "dur": 2,
+    "es": 25,
+    "ef": 27,
+    "start": "2026-11-02",
+    "end": "2026-11-03"
+   },
+   "6.2": {
+    "dur": 2,
+    "es": 44,
+    "ef": 46,
+    "start": "2026-11-27",
+    "end": "2026-11-30"
+   },
+   "6.3": {
+    "dur": 2,
+    "es": 46,
+    "ef": 48,
+    "start": "2026-12-01",
+    "end": "2026-12-02"
+   },
+   "7.1": {
+    "dur": 8,
+    "es": 25,
+    "ef": 33,
+    "start": "2026-11-02",
+    "end": "2026-11-11"
+   },
+   "7.2": {
+    "dur": 4,
+    "es": 21,
+    "ef": 25,
+    "start": "2026-10-27",
+    "end": "2026-10-30"
+   },
+   "7.3": {
+    "dur": 1,
+    "es": 48,
+    "ef": 49,
+    "start": "2026-12-03",
+    "end": "2026-12-03"
+   },
+   "7.4": {
+    "dur": 1,
+    "es": 49,
+    "ef": 50,
+    "start": "2026-12-04",
+    "end": "2026-12-04"
+   },
+   "7.5": {
+    "dur": 2,
+    "es": 48,
+    "ef": 50,
+    "start": "2026-12-03",
+    "end": "2026-12-04"
+   }
+  },
+  "plan_T": 50,
+  "plan_finish": "2026-12-04"
+ },
+ "cba": {
+  "assumptions": {
+   "rate_dev": {
+    "value": 300,
+    "unit": "TRY/h",
+    "why": "Junior-developer-equivalent hourly cost: about 48,000 TRY/month fully loaded / 160 h"
+   },
+   "rate_staff": {
+    "value": 250,
+    "unit": "TRY/h",
+    "why": "Lab staff / technician loaded cost: about 40,000 TRY/month / 160 h"
+   },
+   "rate_it": {
+    "value": 350,
+    "unit": "TRY/h",
+    "why": "University IT administrator loaded cost: about 56,000 TRY/month / 160 h"
+   },
+   "students": {
+    "value": 8,
+    "unit": "persons",
+    "why": "Team size"
+   },
+   "weeks": {
+    "value": 10,
+    "unit": "weeks",
+    "why": "28 Sep - 6 Dec 2026"
+   },
+   "h_week": {
+    "value": 10,
+    "unit": "h/week/student",
+    "why": "Part-time availability alongside other courses"
+   },
+   "contingency": {
+    "value": 0.1,
+    "unit": "of development cost",
+    "why": "Reserve for estimation risk (PMBOK-style management reserve)"
+   },
+   "hw_sw": {
+    "value": 0,
+    "unit": "TRY",
+    "why": "Open-source stack (MIT / PostgreSQL licence) and existing university PCs and server"
+   },
+   "train_att": {
+    "value": 12,
+    "unit": "persons",
+    "why": "6 lab staff + 4 technicians + 2 IT administrators"
+   },
+   "train_h": {
+    "value": 2,
+    "unit": "h per person",
+    "why": "One two-hour workshop with hands-on practice"
+   },
+   "trainers": {
+    "value": 2,
+    "unit": "students",
+    "why": "Trainers from the project team"
+   },
+   "train_sessions": {
+    "value": 2,
+    "unit": "sessions",
+    "why": "Two workshop runs to cover shifts"
+   },
+   "refresh_h": {
+    "value": 1,
+    "unit": "h/person/year",
+    "why": "Annual refresher and onboarding of new staff"
+   },
+   "vm": {
+    "value": 1500,
+    "unit": "TRY/month",
+    "why": "Internal charge for a 2 vCPU / 4 GB VM share on the university server"
+   },
+   "it_h": {
+    "value": 6,
+    "unit": "h/month",
+    "why": "IT maintenance: patches, monitoring, restore tests"
+   },
+   "backup": {
+    "value": 200,
+    "unit": "TRY/month",
+    "why": "Backup storage and snapshot share"
+   },
+   "watt": {
+    "value": 100,
+    "unit": "W",
+    "why": "Server share running 24 h"
+   },
+   "kwh_price": {
+    "value": 6,
+    "unit": "TRY/kWh",
+    "why": "Assumed institutional electricity tariff"
+   },
+   "loans_wk": {
+    "value": 150,
+    "unit": "loans/week",
+    "why": "About 4 labs x 35-40 loans/week (to be validated by the survey)"
+   },
+   "teach_wk": {
+    "value": 28,
+    "unit": "weeks/year",
+    "why": "Two 14-week semesters"
+   },
+   "min_before": {
+    "value": 8,
+    "unit": "min/loan",
+    "why": "Paper logbook: availability check, entry at hand-over and at return, signature"
+   },
+   "min_after": {
+    "value": 3,
+    "unit": "min/loan",
+    "why": "System: approve and return dialogs, availability visible"
+   },
+   "overdue_pct": {
+    "value": 0.12,
+    "unit": "of loans",
+    "why": "Share of loans returned late without a system (assumption)"
+   },
+   "chase_before": {
+    "value": 12,
+    "unit": "min/case",
+    "why": "Looking up the logbook, e-mail or phone call"
+   },
+   "chase_after": {
+    "value": 4,
+    "unit": "min/case",
+    "why": "Overdue tab shows the case; one reminder"
+   },
+   "fleet_n": {
+    "value": 300,
+    "unit": "devices",
+    "why": "Fleet across four labs (assumption)"
+   },
+   "fleet_val": {
+    "value": 8000,
+    "unit": "TRY/device",
+    "why": "Average replacement value (assumption)"
+   },
+   "loss_pct": {
+    "value": 0.04,
+    "unit": "of fleet value/year",
+    "why": "Annual loss, theft and unrepaired damage today (assumption)"
+   },
+   "loss_cut": {
+    "value": 0.35,
+    "unit": "reduction",
+    "why": "Accountability through audit log and named borrower"
+   },
+   "fault_pct": {
+    "value": 0.03,
+    "unit": "of loans",
+    "why": "Share of returns found faulty"
+   },
+   "coord_before": {
+    "value": 25,
+    "unit": "min/fault",
+    "why": "Finding a technician, phoning, following up"
+   },
+   "coord_after": {
+    "value": 5,
+    "unit": "min/fault",
+    "why": "Auto-assigned ticket; reassign only if needed"
+   },
+   "dup_before": {
+    "value": 4,
+    "unit": "devices/year",
+    "why": "Replacement or duplicate devices bought because broken or lost items are not tracked"
+   },
+   "dup_cut": {
+    "value": 0.5,
+    "unit": "avoided",
+    "why": "Locked equipment plus ticket turnaround makes broken devices visible"
+   },
+   "inv_h": {
+    "value": 48,
+    "unit": "h/year",
+    "why": "Manual stock-take: 4 labs x 12 h"
+   },
+   "inv_cut": {
+    "value": 0.5,
+    "unit": "reduction",
+    "why": "Live status per asset"
+   },
+   "infl": {
+    "value": 0.25,
+    "unit": "per year",
+    "why": "Wage and price escalation assumed for benefits and operating costs"
+   },
+   "disc": {
+    "value": 0.32,
+    "unit": "per year",
+    "why": "Nominal discount rate (see rationale below)"
+   },
+   "fx": {
+    "value": 45,
+    "unit": "TRY/USD",
+    "why": "Assumed exchange rate (only for the SaaS alternative's USD subscription)"
+   },
+   "saas_usd": {
+    "value": 250,
+    "unit": "USD/month",
+    "why": "Assumed mid-tier SaaS equipment-checkout plan for about 300 assets and 4 labs"
+   }
+  },
+  "dev_h": 800,
+  "dev": 240000,
+  "cont": 24000.0,
+  "train_staff": 6000,
+  "train_tr": 2400,
+  "train": 8400,
+  "y0": 272400.0,
+  "ops": {
+   "vm": 18000,
+   "it": 25200,
+   "backup": 2400,
+   "kwh": 876.0,
+   "elec": 5256.0,
+   "refresh": 3600,
+   "total": 54456.0
+  },
+  "ben": {
+   "b1": 87500.0,
+   "b2": 16800.0,
+   "b3": 33600.0,
+   "b4": 16000.0,
+   "b5": 10500.0,
+   "b6": 6000.0,
+   "total": 170400.0,
+   "loans": 4200,
+   "cases": 504.0,
+   "faults": 126.0,
+   "fleet": 2400000,
+   "loss": 96000.0,
+   "b1_min": 21000,
+   "b2_min": 4032.0,
+   "b5_min": 2520.0
+  },
+  "rows": [
+   {
+    "t": 0,
+    "ben": 0.0,
+    "cost": 272400.0,
+    "net": -272400.0,
+    "df": 1.0,
+    "pvb": 0.0,
+    "pvc": 272400.0,
+    "pvn": -272400.0,
+    "cum": -272400.0,
+    "dcum": -272400.0
+   },
+   {
+    "t": 1,
+    "ben": 170400.0,
+    "cost": 54456.0,
+    "net": 115944.0,
+    "df": 0.7576,
+    "pvb": 129090.9091,
+    "pvc": 41254.5455,
+    "pvn": 87836.3636,
+    "cum": -156456.0,
+    "dcum": -184563.6364
+   },
+   {
+    "t": 2,
+    "ben": 213000.0,
+    "cost": 68070.0,
+    "net": 144930.0,
+    "df": 0.5739,
+    "pvb": 122245.1791,
+    "pvc": 39066.8044,
+    "pvn": 83178.3747,
+    "cum": -11526.0,
+    "dcum": -101385.2617
+   },
+   {
+    "t": 3,
+    "ben": 266250.0,
+    "cost": 85087.5,
+    "net": 181162.5,
+    "df": 0.4348,
+    "pvb": 115762.4802,
+    "pvc": 36995.0799,
+    "pvn": 78767.4002,
+    "cum": 169636.5,
+    "dcum": -22617.8615
+   },
+   {
+    "t": 4,
+    "ben": 332812.5,
+    "cost": 106359.375,
+    "net": 226453.125,
+    "df": 0.3294,
+    "pvb": 109623.5608,
+    "pvc": 35033.2196,
+    "pvn": 74590.3411,
+    "cum": 396089.625,
+    "dcum": 51972.4797
+   },
+   {
+    "t": 5,
+    "ben": 416015.625,
+    "cost": 132949.2188,
+    "net": 283066.4062,
+    "df": 0.2495,
+    "pvb": 103810.1901,
+    "pvc": 33175.3974,
+    "pvn": 70634.7927,
+    "cum": 679156.0312,
+    "dcum": 122607.2724
+   }
+  ],
+  "pvb": 580532.3192219668,
+  "pvc": 457925.0468048792,
+  "npv": 122607.2724170875,
+  "roi": 0.2677452855496027,
+  "pb": 2.063622438418547,
+  "dpb": 3.3032277520215274,
+  "rate_tab": [
+   {
+    "r": 0.25,
+    "npv": 191376.00000000003,
+    "roi": 0.3903848036815823,
+    "pvb": 681600.0,
+    "pvc": 490224.0,
+    "dpb": 2.9367625750362243
+   },
+   {
+    "r": 0.32,
+    "npv": 122607.2724170875,
+    "roi": 0.2677452855496027,
+    "pvb": 580532.3192219668,
+    "pvc": 457925.0468048792,
+    "dpb": 3.3032277520215274
+   },
+   {
+    "r": 0.4,
+    "npv": 61961.73760375148,
+    "roi": 0.14428451518080326,
+    "pvb": 491403.09190367116,
+    "pvc": 429441.3542999197,
+    "dpb": 3.841724767542951
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "Base case",
+    "y0": 272400.0,
+    "pvb": 580532.3192219668,
+    "pvc": 457925.0468048792,
+    "npv": 122607.2724170875,
+    "roi": 0.2677452855496027,
+    "pb": 2.063622438418547,
+    "dpb": 3.3032277520215274
+   },
+   {
+    "name": "Benefits -30 %",
+    "y0": 272400.0,
+    "pvb": 406372.62345537666,
+    "pvc": 457925.0468048792,
+    "npv": -51552.42334950258,
+    "roi": -0.1125783001152783,
+    "pb": 3.19949944465013,
+    "dpb": null
+   },
+   {
+    "name": "No escalation (g = 0)",
+    "y0": 272400.0,
+    "pvb": 399622.95664183056,
+    "pvc": 400110.49135497375,
+    "npv": -487.5347131431954,
+    "roi": -0.0012185001985130556,
+    "pb": 2.3494100600289793,
+    "dpb": null
+   },
+   {
+    "name": "Development charged at COCOMO-equivalent hours",
+    "y0": 1595040.0,
+    "pvb": 580532.3192219668,
+    "pvc": 1780565.0468048793,
+    "npv": -1200032.7275829124,
+    "roi": -0.6739617458717959,
+    "pb": null,
+    "dpb": null
+   },
+   {
+    "name": "Student hours not charged (cash view)",
+    "y0": 8400.0,
+    "pvb": 580532.3192219668,
+    "pvc": 193925.04680487924,
+    "npv": 386607.2724170875,
+    "roi": 1.9935912291210047,
+    "pb": 0.0724487683709377,
+    "dpb": 0.09563237424963776
+   }
+  ],
+  "breakeven_ben": 0.7888019868016881,
+  "ben_m30_rows": [
+   {
+    "t": 0,
+    "ben": 0.0,
+    "cost": 272400.0,
+    "net": -272400.0,
+    "df": 1.0,
+    "pvb": 0.0,
+    "pvc": 272400.0,
+    "pvn": -272400.0,
+    "cum": -272400.0,
+    "dcum": -272400.0
+   },
+   {
+    "t": 1,
+    "ben": 119280.0,
+    "cost": 54456.0,
+    "net": 64824.0,
+    "df": 0.76,
+    "pvb": 90363.64,
+    "pvc": 41254.55,
+    "pvn": 49109.09,
+    "cum": -207576.0,
+    "dcum": -223290.91
+   },
+   {
+    "t": 2,
+    "ben": 149100.0,
+    "cost": 68070.0,
+    "net": 81030.0,
+    "df": 0.57,
+    "pvb": 85571.63,
+    "pvc": 39066.8,
+    "pvn": 46504.82,
+    "cum": -126546.0,
+    "dcum": -176786.09
+   },
+   {
+    "t": 3,
+    "ben": 186375.0,
+    "cost": 85087.5,
+    "net": 101287.5,
+    "df": 0.43,
+    "pvb": 81033.74,
+    "pvc": 36995.08,
+    "pvn": 44038.66,
+    "cum": -25258.5,
+    "dcum": -132747.43
+   },
+   {
+    "t": 4,
+    "ben": 232968.75,
+    "cost": 106359.38,
+    "net": 126609.37,
+    "df": 0.33,
+    "pvb": 76736.49,
+    "pvc": 35033.22,
+    "pvn": 41703.27,
+    "cum": 101350.87,
+    "dcum": -91044.16
+   },
+   {
+    "t": 5,
+    "ben": 291210.94,
+    "cost": 132949.22,
+    "net": 158261.72,
+    "df": 0.25,
+    "pvb": 72667.13,
+    "pvc": 33175.4,
+    "pvn": 39491.74,
+    "cum": 259612.59,
+    "dcum": -51552.42
+   }
+  ]
+ },
+ "matrix": {
+  "tco_rows": [
+   {
+    "alt": "A1",
+    "initial_text": "setup 40 h x 300 + training 8,400",
+    "initial": 20400,
+    "ops_text": "subscription 250 USD x 12 x 45 TRY/USD + IT 1 h/month x 12 x 350 + refresher 3,600",
+    "ops": 142800,
+    "tco": 1192364.0625
+   },
+   {
+    "alt": "A2",
+    "initial_text": "customisation 300 h x 300 x 1.10 + training 8,400",
+    "initial": 107400.00000000001,
+    "ops_text": "VM + backup + electricity + refresher 29,256 + IT 10 h/month x 12 x 350",
+    "ops": 71256.0,
+    "tco": 692200.21875
+   },
+   {
+    "alt": "A3",
+    "initial_text": "setup 24 h x 300 + half training 4,200",
+    "initial": 11400.0,
+    "ops_text": "sheet administration 4 h/month x 12 x 250 + refresher 3,600",
+    "ops": 15600,
+    "tco": 139429.6875
+   },
+   {
+    "alt": "A4",
+    "initial_text": "development 800 h x 300 x 1.10 + training 8,400",
+    "initial": 272400.0,
+    "ops_text": "VM + backup + electricity + refresher 29,256 + IT 6 h/month x 12 x 350",
+    "ops": 54456.0,
+    "tco": 719322.09375
+   },
+   {
+    "alt": "A5",
+    "initial_text": "0.6 x development 800 h x 300 x 1.10 + training 8,400",
+    "initial": 166800.0,
+    "ops_text": "VM + backup + electricity + refresher 29,256 + IT 5 h/month x 12 x 350",
+    "ops": 50256.0,
+    "tco": 579252.5625
+   }
+  ],
+  "esc5": 8.20703125,
+  "cost_score": {
+   "A1": 1,
+   "A2": 3,
+   "A3": 5,
+   "A4": 3,
+   "A5": 3
+  },
+  "criteria": [
+   {
+    "key": "fit",
+    "name": "Fit to workflow (incl. automatic fault ticket)",
+    "w": 25,
+    "why": "Core problem: loan approval plus automatic fault-ticket routing; the highest-weighted criterion."
+   },
+   {
+    "key": "tco",
+    "name": "Cost (5-year TCO)",
+    "w": 15,
+    "why": "Budget is limited; derived from the computed TCO below."
+   },
+   {
+    "key": "kvkk",
+    "name": "KVKK / data residency",
+    "w": 15,
+    "why": "Student names, numbers and loan history are personal data under Law 6698."
+   },
+   {
+    "key": "use",
+    "name": "Usability",
+    "w": 10,
+    "why": "Students and staff must adopt it without training burden."
+   },
+   {
+    "key": "maint",
+    "name": "Maintainability / extensibility",
+    "w": 10,
+    "why": "Must survive team turnover; new roles and labs will follow."
+   },
+   {
+    "key": "risk",
+    "name": "Implementation time / risk",
+    "w": 15,
+    "why": "Hard 10-week deadline."
+   },
+   {
+    "key": "scal",
+    "name": "Scalability",
+    "w": 10,
+    "why": "Growth from 4 labs to the whole faculty."
+   }
+  ],
+  "scores": {
+   "A1": {
+    "fit": 3,
+    "kvkk": 2,
+    "use": 5,
+    "maint": 4,
+    "risk": 5,
+    "scal": 5,
+    "tco": 1
+   },
+   "A2": {
+    "fit": 3,
+    "kvkk": 4,
+    "use": 3,
+    "maint": 3,
+    "risk": 4,
+    "scal": 4,
+    "tco": 3
+   },
+   "A3": {
+    "fit": 1,
+    "kvkk": 2,
+    "use": 3,
+    "maint": 2,
+    "risk": 5,
+    "scal": 1,
+    "tco": 5
+   },
+   "A4": {
+    "fit": 5,
+    "kvkk": 5,
+    "use": 4,
+    "maint": 4,
+    "risk": 3,
+    "scal": 4,
+    "tco": 3
+   },
+   "A5": {
+    "fit": 4,
+    "kvkk": 5,
+    "use": 3,
+    "maint": 3,
+    "risk": 4,
+    "scal": 2,
+    "tco": 3
+   }
+  },
+  "totals": {
+   "A1": 3.35,
+   "A2": 3.4,
+   "A3": 2.65,
+   "A4": 4.1,
+   "A5": 3.6
+  },
+  "equal": {
+   "A1": 3.5714285714285716,
+   "A2": 3.4285714285714284,
+   "A3": 2.7142857142857144,
+   "A4": 4.0,
+   "A5": 3.4285714285714284
+  },
+  "fit15": {
+   "A1": 3.396666666666666,
+   "A2": 3.4533333333333336,
+   "A3": 2.87,
+   "A4": 3.9799999999999995,
+   "A5": 3.5466666666666664
+  },
+  "rank": [
+   "A4",
+   "A5",
+   "A2",
+   "A1",
+   "A3"
+  ]
+ }
+}

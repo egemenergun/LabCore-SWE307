@@ -1,0 +1,43 @@
+%%{init: {'sequence': {'wrap': true, 'width': 160, 'actorMargin': 30, 'messageMargin': 28, 'boxMargin': 8, 'noteMargin': 8, 'useMaxWidth': false}}}%%
+sequenceDiagram
+    autonumber
+    actor Staff as Lab Staff
+    participant UI as React UI<br/>(Reservations desk)
+    participant R as Express route<br/>(reservation.routes)
+    participant MW as Middleware<br/>(requireAuth, requireRole)
+    participant S as Reservation<br/>Service
+    participant SM as ReservationState<br/>Machine
+    participant Repo as Repositories
+    participant Bus as DomainEventBus
+    participant AS as AuditLog<br/>Subscriber
+    participant DB as PostgreSQL
+
+    Staff->>UI: click "Approve"
+    UI->>R: POST /api/reservations/:id/approve (cookie labcore.sid)
+    R->>MW: requireAuth, requireRole('staff','admin')
+    MW-->>R: session user (role = staff)
+    R->>S: approve(id, actor)
+    S->>DB: BEGIN (withTransaction)
+    S->>Repo: findByIdForUpdate(id)
+    Repo->>DB: SELECT ... FOR UPDATE
+    DB-->>Repo: reservation row
+    Repo-->>S: reservation
+    S->>SM: transition(status, 'approve', actor.role)
+    alt transition allowed (status = pending)
+        SM-->>S: 'approved'
+        S->>Repo: markApproved(id, actorId), setStatus(equipmentId, 'checked_out')
+        Repo->>DB: UPDATE reservations + UPDATE equipment
+        S->>Bus: publish(ReservationApproved)
+        Bus->>AS: handle(event)
+        AS->>DB: INSERT INTO audit_logs (same transaction)
+        S->>DB: COMMIT
+        S-->>R: ReservationDTO
+        R-->>UI: 200 ReservationDTO
+        UI-->>Staff: row moves to "Checked out"
+    else not pending, or role not allowed
+        SM-->>S: throws ConflictError / ForbiddenError
+        S->>DB: ROLLBACK
+        S-->>R: error
+        R-->>UI: 409 CONFLICT / 403 FORBIDDEN (errorHandler)
+        UI-->>Staff: error message
+    end

@@ -1,0 +1,364 @@
+
+====================================================================================================
+a) FUNCTION POINT ANALYSIS (IFPUG)
+====================================================================================================
+ILF (internal logical files): type, DET list count, RET, complexity, weight
+  ILF1 Users         table=users          DET= 8 RET=1 -> Low      = 7
+  ILF2 Equipment     table=equipment      DET= 9 RET=1 -> Low      = 7
+  ILF3 Reservations  table=reservations   DET=13 RET=1 -> Low      = 7
+  ILF4 FaultTickets  table=fault_tickets  DET=12 RET=1 -> Low      = 7
+  ILF5 AuditLog      table=audit_logs     DET= 9 RET=1 -> Low      = 7
+EIF (external interface files): none
+  Justification: authentication is local (bcrypt hash in Users); no university directory, ERP or third-party API is read. An IdP / student-information-system link is a future extension and would add 1 EIF (5 FP, low).
+  EI1   EI POST /auth/login                 DET= 3 FTR=1 (Users) -> Low      = 3
+  EI2   EI POST /equipment                  DET= 8 FTR=2 (Equipment, AuditLog) -> Average  = 4
+  EI3   EI PATCH /equipment/:id             DET= 9 FTR=2 (Equipment, AuditLog) -> Average  = 4
+  EI4   EI POST /equipment/:id/retire       DET= 2 FTR=2 (Equipment, AuditLog) -> Low      = 3
+  EI5   EI POST /reservations               DET= 4 FTR=4 (Reservations, Equipment, Users, AuditLog) -> Average  = 4
+  EI6   EI POST /reservations/:id/cancel    DET= 2 FTR=3 (Reservations, Equipment, AuditLog) -> Average  = 4
+  EI7   EI POST /reservations/:id/approve   DET= 2 FTR=3 (Reservations, Equipment, AuditLog) -> Average  = 4
+  EI8   EI POST /reservations/:id/reject    DET= 3 FTR=3 (Reservations, Equipment, AuditLog) -> Average  = 4
+  EI9   EI POST /reservations/:id/return    DET= 6 FTR=5 (Reservations, Equipment, FaultTickets, Users, AuditLog) -> High     = 6
+  EI10  EI POST /tickets/:id/assign         DET= 2 FTR=3 (FaultTickets, Users, AuditLog) -> Average  = 4
+  EI11  EI POST /tickets/:id/start          DET= 2 FTR=2 (FaultTickets, AuditLog) -> Low      = 3
+  EI12  EI POST /tickets/:id/resolve        DET= 3 FTR=3 (FaultTickets, Equipment, AuditLog) -> Average  = 4
+  EI13  EI POST /users                      DET= 6 FTR=2 (Users, AuditLog) -> Average  = 4
+  EI14  EI PATCH /users/:id                 DET= 5 FTR=2 (Users, AuditLog) -> Average  = 4
+  EO1   EO GET /dashboard/stats             DET=18 FTR=4 (Equipment, Reservations, FaultTickets, Users) -> High     = 7
+  EQ1   EQ GET /auth/me                     DET= 6 FTR=1 (Users) -> Low      = 3
+  EQ2   EQ GET /equipment                   DET=12 FTR=1 (Equipment) -> Low      = 3
+  EQ3   EQ GET /equipment/categories        DET= 1 FTR=1 (Equipment) -> Low      = 3
+  EQ4   EQ GET /equipment/:id               DET=20 FTR=4 (Equipment, Reservations, FaultTickets, Users) -> High     = 6
+  EQ5   EQ GET /reservations                DET=15 FTR=3 (Reservations, Equipment, Users) -> Average  = 4
+  EQ6   EQ GET /tickets                     DET=14 FTR=3 (FaultTickets, Equipment, Users) -> Average  = 4
+  EQ7   EQ GET /tickets/:id                 DET=13 FTR=3 (FaultTickets, Equipment, Users) -> Average  = 4
+  EQ8   EQ GET /users                       DET= 8 FTR=1 (Users) -> Low      = 3
+  EQ9   EQ GET /audit-logs                  DET=11 FTR=2 (AuditLog, Users) -> Average  = 4
+Functions not counted:
+  GET /health: technical liveness probe, no business data (IFPUG excludes non-functional/technical functions)
+  POST /auth/logout: destroys the session only; session data (user_sessions) is a technical store, not a user-recognised logical file
+  Overdue flagging: derived inside EQ5 and EO1 (not an additional elementary process)
+Totals by type:  ILF=35, EIF=0, EI=55, EO=7, EQ=34
+  ILF: 5 low x 7 + 0 avg x 10 + 0 high x 15 = 35
+  EI: 3 low x 3 + 10 avg x 4 + 1 high x 6 = 55
+  EO: 0 low x 4 + 0 avg x 5 + 1 high x 7 = 7
+  EQ: 4 low x 3 + 4 avg x 4 + 1 high x 6 = 34
+UFP = 35 + 0 + 55 + 7 + 34 = 131
+General System Characteristics (0-5):
+  GSC1  Data communications            4  - Browser-to-server HTTP/JSON API over TCP/IP; session cookie; rate limiting.
+  GSC2  Distributed data processing    1  - Single server and single database; only the SPA runs on the client.
+  GSC3  Performance                    2  - Response time matters but load is low (tens of users); pagination only.
+  GSC4  Heavily used configuration     1  - Runs locally in Docker on one machine; no hardware constraints.
+  GSC5  Transaction rate               2  - About 150 loans/week across four labs, no peak-load requirement.
+  GSC6  Online data entry              5  - All inputs are entered online through forms and dialogs.
+  GSC7  End-user efficiency            4  - Role-specific dashboard, filters, tabs and one-click approve/return dialogs.
+  GSC8  Online update                  4  - All five ILFs are updated online, with transactional integrity for the faulty-return workflow.
+  GSC9  Complex processing             3  - Decision table C1-C4, two state machines, least-loaded technician assignment, audit logging.
+  GSC10 Reusability                    2  - Shared Zod/DTO package and layered code reusable, but not designed as a library.
+  GSC11 Installation ease              3  - docker compose up plus a migration/seed script; no installer needed.
+  GSC12 Operational ease               3  - Health endpoint, structured logs, automatic migrations; backup is manual.
+  GSC13 Multiple sites                 2  - Four labs on one campus share one instance; no multi-organisation support.
+  GSC14 Facilitate change              3  - Layered architecture, typed contracts and tests ease change; no admin-configurable rules.
+TDI = 4 + 1 + 2 + 1 + 2 + 5 + 4 + 4 + 3 + 2 + 3 + 3 + 2 + 3 = 39
+VAF = 0.65 + 0.01 x TDI = 0.65 + 0.01 x 39 = 1.04
+AFP = UFP x VAF = 131 x 1.04 = 136.24
+
+====================================================================================================
+b) LOC CONVERSION and c) COCOMO
+====================================================================================================
+LOC/FP factor (TypeScript/JavaScript, backfiring) = 50  [QSM-style range 47-53; mid-point rounded to 50]
+  Assumption: counts new, hand-written application code (apps/api, apps/web, packages/shared) without tests,
+  configuration, SQL migrations or generated code.
+LOC = AFP x factor = 136.24 x 50 = 6812 LOC
+KLOC = 6812 / 1000 = 6.812
+
+Basic COCOMO, organic mode (E = 2.4 KLOC^1.05, D = 2.5 E^0.38, P = E / D)
+  KLOC^1.05 = 6.812^1.05 = 7.4979
+  E = 2.4 x 7.4979 = 17.99 person-months
+  E^0.38 = 17.99^0.38 = 2.9989
+  D = 2.5 x 2.9989 = 7.50 months
+  P = 17.99 / 7.50 = 2.40 full-time staff
+
+Intermediate COCOMO, organic (a = 3.2, b = 1.05; c = 2.5, d = 0.38): cost drivers
+  RELY  Required software reliability      Nominal   1.00  running product = 1.0000
+  DATA  Database size                      Low       0.94  running product = 0.9400
+  CPLX  Product complexity                 Nominal   1.00  running product = 0.9400
+  TIME  Execution time constraint          Nominal   1.00  running product = 0.9400
+  STOR  Main storage constraint            Nominal   1.00  running product = 0.9400
+  VIRT  Virtual machine volatility         Nominal   1.00  running product = 0.9400
+  TURN  Computer turnaround time           Low       0.87  running product = 0.8178
+  ACAP  Analyst capability                 Low       1.19  running product = 0.9732
+  AEXP  Applications experience            Low       1.13  running product = 1.0997
+  PCAP  Programmer capability              Nominal   1.00  running product = 1.0997
+  VEXP  Virtual machine experience         Low       1.10  running product = 1.2097
+  LEXP  Programming language experience    Low       1.07  running product = 1.2943
+  MODP  Modern programming practices       High      0.91  running product = 1.1779
+  TOOL  Use of software tools              High      0.91  running product = 1.0718
+  SCED  Required development schedule      Very low  1.23  running product = 1.3184
+EAF = 1.00 x 0.94 x 1.00 x 1.00 x 1.00 x 1.00 x 0.87 x 1.19 x 1.13 x 1.00 x 1.10 x 1.07 x 0.91 x 0.91 x 1.23 = 1.3184
+E_nominal = 3.2 x 7.4979 = 23.99 person-months
+E = E_nominal x EAF = 23.99 x 1.3184 = 31.63 person-months
+E^0.38 = 31.63^0.38 = 3.7158
+D = 2.5 x 3.7158 = 9.29 months
+P = 31.63 / 9.29 = 3.41 full-time staff
+
+Interpretation: student part-time capacity vs model person-months
+  Team capacity = 8 students x 10 weeks x 10 h/week = 800 h = 800/152 = 5.26 person-months
+  Basic E in hours = 17.99 x 152 = 2735 h  -> 3.42 x team capacity
+  Intermediate E in hours = 31.63 x 152 = 4808 h  -> 6.01 x team capacity
+  At 80 team-hours/week the intermediate effort would take 4808/80 = 60.1 weeks
+
+====================================================================================================
+d) WBS, PERT and CRITICAL PATH METHOD (working days, Mon-Fri)
+====================================================================================================
+PERT: te = (o + 4m + p)/6 ; variance = ((p - o)/6)^2
+  1.1 Project charter, scope statement and team organisation     o=1 m=2 p=3  te=(1+4x2+3)/6=2.00  var=((3-1)/6)^2=0.111  pred=-  [Deniz Çalışkan]
+  1.2 Project plan, WBS and risk register                        o=1 m=2 p=3  te=(1+4x2+3)/6=2.00  var=((3-1)/6)^2=0.111  pred=1.1  [Deniz Çalışkan]
+  1.3 Stakeholder interviews and survey design                   o=4 m=5 p=7  te=(4+4x5+7)/6=5.17  var=((7-4)/6)^2=0.250  pred=1.1  [Kerem Albayrak]
+  2.1 Requirements specification and user stories                o=4 m=5 p=7  te=(4+4x5+7)/6=5.17  var=((7-4)/6)^2=0.250  pred=1.3  [Kerem Albayrak]
+  2.2 Use-case, activity and DFD models                          o=2 m=3 p=5  te=(2+4x3+5)/6=3.17  var=((5-2)/6)^2=0.250  pred=2.1  [Ertuğrul Doğan]
+  2.3 Decision table and business rules                          o=4 m=5 p=7  te=(4+4x5+7)/6=5.17  var=((7-4)/6)^2=0.250  pred=2.1  [Berke Göçü]
+  2.4 Effort estimation (FPA, COCOMO) and feasibility baseline   o=2 m=3 p=5  te=(2+4x3+5)/6=3.17  var=((5-2)/6)^2=0.250  pred=2.1,1.2  [Berke Göçü]
+  3.1 Architecture and technology-stack decision                 o=2 m=3 p=5  te=(2+4x3+5)/6=3.17  var=((5-2)/6)^2=0.250  pred=2.2,2.3  [Muhammet Aytaç İpekel]
+  3.2 Database design (ER model and schema)                      o=2 m=3 p=4  te=(2+4x3+4)/6=3.00  var=((4-2)/6)^2=0.111  pred=3.1  [Egemen Efe Ergün]
+  3.3 API contract, class and sequence design                    o=3 m=4 p=6  te=(3+4x4+6)/6=4.17  var=((6-3)/6)^2=0.250  pred=3.1  [Muhammet Aytaç İpekel]
+  3.4 UI wireframes and design system                            o=3 m=4 p=6  te=(3+4x4+6)/6=4.17  var=((6-3)/6)^2=0.250  pred=2.2  [Ertuğrul Doğan]
+  4.1 SQLite schema and seed data                                o=3 m=4 p=5  te=(3+4x4+5)/6=4.00  var=((5-3)/6)^2=0.111  pred=2.3  [Egemen Efe Ergün]
+  4.2 Flask UI, RBAC login and reservation workflow              o=9 m=11 p=14  te=(9+4x11+14)/6=11.17  var=((14-9)/6)^2=0.694  pred=4.1  [Emin İbrahimoğlu]
+  4.3 Automated fault-ticket workflow, unit tests and prototype  o=4 m=5 p=7  te=(4+4x5+7)/6=5.17  var=((7-4)/6)^2=0.250  pred=4.2  [Egemen Efe Ergün]
+  5.1 Monorepo, shared Zod contracts, Docker and CI set-up       o=1 m=1 p=1  te=(1+4x1+1)/6=1.00  var=((1-1)/6)^2=0.000  pred=3.2,3.3,4.3  [Muhammet Aytaç İpekel]
+  5.2 PostgreSQL migrations, repositories and seed               o=1 m=2 p=3  te=(1+4x2+3)/6=2.00  var=((3-1)/6)^2=0.111  pred=5.1  [Egemen Efe Ergün]
+  5.3 Domain layer (state machines, eligibility, observer, strat o=2 m=2 p=3  te=(2+4x2+3)/6=2.17  var=((3-2)/6)^2=0.028  pred=5.1  [Muhammet Aytaç İpekel]
+  5.4 Services, REST API routes, authentication and RBAC         o=2 m=3 p=4  te=(2+4x3+4)/6=3.00  var=((4-2)/6)^2=0.111  pred=5.2,5.3,4.3  [Egemen Efe Ergün]
+  5.5 React SPA (pages, forms, data fetching)                    o=3 m=4 p=6  te=(3+4x4+6)/6=4.17  var=((6-3)/6)^2=0.250  pred=5.1,3.4  [Emin İbrahimoğlu]
+  5.6 Front-end/back-end integration and role-based UX polish    o=1 m=1 p=2  te=(1+4x1+2)/6=1.17  var=((2-1)/6)^2=0.028  pred=5.4,5.5  [Emin İbrahimoğlu]
+  6.1 Test plan and test cases                                   o=1 m=2 p=3  te=(1+4x2+3)/6=2.00  var=((3-1)/6)^2=0.111  pred=3.3  [İlyas Güney]
+  6.2 API integration tests (Vitest, Supertest)                  o=1 m=2 p=3  te=(1+4x2+3)/6=2.00  var=((3-1)/6)^2=0.111  pred=5.4,6.1  [İlyas Güney]
+  6.3 End-to-end / acceptance tests and defect fixing            o=1 m=2 p=2  te=(1+4x2+2)/6=1.83  var=((2-1)/6)^2=0.028  pred=5.6,6.2  [İlyas Güney]
+  7.1 Report drafting: analysis, design and architecture section o=6 m=8 p=10  te=(6+4x8+10)/6=8.00  var=((10-6)/6)^2=0.444  pred=3.3,2.4  [Deniz Çalışkan]
+  7.2 Cost, feasibility, alternatives and value sections         o=3 m=4 p=6  te=(3+4x4+6)/6=4.17  var=((6-3)/6)^2=0.250  pred=2.4,3.1  [Berke Göçü]
+  7.3 Implementation and testing chapter with screenshots        o=1 m=1 p=1  te=(1+4x1+1)/6=1.00  var=((1-1)/6)^2=0.000  pred=6.3  [Emin İbrahimoğlu]
+  7.4 Report assembly, proof-reading and submission              o=1 m=1 p=1  te=(1+4x1+1)/6=1.00  var=((1-1)/6)^2=0.000  pred=7.1,7.2,7.3  [Deniz Çalışkan]
+  7.5 Presentation slides, demo video and rehearsal              o=1 m=2 p=3  te=(1+4x2+3)/6=2.00  var=((3-1)/6)^2=0.111  pred=6.3  [Ertuğrul Doğan]
+
+Forward / backward pass (ES = max EF of predecessors; EF = ES + te; LF = min LS of successors; LS = LF - te; slack = LS - ES)
+  ID       te     ES     EF     LS     LF  slack  crit
+  1.1    2.00   0.00   2.00  -0.00   2.00  -0.00  *
+  1.2    2.00   2.00   4.00  35.67  37.67  33.67  
+  1.3    5.17   2.00   7.17   2.00   7.17  -0.00  *
+  2.1    5.17   7.17  12.33   7.17  12.33  -0.00  *
+  2.2    3.17  12.33  15.50  27.33  30.50  15.00  
+  2.3    5.17  12.33  17.50  12.33  17.50  -0.00  *
+  2.4    3.17  12.33  15.50  37.67  40.83  25.33  
+  3.1    3.17  17.50  20.67  30.50  33.67  13.00  
+  3.2    3.00  20.67  23.67  34.83  37.83  14.17  
+  3.3    4.17  20.67  24.83  33.67  37.83  13.00  
+  3.4    4.17  15.50  19.67  36.50  40.67  21.00  
+  4.1    4.00  17.50  21.50  17.50  21.50   0.00  *
+  4.2   11.17  21.50  32.67  21.50  32.67   0.00  *
+  4.3    5.17  32.67  37.83  32.67  37.83   0.00  *
+  5.1    1.00  37.83  38.83  37.83  38.83   0.00  *
+  5.2    2.00  38.83  40.83  39.00  41.00   0.17  
+  5.3    2.17  38.83  41.00  38.83  41.00   0.00  *
+  5.4    3.00  41.00  44.00  41.00  44.00   0.00  *
+  5.5    4.17  38.83  43.00  40.67  44.83   1.83  
+  5.6    1.17  44.00  45.17  44.83  46.00   0.83  
+  6.1    2.00  24.83  26.83  42.00  44.00  17.17  
+  6.2    2.00  44.00  46.00  44.00  46.00   0.00  *
+  6.3    1.83  46.00  47.83  46.00  47.83   0.00  *
+  7.1    8.00  24.83  32.83  40.83  48.83  16.00  
+  7.2    4.17  20.67  24.83  44.67  48.83  24.00  
+  7.3    1.00  47.83  48.83  47.83  48.83   0.00  *
+  7.4    1.00  48.83  49.83  48.83  49.83   0.00  *
+  7.5    2.00  47.83  49.83  47.83  49.83   0.00  *
+
+Critical path: 1.1 -> 1.3 -> 2.1 -> 2.3 -> 4.1 -> 4.2 -> 4.3 -> 5.1 -> 5.3 -> 5.4 -> 6.2 -> 6.3 -> 7.3 -> 7.4
+Parallel zero-slack activities (tie, not added to the path variance): 7.5
+Expected project duration TE = 49.83 working days (EF of last activity)
+Path te sum check: 2.00 + 5.17 + 5.17 + 5.17 + 4.00 + 11.17 + 5.17 + 1.00 + 2.17 + 3.00 + 2.00 + 1.83 + 1.00 + 1.00 = 49.83
+Path variance = 0.111 + 0.250 + 0.250 + 0.250 + 0.111 + 0.694 + 0.250 + 0.000 + 0.028 + 0.111 + 0.111 + 0.028 + 0.000 + 0.000 = 2.194
+sigma = sqrt(2.194) = 1.481 days
+Deadline: Fri 4 Dec 2026 = working day 50 (Sat/Sun 5-6 Dec form an extra unplanned buffer before Sun 6 Dec 23:59)
+Z = (D - TE)/sigma = (50 - 49.83) / 1.481 = 0.11
+P(T <= 50) = Phi(0.11) = 54.48 %
+Near-critical activities (slack < 3 days): 5.2 (0.17), 5.6 (0.83), 5.5 (1.83)
+Monte-Carlo cross-check (triangular o/m/p, seed 307, 20000 runs): mean duration = 50.92 d, P(T <= 50) = 31.4 %
+
+Gantt plan: CPM start and finish rounded to whole working days; planned finish = working day 50 = end of Fri 04 Dec
+  ID   dur       start         end
+  1.1    2  Mon 28 Sep  Tue 29 Sep
+  1.2    2  Wed 30 Sep  Thu 01 Oct
+  1.3    5  Wed 30 Sep  Tue 06 Oct
+  2.1    5  Wed 07 Oct  Tue 13 Oct
+  2.2    4  Wed 14 Oct  Mon 19 Oct
+  2.3    6  Wed 14 Oct  Wed 21 Oct
+  2.4    4  Wed 14 Oct  Mon 19 Oct
+  3.1    3  Thu 22 Oct  Mon 26 Oct
+  3.2    3  Tue 27 Oct  Thu 29 Oct
+  3.3    4  Tue 27 Oct  Fri 30 Oct
+  3.4    4  Tue 20 Oct  Fri 23 Oct
+  4.1    4  Thu 22 Oct  Tue 27 Oct
+  4.2   11  Wed 28 Oct  Wed 11 Nov
+  4.3    5  Thu 12 Nov  Wed 18 Nov
+  5.1    1  Thu 19 Nov  Thu 19 Nov
+  5.2    2  Fri 20 Nov  Mon 23 Nov
+  5.3    2  Fri 20 Nov  Mon 23 Nov
+  5.4    3  Tue 24 Nov  Thu 26 Nov
+  5.5    4  Fri 20 Nov  Wed 25 Nov
+  5.6    1  Fri 27 Nov  Fri 27 Nov
+  6.1    2  Mon 02 Nov  Tue 03 Nov
+  6.2    2  Fri 27 Nov  Mon 30 Nov
+  6.3    2  Tue 01 Dec  Wed 02 Dec
+  7.1    8  Mon 02 Nov  Wed 11 Nov
+  7.2    4  Tue 27 Oct  Fri 30 Oct
+  7.3    1  Thu 03 Dec  Thu 03 Dec
+  7.4    1  Fri 04 Dec  Fri 04 Dec
+  7.5    2  Thu 03 Dec  Fri 04 Dec
+
+====================================================================================================
+e) COSTS (TRY)
+====================================================================================================
+Assumptions (value, unit, rationale):
+  rate_dev        = 300 TRY/h  - Junior-developer-equivalent hourly cost: about 48,000 TRY/month fully loaded / 160 h
+  rate_staff      = 250 TRY/h  - Lab staff / technician loaded cost: about 40,000 TRY/month / 160 h
+  rate_it         = 350 TRY/h  - University IT administrator loaded cost: about 56,000 TRY/month / 160 h
+  students        = 8 persons  - Team size
+  weeks           = 10 weeks  - 28 Sep - 6 Dec 2026
+  h_week          = 10 h/week/student  - Part-time availability alongside other courses
+  contingency     = 0.1 of development cost  - Reserve for estimation risk (PMBOK-style management reserve)
+  hw_sw           = 0 TRY  - Open-source stack (MIT / PostgreSQL licence) and existing university PCs and server
+  train_att       = 12 persons  - 6 lab staff + 4 technicians + 2 IT administrators
+  train_h         = 2 h per person  - One two-hour workshop with hands-on practice
+  trainers        = 2 students  - Trainers from the project team
+  train_sessions  = 2 sessions  - Two workshop runs to cover shifts
+  refresh_h       = 1 h/person/year  - Annual refresher and onboarding of new staff
+  vm              = 1500 TRY/month  - Internal charge for a 2 vCPU / 4 GB VM share on the university server
+  it_h            = 6 h/month  - IT maintenance: patches, monitoring, restore tests
+  backup          = 200 TRY/month  - Backup storage and snapshot share
+  watt            = 100 W  - Server share running 24 h
+  kwh_price       = 6 TRY/kWh  - Assumed institutional electricity tariff
+  loans_wk        = 150 loans/week  - About 4 labs x 35-40 loans/week (to be validated by the survey)
+  teach_wk        = 28 weeks/year  - Two 14-week semesters
+  min_before      = 8 min/loan  - Paper logbook: availability check, entry at hand-over and at return, signature
+  min_after       = 3 min/loan  - System: approve and return dialogs, availability visible
+  overdue_pct     = 0.12 of loans  - Share of loans returned late without a system (assumption)
+  chase_before    = 12 min/case  - Looking up the logbook, e-mail or phone call
+  chase_after     = 4 min/case  - Overdue tab shows the case; one reminder
+  fleet_n         = 300 devices  - Fleet across four labs (assumption)
+  fleet_val       = 8000 TRY/device  - Average replacement value (assumption)
+  loss_pct        = 0.04 of fleet value/year  - Annual loss, theft and unrepaired damage today (assumption)
+  loss_cut        = 0.35 reduction  - Accountability through audit log and named borrower
+  fault_pct       = 0.03 of loans  - Share of returns found faulty
+  coord_before    = 25 min/fault  - Finding a technician, phoning, following up
+  coord_after     = 5 min/fault  - Auto-assigned ticket; reassign only if needed
+  dup_before      = 4 devices/year  - Replacement or duplicate devices bought because broken or lost items are not tracked
+  dup_cut         = 0.5 avoided  - Locked equipment plus ticket turnaround makes broken devices visible
+  inv_h           = 48 h/year  - Manual stock-take: 4 labs x 12 h
+  inv_cut         = 0.5 reduction  - Live status per asset
+  infl            = 0.25 per year  - Wage and price escalation assumed for benefits and operating costs
+  disc            = 0.32 per year  - Nominal discount rate (see rationale below)
+  fx              = 45 TRY/USD  - Assumed exchange rate (only for the SaaS alternative's USD subscription)
+  saas_usd        = 250 USD/month  - Assumed mid-tier SaaS equipment-checkout plan for about 300 assets and 4 labs
+
+Development hours = 8 x 10 x 10 = 800 h
+Development cost = 800 h x 300 TRY/h = 240,000 TRY
+Contingency = 10 % x 240,000 = 24,000 TRY
+Hardware/software = 0 TRY (open source; existing university equipment)
+Training of staff = 12 persons x 2 h x 250 TRY/h = 6,000 TRY
+Training delivery = 2 trainers x 2 sessions x 2 h x 300 TRY/h = 2,400 TRY
+Initial investment (Year 0) = 240,000 + 24,000 + 0 + 6,000 + 2,400 = 272,400 TRY
+Operating cost per year (Year-1 prices):
+  Server/VM share = 1500 x 12 = 18,000
+  IT maintenance = 6 h x 12 x 350 = 25,200
+  Backup = 200 x 12 = 2,400
+  Electricity = 100 W / 1000 x 8,760 h = 876 kWh x 6 = 5,256
+  Refresher training = 12 x 1 x 250 + 2 x 1 x 300 = 3,600
+  Total operating cost Year 1 = 18,000 + 25,200 + 2,400 + 5,256 + 3,600 = 54,456 TRY
+
+====================================================================================================
+f) BENEFITS (TRY/year, Year-1 prices; ESTIMATES based on the stated assumptions)
+====================================================================================================
+Loans per year = 150 x 28 = 4200
+B1 Staff time per loan: (8 - 3) min x 4200 = 21,000 min = 350.0 h x 250 = 87,500 TRY
+B2 Overdue follow-up: 0.12 x 4200 = 504 cases x (12 - 4) min = 4,032 min = 67.2 h x 250 = 16,800 TRY
+B3 Loss/damage: fleet = 300 x 8000 = 2,400,000; loss = 0.04 x 2,400,000 = 96,000; saved = 0.35 x 96,000 = 33,600 TRY
+B4 Avoided duplicate purchases: 4 x 0.5 x 8000 = 16,000 TRY
+B5 Technician coordination: faults = 0.03 x 4200 = 126; (25 - 5) min x 126 = 2,520 min = 42.0 h x 250 = 10,500 TRY
+B6 Stock-take: 48 h x 0.5 x 250 = 6,000 TRY
+Total tangible benefit Year 1 = 87,500 + 16,800 + 33,600 + 16,000 + 10,500 + 6,000 = 170,400 TRY
+Intangible (not monetised): transparency and accountability, student experience (no queueing/paper), traceable audit trail,
+  data for purchasing decisions (most-faulty equipment), reduced conflicts over who held a device, KVKK-aligned access control,
+  skills and portfolio value for the team, foundation for future integrations.
+
+====================================================================================================
+g) COST-BENEFIT TABLE, NPV, ROI, PAYBACK
+====================================================================================================
+Discount rate r = 32 % nominal; escalation g = 25 % per year; benefit/operating cash flow in year t = Year-1 value x (1+g)^(t-1)
+Year     Benefits        Costs          Net  DF=1/(1+r)^t  PV benefits     PV costs       PV net     Cum. net  Cum. PV net
+   0            0      272,400     -272,400        1.0000            0      272,400     -272,400     -272,400     -272,400
+   1      170,400       54,456      115,944        0.7576      129,091       41,255       87,836     -156,456     -184,564
+   2      213,000       68,070      144,930        0.5739      122,245       39,067       83,178      -11,526     -101,385
+   3      266,250       85,088      181,162        0.4348      115,762       36,995       78,767      169,636      -22,618
+   4      332,812      106,359      226,453        0.3294      109,624       35,033       74,590      396,090       51,972
+   5      416,016      132,949      283,066        0.2495      103,810       33,175       70,635      679,156      122,607
+Totals: PV benefits = 580,532; PV costs = 457,925
+NPV = sum PV(net) = PV benefits - PV costs = 580,532 - 457,925 = 122,607 TRY
+ROI = (PV benefits - PV costs)/PV costs = (580,532 - 457,925) / 457,925 = 26.8 %
+Payback (simple): cumulative turns positive in year 3; = 2 + 11,526/181,162 = 2.06 years
+Payback (discounted): cumulative turns positive in year 4; = 3 + 22,618/74,590 = 3.30 years
+Discount-rate sensitivity:
+  r=25 %: PV benefits=681,600 PV costs=490,224 NPV=191,376 ROI=39.0 % discounted payback=2.94
+  r=32 %: PV benefits=580,532 PV costs=457,925 NPV=122,607 ROI=26.8 % discounted payback=3.3
+  r=40 %: PV benefits=491,403 PV costs=429,441 NPV=61,962 ROI=14.4 % discounted payback=3.84
+Scenario sensitivity:
+  Base case                                          Y0=   272,400 PVB=   580,532 PVC=   457,925 NPV=   122,607 ROI=   26.8 % pb=2.06 dpb=3.3
+  Benefits -30 %                                     Y0=   272,400 PVB=   406,373 PVC=   457,925 NPV=   -51,552 ROI=  -11.3 % pb=3.2 dpb=None
+  No escalation (g = 0)                              Y0=   272,400 PVB=   399,623 PVC=   400,110 NPV=      -488 ROI=   -0.1 % pb=2.35 dpb=None
+  Development charged at COCOMO-equivalent hours     Y0= 1,595,040 PVB=   580,532 PVC= 1,780,565 NPV=-1,200,033 ROI=  -67.4 % pb=None dpb=None
+  Student hours not charged (cash view)              Y0=     8,400 PVB=   580,532 PVC=   193,925 NPV=   386,607 ROI=  199.4 % pb=0.07 dpb=0.1
+Break-even benefit level (NPV = 0): 78.9 % of the base-case benefits (i.e. benefits may fall by 21.1 %)
+Benefits -30 %: total benefit Year 1 = 0.7 x 170,400 = 119,280 TRY
+
+====================================================================================================
+h) WEIGHTED DECISION MATRIX (alternatives, section 5.9)
+====================================================================================================
+5-year escalation sum = sum (1+g)^(t-1), t=1..5, g=0.25 = 8.2070
+5-year TCO (nominal, undiscounted) = initial + annual operating x escalation sum
+  A1: initial = setup 40 h x 300 + training 8,400 = 20,400; operating Y1 = subscription 250 USD x 12 x 45 TRY/USD + IT 1 h/month x 12 x 350 + refresher 3,600 = 142,800; TCO = 20,400 + 142,800 x 8.2070 = 1,192,364 TRY
+  A2: initial = customisation 300 h x 300 x 1.10 + training 8,400 = 107,400; operating Y1 = VM + backup + electricity + refresher 29,256 + IT 10 h/month x 12 x 350 = 71,256; TCO = 107,400 + 71,256 x 8.2070 = 692,200 TRY
+  A3: initial = setup 24 h x 300 + half training 4,200 = 11,400; operating Y1 = sheet administration 4 h/month x 12 x 250 + refresher 3,600 = 15,600; TCO = 11,400 + 15,600 x 8.2070 = 139,430 TRY
+  A4: initial = development 800 h x 300 x 1.10 + training 8,400 = 272,400; operating Y1 = VM + backup + electricity + refresher 29,256 + IT 6 h/month x 12 x 350 = 54,456; TCO = 272,400 + 54,456 x 8.2070 = 719,322 TRY
+  A5: initial = 0.6 x development 800 h x 300 x 1.10 + training 8,400 = 166,800; operating Y1 = VM + backup + electricity + refresher 29,256 + IT 5 h/month x 12 x 350 = 50,256; TCO = 166,800 + 50,256 x 8.2070 = 579,253 TRY
+Cost score rule: score = 5 - 4 x (TCO - TCO_min)/(TCO_max - TCO_min), rounded half-up to 1..5; TCO_min = 139,430, TCO_max = 1,192,364
+  A1: raw = 5 - 4 x (1,192,364 - 139,430)/(1,192,364 - 139,430) = 1.00 -> 1
+  A2: raw = 5 - 4 x (692,200 - 139,430)/(1,192,364 - 139,430) = 2.90 -> 3
+  A3: raw = 5 - 4 x (139,430 - 139,430)/(1,192,364 - 139,430) = 5.00 -> 5
+  A4: raw = 5 - 4 x (719,322 - 139,430)/(1,192,364 - 139,430) = 2.80 -> 3
+  A5: raw = 5 - 4 x (579,253 - 139,430)/(1,192,364 - 139,430) = 3.33 -> 3
+Weights sum = 100 %
+Criterion                                            w%    A1    A2    A3    A4    A5
+Fit to workflow (incl. automatic fault ticket)       25     3     3     1     5     4
+Cost (5-year TCO)                                    15     1     3     5     3     3
+KVKK / data residency                                15     2     4     2     5     5
+Usability                                            10     5     3     3     4     3
+Maintainability / extensibility                      10     4     3     2     4     3
+Implementation time / risk                           15     5     4     5     3     4
+Scalability                                          10     5     4     1     4     2
+Weighted totals = sum(weight x score)/100:
+  A1: 0.25x3 + 0.15x1 + 0.15x2 + 0.10x5 + 0.10x4 + 0.15x5 + 0.10x5 = 3.35
+  A2: 0.25x3 + 0.15x3 + 0.15x4 + 0.10x3 + 0.10x3 + 0.15x4 + 0.10x4 = 3.40
+  A3: 0.25x1 + 0.15x5 + 0.15x2 + 0.10x3 + 0.10x2 + 0.15x5 + 0.10x1 = 2.65
+  A4: 0.25x5 + 0.15x3 + 0.15x5 + 0.10x4 + 0.10x4 + 0.15x3 + 0.10x4 = 4.10
+  A5: 0.25x4 + 0.15x3 + 0.15x5 + 0.10x3 + 0.10x3 + 0.15x4 + 0.10x2 = 3.60
+Ranking: A4 (4.10) > A5 (3.60) > A2 (3.40) > A1 (3.35) > A3 (2.65)
+Robustness check (equal weights, simple mean): A1=3.57, A2=3.43, A3=2.71, A4=4.00, A5=3.43
+Robustness check (fit weight lowered 25 -> 15 %, others scaled pro rata): A1=3.40, A2=3.45, A3=2.87, A4=3.98, A5=3.55
+
+====================================================================================================
+KEY NUMBERS
+====================================================================================================
+UFP=131 TDI=39 VAF=1.04 AFP=136.24 KLOC=6.812
+Basic COCOMO E=18.00 PM D=7.50 mo P=2.40; Intermediate EAF=1.3184 E=31.63 PM D=9.29 mo P=3.40
+Critical path 1.1 -> 1.3 -> 2.1 -> 2.3 -> 4.1 -> 4.2 -> 4.3 -> 5.1 -> 5.3 -> 5.4 -> 6.2 -> 6.3 -> 7.3 -> 7.4; TE=49.83 d; sigma=1.48; Z=0.11; P=54.5 %
+NPV=122,607 ROI=26.8 % payback=2.06 y discounted payback=3.30 y
+Matrix winner A4 = 4.10

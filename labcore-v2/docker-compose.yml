@@ -1,6 +1,6 @@
 # LabCore v2 — local environment (not deployed publicly)
 #   docker compose up -d db        -> PostgreSQL only (for npm run dev)
-#   docker compose --profile full up --build  -> db + api + web (demo mode, http://localhost:8080)
+#   docker compose --profile full up -d --build  -> db + api + web (demo mode, http://localhost:8080)
 services:
   db:
     image: postgres:16-alpine
@@ -18,6 +18,32 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  api:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://labcore:labcore@db:5432/labcore
+      SESSION_SECRET: ${SESSION_SECRET:-labcore-local-demo-secret-change-me}
+      COOKIE_SECURE: "false"
+      CORS_ORIGIN: http://localhost:8080
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "3000"
+
+  web:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
 
 volumes:
   labcore-pgdata:

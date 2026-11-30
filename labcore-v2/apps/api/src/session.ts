@@ -20,6 +20,6 @@ export function createSessionMiddleware() {
       createTableIfMissing: false,
       pruneSessionInterval: config.isTest ? false : 15 * 60,
     }),
-    cookie: { httpOnly: true, sameSite: 'lax', secure: config.isProduction, maxAge: EIGHT_HOURS_MS },
+    cookie: { httpOnly: true, sameSite: 'lax', secure: config.cookieSecure, maxAge: EIGHT_HOURS_MS },
   });
 }

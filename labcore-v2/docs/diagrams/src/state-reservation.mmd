@@ -1,0 +1,16 @@
+stateDiagram-v2
+    direction LR
+    [*] --> pending : create [C1..C4 hold] / equipment -> reserved
+    pending --> approved : approve [role staff/admin] / equipment -> checked_out, set decidedBy, checkedOutAt
+    pending --> rejected : reject [role staff/admin] / equipment -> available, store reason
+    pending --> cancelled : cancel [role student, owner] / equipment -> available
+    approved --> returned_ok : return_ok [role staff/admin] / equipment -> available
+    approved --> returned_faulty : return_faulty [role staff/admin] / equipment -> under_maintenance, open fault ticket
+    rejected --> [*]
+    cancelled --> [*]
+    returned_ok --> [*]
+    returned_faulty --> [*]
+    note right of approved
+      Overdue is derived (not a state):
+      approved and dueAt in the past
+    end note

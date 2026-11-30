@@ -1,0 +1,89 @@
+classDiagram
+    direction TB
+    class User {
+        +id: number
+        +fullName: string
+        +email: string
+        +role: Role
+        +studentNo: string | null
+        +isActive: boolean
+    }
+    class Equipment {
+        +id: number
+        +assetCode: string
+        +name: string
+        +category: string
+        +labLocation: string
+        +status: EquipmentStatus
+    }
+    class Reservation {
+        +id: number
+        +status: ReservationStatus
+        +purpose: string
+        +dueAt: Date
+        +decidedAt: Date | null
+        +checkedOutAt: Date | null
+        +returnedAt: Date | null
+        +isOverdue() boolean
+    }
+    class FaultTicket {
+        +id: number
+        +status: TicketStatus
+        +priority: TicketPriority
+        +issueDescription: string
+        +resolutionNote: string | null
+        +createdAt: Date
+        +startedAt: Date | null
+        +resolvedAt: Date | null
+    }
+    class AuditLog {
+        +id: number
+        +entity: string
+        +entityId: number
+        +action: string
+        +fromStatus: string | null
+        +toStatus: string | null
+        +details: object | null
+    }
+    class Role {
+        <<enumeration>>
+        student
+        staff
+        technician
+        admin
+    }
+    class EquipmentStatus {
+        <<enumeration>>
+        available
+        reserved
+        checked_out
+        under_maintenance
+        retired
+    }
+    class ReservationStatus {
+        <<enumeration>>
+        pending
+        approved
+        rejected
+        cancelled
+        returned_ok
+        returned_faulty
+    }
+    class TicketStatus {
+        <<enumeration>>
+        open
+        in_progress
+        resolved
+    }
+
+    User "1" --> "0..*" Reservation : requests
+    Equipment "1" --> "0..*" Reservation : reserved in
+    Equipment "1" --> "0..*" FaultTicket : has
+    Reservation "0..1" --> "0..*" FaultTicket : causes
+    User "1" --> "0..*" FaultTicket : reports / assigned to
+    User "0..1" --> "0..*" AuditLog : acts
+    User ..> Role
+    Equipment ..> EquipmentStatus
+    Reservation ..> ReservationStatus
+    FaultTicket ..> TicketStatus
+

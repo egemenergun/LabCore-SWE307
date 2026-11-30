@@ -1,0 +1,52 @@
+%%{init: {'sequence': {'wrap': true, 'width': 160, 'actorMargin': 25, 'messageMargin': 28, 'boxMargin': 8, 'noteMargin': 8, 'useMaxWidth': false}}}%%
+sequenceDiagram
+    autonumber
+    actor Staff as Lab Staff
+    participant UI as React UI<br/>(Return dialog)
+    participant R as Express route<br/>+ Middleware
+    participant S as Reservation<br/>Service
+    participant SM as ReservationState<br/>Machine
+    participant Repo as Repositories
+    participant FS as FaultTicket<br/>Service
+    participant AStr as LeastLoaded<br/>AssignmentStrategy
+    participant Bus as DomainEventBus
+    participant AS as AuditLog<br/>Subscriber
+    participant DB as PostgreSQL
+
+    Staff->>UI: choose "Faulty", describe fault, priority
+    UI->>R: POST /api/reservations/:id/return {condition: faulty, issueDescription, priority}
+    Note over R: requireAuth, requireRole('staff','admin'), validate(returnReservationSchema)
+    R->>S: returnEquipment(id, input, actor)
+    S->>DB: BEGIN (withTransaction)
+    S->>Repo: findByIdForUpdate(id)
+    Repo-->>S: reservation (approved)
+    S->>SM: transition(status, 'return_faulty', actor.role)
+    alt transition allowed
+        SM-->>S: 'returned_faulty'
+        S->>Repo: markReturned(id, 'returned_faulty', actorId), setStatus(equipmentId, 'under_maintenance')
+        Repo->>DB: UPDATE reservations + UPDATE equipment
+        S->>Bus: publish(EquipmentReturnedFaulty)
+        Bus->>AS: handle(event)
+        AS->>DB: INSERT INTO audit_logs
+        S->>FS: createFromReturn(client, reservation, input)
+        FS->>AStr: pickTechnician(client)
+        AStr->>DB: technician with fewest open + in_progress tickets (ties: lowest id)
+        DB-->>AStr: technicianId or null
+        AStr-->>FS: technicianId | null
+        FS->>Repo: insertTicket(assigned_to = technicianId)
+        Repo->>DB: INSERT INTO fault_tickets
+        FS->>Bus: publish(FaultTicketCreated, FaultTicketAssigned)
+        Bus->>AS: handle(events)
+        AS->>DB: INSERT INTO audit_logs
+        FS-->>S: FaultTicketDTO
+        S->>DB: COMMIT
+        S-->>R: { reservation, ticket }
+        R-->>UI: 200 { reservation, ticket }
+        UI-->>Staff: confirmation with ticket and technician
+    else not approved, or role not allowed
+        SM-->>S: throws ConflictError / ForbiddenError
+        S->>DB: ROLLBACK (nothing changed)
+        S-->>R: error
+        R-->>UI: 409 CONFLICT / 403 FORBIDDEN
+        UI-->>Staff: error message
+    end

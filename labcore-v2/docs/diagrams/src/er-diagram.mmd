@@ -1,0 +1,72 @@
+erDiagram
+    users ||--o{ reservations : "requests (user_id)"
+    users |o--o{ reservations : "decides (decided_by)"
+    users |o--o{ reservations : "receives return (received_by)"
+    equipment ||--o{ reservations : "is reserved in"
+    equipment ||--o{ fault_tickets : "has faults"
+    reservations |o--o{ fault_tickets : "may cause"
+    users ||--o{ fault_tickets : "reports (reported_by)"
+    users |o--o{ fault_tickets : "is assigned (assigned_to)"
+    users |o--o{ audit_logs : "acts (actor_id)"
+
+    users {
+        SERIAL id PK
+        TEXT full_name "NOT NULL"
+        TEXT email UK "NOT NULL"
+        TEXT password_hash "NOT NULL"
+        user_role role "NOT NULL"
+        TEXT student_no UK
+        BOOLEAN is_active "DEFAULT TRUE"
+        TIMESTAMPTZ created_at
+    }
+    equipment {
+        SERIAL id PK
+        TEXT asset_code UK "NOT NULL"
+        TEXT name "NOT NULL"
+        TEXT category "NOT NULL"
+        TEXT lab_location "NOT NULL"
+        TEXT description
+        equipment_status status "DEFAULT available"
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+    reservations {
+        SERIAL id PK
+        INT user_id FK "NOT NULL"
+        INT equipment_id FK "NOT NULL"
+        TEXT purpose "NOT NULL"
+        reservation_status status "DEFAULT pending"
+        TIMESTAMPTZ due_at "NOT NULL"
+        INT decided_by FK
+        TIMESTAMPTZ decided_at
+        TEXT decision_note
+        TIMESTAMPTZ checked_out_at
+        TIMESTAMPTZ returned_at
+        INT received_by FK
+        TIMESTAMPTZ created_at
+    }
+    fault_tickets {
+        SERIAL id PK
+        INT equipment_id FK "NOT NULL"
+        INT reservation_id FK
+        INT reported_by FK "NOT NULL"
+        INT assigned_to FK
+        TEXT issue_description "NOT NULL"
+        ticket_priority priority "DEFAULT medium"
+        ticket_status status "DEFAULT open"
+        TEXT resolution_note
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ started_at
+        TIMESTAMPTZ resolved_at
+    }
+    audit_logs {
+        BIGSERIAL id PK
+        INT actor_id FK
+        TEXT entity "NOT NULL"
+        INT entity_id "NOT NULL"
+        TEXT action "NOT NULL"
+        TEXT from_status
+        TEXT to_status
+        JSONB details
+        TIMESTAMPTZ created_at
+    }

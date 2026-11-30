@@ -1,0 +1,33 @@
+flowchart TB
+    L(["Open LabCore"]) --> LG["Login page<br/>e-mail + password"]
+    LG --> V{"Credentials valid?"}
+    V -- no --> E["Inline error shown<br/>(rate limited after 10 attempts)"] --> LG
+    V -- yes --> D["Dashboard<br/>KPI cards + needs-your-attention list"]
+    D --> R{"Role"}
+
+    subgraph STU["Student"]
+        S1["Equipment catalogue<br/>search / filter"] --> S2["Equipment detail"]
+        S2 --> S3["Request dialog<br/>purpose + due date"]
+        S3 --> S4{"Rules C1-C4 pass?"}
+        S4 -- no --> S5["Error message, stay in dialog"]
+        S4 -- yes --> S6["Confirmation toast<br/>status Pending"]
+        S6 --> S7["My reservations<br/>can cancel while Pending"]
+    end
+    subgraph STF["Lab Staff"]
+        F1["Reservations desk<br/>tab Pending"] --> F2{"Decision"}
+        F2 -- approve --> F3["Reservation Checked out"]
+        F2 -- "reject + reason" --> F4["Reservation Rejected"]
+        F3 --> F5["Tab Checked out / Overdue"]
+        F5 --> F6["Return dialog<br/>condition OK / Faulty"]
+        F6 -- OK --> F7["Returned, equipment Available"]
+        F6 -- "Faulty + description" --> F8["Confirmation: ticket created<br/>and auto-assigned"]
+    end
+    subgraph TEC["Technician"]
+        T1["Fault tickets<br/>filter Assigned to me"] --> T2["Open ticket detail"]
+        T2 --> T3["Start repair"]
+        T3 --> T4["Resolve with note"]
+        T4 --> T5["Confirmation<br/>equipment Available"]
+    end
+    R -- student --> S1
+    R -- "staff / admin" --> F1
+    R -- technician --> T1

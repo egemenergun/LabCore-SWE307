@@ -1,0 +1,78 @@
+classDiagram
+    direction TB
+    class ReservationService {
+        +create(input, actor) ReservationDTO
+        +cancel(id, actor) ReservationDTO
+        +approve(id, actor) ReservationDTO
+        +reject(id, input, actor) ReservationDTO
+        +returnEquipment(id, input, actor) ReturnResult
+    }
+    class FaultTicketService {
+        +createFromReturn(client, reservation, input) FaultTicketDTO
+        +assign(id, technicianId, actor) FaultTicketDTO
+        +start(id, actor) FaultTicketDTO
+        +resolve(id, input, actor) FaultTicketDTO
+    }
+    class EquipmentService
+    class AuthService
+    class DashboardService
+    class UserService
+
+    class ReservationStateMachine {
+        +transition(from, action, actorRole) ReservationStatus
+    }
+    class TicketStateMachine {
+        +transition(from, action, actorRole) TicketStatus
+    }
+    class ReservationEligibilityPolicy {
+        +check(client, studentId, equipmentId, dueAt?) void
+    }
+
+    class AssignmentStrategy {
+        <<interface>>
+        +pickTechnician(client) Promise~number | null~
+    }
+    class LeastLoadedAssignmentStrategy {
+        +pickTechnician(client) Promise~number | null~
+    }
+    AssignmentStrategy <|.. LeastLoadedAssignmentStrategy
+
+    class DomainEvent {
+        +type: string
+        +entity: string
+        +entityId: number
+        +actorId: number
+        +payload: object
+    }
+    class DomainEventBus {
+        +publish(event: DomainEvent) void
+        +subscribe(type, handler) void
+    }
+    class AuditLogSubscriber {
+        +handle(event: DomainEvent) Promise~void~
+    }
+    DomainEventBus "1" o-- "0..*" AuditLogSubscriber : notifies
+    DomainEventBus ..> DomainEvent
+    AuditLogSubscriber ..> AuditLogRepository
+
+    class UserRepository
+    class EquipmentRepository
+    class ReservationRepository
+    class FaultTicketRepository
+    class AuditLogRepository
+
+    ReservationService ..> ReservationStateMachine
+    ReservationService ..> ReservationEligibilityPolicy
+    ReservationService --> ReservationRepository
+    ReservationService --> EquipmentRepository
+    ReservationService --> DomainEventBus
+    ReservationService --> FaultTicketService
+    FaultTicketService ..> TicketStateMachine
+    FaultTicketService --> AssignmentStrategy
+    FaultTicketService --> FaultTicketRepository
+    FaultTicketService --> DomainEventBus
+    ReservationEligibilityPolicy ..> ReservationRepository
+    LeastLoadedAssignmentStrategy ..> UserRepository
+    EquipmentService --> EquipmentRepository
+    AuthService --> UserRepository
+    UserService --> UserRepository
