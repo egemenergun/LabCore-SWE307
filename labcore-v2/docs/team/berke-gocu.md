@@ -13,15 +13,15 @@ Tüm sayılar `docs/calculations/output.txt` ve `results.json` dosyalarındandı
 
 ## 2. Konuşma metni (toplam yaklaşık 3 dk, beş slayt)
 
-**Slayt 7 (45 sn):** "Boyutu gerçek tablolar ve uç noktalardan IFPUG fonksiyon puanıyla saydık: 5 iç mantıksal dosya, 14 giriş, 1 çıkış, 9 sorgu; ayarlanmamış puan 131. 14 genel sistem özelliğinin toplamı 39, yani değer ayarlama faktörü 1,04 ve ayarlı puan 136,24. TypeScript için fonksiyon puanı başına 50 satır alınca 6.812 satır, yani 6,8 KLOC. Temel COCOMO organic 17,99 kişi-ay ve 7,5 ay veriyor. Ara COCOMO'da çaba ayar faktörü 1,3184; 31,63 kişi-ay ve 9,29 ay. Ekip kapasitemiz 800 saat, yani 5,26 kişi-ay; model bunun 3,4 ile 6 katı çünkü COCOMO tam zamanlı profesyonel varsayar. Bu yüzden maliyette gerçek 800 saati kullandık." (Deniz son cümleyi ekler: "bu da kritik yoldaki sıkışıklığımızın nedeni.")
+**Slayt 7 (45 sn):** "Boyutu gerçek tablolar ve uç noktalardan IFPUG fonksiyon puanıyla saydık: 5 iç mantıksal dosya, 14 giriş, 1 çıkış, 9 sorgu; ayarlanmamış puan 131. 14 genel sistem özelliğinin toplamı 39, yani değer ayarlama faktörü 1,04 ve ayarlı puan 136,24. TypeScript için fonksiyon puanı başına 50 satır alınca 6.812 satır, yani 6,8 KLOC. Temel COCOMO organic 18,00 kişi-ay ve 7,5 ay veriyor. Ara COCOMO'da çaba ayar faktörü 1,3184; 31,63 kişi-ay ve 9,29 ay. Ekip kapasitemiz 800 saat, yani 5,26 kişi-ay; model bunun 3,4 ile 6 katı çünkü COCOMO tam zamanlı profesyonel varsayar. Bu yüzden maliyette gerçek 800 saati kullandık." (Deniz son cümleyi ekler: "bu da kritik yoldaki sıkışıklığımızın nedeni.")
 
 **Slayt 8 (20 sn):** "Karar tablosu: dört koşul, C1'den C4'e, 2'nin 4. kuvveti 16 kural. Kod koşulları sırayla kontrol eder, ilk yanlış koşul yanıtı belirler: uygun değil, gecikmiş ödünç, en çok üç rezervasyon, geçersiz son tarih. 16 kuraldan yalnızca biri rezervasyon oluşturur. İade tablosunda 8 kural, sadeleştirmeyle 4'e iner."
 
 **Slayt 12 (35 sn):** "Beş alternatif: A1 ticari SaaS, A2 Snipe-IT artı osTicket, A3 tablo ve e-posta, A4 kendi geliştirdiğimiz sistem, A5 Flask SQLite prototipi. Yedi ağırlıklı kriter: iş akışına uyum yüzde 25; maliyet, KVKK ve süre/risk yüzde 15; kullanılabilirlik, bakım ve ölçeklenebilirlik yüzde 10. A4 4,10 ile birinci; sonra A5 3,60, A2 3,40, A1 3,35, A3 2,65. Eşit ağırlıkta A4 yine 4,00; uyum ağırlığı yüzde 15'e inince 3,98."
 
-**Slayt 13 (25 sn):** "Beş fizibilite boyutu: operasyonel, teknik ve ekonomik uygun; hukuki uygun ama üniversite KVKK sorumlusu dayanak ve VERBİS durumunu onaylamalı; takvim ise yüksek riskli: beklenen 49,83 gün, 50 gün var, zamanında bitirme olasılığı analitik yüzde 54,5, simülasyonda yüzde 31,4."
+**Slayt 13 (30 sn):** "Beş fizibilite boyutu. Operasyonel ve teknik olarak uygun. Hukuki olarak uygun, ama üniversite KVKK sorumlusu dayanağı ve VERBİS durumunu onaylamalı. Takvim yüksek riskli: beklenen süre 49,83 gün, elimizde 50 gün var; zamanında bitirme olasılığı analitik yüzde 54,5, simülasyonda yüzde 31,4. Ekonomik olarak ise nakit tasarrufu sağlayan bir yatırım olarak uygun değil: NPV eksi 438.847 TL. Bu yüzden kararımız: sistemi hizmet kalitesi ve izlenebilirlik için kurmak, tasarruf için değil."
 
-**Slayt 14 (50 sn):** "Tüm tutarlar TL ve her fayda varsayıma dayalı bir tahmin. Başlangıç yatırımı 272.400: 800 saat çarpı 300 TL, yüzde 10 yedek ve eğitim. Yıllık işletme 54.456. Birinci yıl somut fayda 170.400. Yıllık yüzde 25 artış ve yüzde 32 iskonto ile beş yılda faydaların bugünkü değeri 580.532, maliyetlerin 457.925; NPV 122.607 TL, ROI yüzde 26,8, basit geri ödeme 2,06 yıl, iskontolu 3,30 yıl. Başabaş, faydaların tahminin yüzde 78,9'una düşmesi. Faydalar yüzde 30 düşerse NPV eksi 51.552."
+**Slayt 14 (50 sn):** "Tüm tutarlar TL. Başlangıç yatırımı 272.400: 800 saat çarpı 300 TL, yüzde 10 yedek ve eğitim. Yıllık işletme 54.456. Faydaları laboratuvar personeli görüşmesinden hesapladık: laboratuvar başına haftada yaklaşık 7,5 ödünç, dört laboratuvarda yılda 840 ödünç, ödünç başına 3–5 dakika, iadelerin yüzde 3–5'i arızalı. Görüşülen laboratuvarda online rezervasyon zaten var; bu yüzden yalnızca LabCore'un ek faydasını saydık: birinci yıl 5.600 TL. Beş yılda faydaların bugünkü değeri 19.079, maliyetlerin 457.925; NPV eksi 438.847 TL, ROI eksi yüzde 95,8, beş yıl içinde geri ödeme yok. TCMB'nin yüzde 36 politika faiziyle de NPV eksi 425.218. Başabaş için faydanın 24 kat büyük olması gerekir. Sonucu dürüstçe gösteriyoruz: LabCore'un değeri somut değil; bilinen arızalı cihaz tekrar ödünç verilmiyor, onarımlar görünür, rezervasyon ve arıza tek kayıtta, her adım izlenebilir. Anketteki öğrencilerin yüzde 63'ü arızalı cihaz aldığını söyledi; çözdüğümüz sorun bu."
 
 ## 3. "Nasıl çalışıyor" – formüller ve rakamlar
 
@@ -34,8 +34,8 @@ Tüm sayılar `docs/calculations/output.txt` ve `results.json` dosyalarındandı
 
 ### 3.2 LOC ve COCOMO
 - **LOC** = 136,24 × 50 LOC/FP = **6.812** (KLOC 6,812); varsayım: elle yazılmış uygulama kodu (apps/api, apps/web, packages/shared), test/config/SQL/üretilmiş kod hariç; TS/JS için QSM aralığı 47–53, orta nokta 50.
-- **Basit COCOMO (organic):** E = 2,4·KLOC^1,05 = 2,4×7,4979 = **17,99 kişi-ay**; D = 2,5·E^0,38 = **7,50 ay**; P = E/D = **2,40** kişi.
-- **Ara COCOMO (organic):** E = 3,2·KLOC^1,05 × EAF. **EAF = 1,3184** (15 maliyet etkeni çarpımı; öne çıkanlar: SCED çok düşük 1,23, ACAP düşük 1,19, AEXP 1,13, VEXP 1,10, LEXP 1,07, TURN 0,87, DATA 0,94, MODP/TOOL yüksek 0,91). E_nominal = 23,99 → **E = 31,63 kişi-ay**, **D = 9,29 ay**, **P ≈ 3,41**.
+- **Basit COCOMO (organic):** E = 2,4·KLOC^1,05 = 2,4×7,4979 = 17,995 ≈ **18,00 kişi-ay**; D = 2,5·E^0,38 = **7,50 ay**; P = E/D = **2,40** kişi.
+- **Ara COCOMO (organic):** E = 3,2·KLOC^1,05 × EAF. **EAF = 1,3184** (15 maliyet etkeni çarpımı; öne çıkanlar: SCED çok düşük 1,23, ACAP düşük 1,19, AEXP 1,13, VEXP 1,10, LEXP 1,07, TURN 0,87, DATA 0,94, MODP/TOOL yüksek 0,91). E_nominal = 23,99 → **E = 31,63 kişi-ay**, **D = 9,29 ay**, **P ≈ 3,40**.
 - **Yorum:** ekip kapasitesi = 8 öğrenci × 10 hafta × 10 saat = **800 saat = 5,26 kişi-ay** (152 saat/kişi-ay). Temel model 2.735 saat = kapasitenin **3,42 katı**; ara model 4.808 saat = **6,01 katı** (80 saat/haftayla 60,1 hafta).
 
 ### 3.3 Maliyet (TL)
@@ -43,16 +43,26 @@ Tüm sayılar `docs/calculations/output.txt` ve `results.json` dosyalarındandı
 - **Başlangıç yatırımı (Yıl 0) = 272.400.**
 - **İşletme (Yıl 1):** VM payı 18.000 + BT bakımı 25.200 + yedekleme 2.400 + elektrik 5.256 + yenileme eğitimi 3.600 = **54.456/yıl**.
 
-### 3.4 Faydalar (Yıl 1 fiyatlarıyla, tahmin)
-Yıllık 150×28 = 4.200 ödünç. B1 ödünç başına (8−3) dk × 4.200 = 350 sa × 250 = **87.500**; B2 gecikme takibi **16.800**; B3 kayıp/hasar azalması **33.600** (filo 300×8.000 = 2.400.000; %4 kayıp = 96.000; %35 azalma); B4 çift cihaz alımı **16.000**; B5 teknisyen koordinasyonu **10.500**; B6 sayım **6.000**. **Toplam = 170.400.** Kullanılan varsayımlar (haftada 150 ödünç, 8→3 dk, 300 cihaz × 8.000 TL, %4 kayıp…) **varsayımdır, anketle doğrulanacak.**
+### 3.4 Faydalar (Yıl 1 fiyatlarıyla)
+**Kanıt:** INT-1 (laboratuvar personeli görüşmesi, araştırma laboratuvarı, katılımcı tahmini): haftada 5–10 ödünç (orta nokta 7,5), ödünç başına 3–5 dk, 30–50 cihaz, filo değeri 3–5 milyon TL, iadelerin %3–5'i arızalı; **online rezervasyon zaten var**, ama arıza durumu rezervasyonla bağlı değil. FF-S1 (öğrenci anketi, n = 27): %74,1 cihazı müsait bulamamış, %63,0 arızalı cihaz almış.
+
+Yıllık ödünç = 4 lab × 7,5 × 28 hafta = **840**. Yalnızca LabCore'un **ek** faydası sayılır:
+- **B1** entegre teslim/iade kaydı (sayıldı): (4 − 3) dk × 840 = 14 sa × 250 = **3.500**
+- **B4** arızalı cihazın tekrar verilmemesi (sayıldı): 0,04 × 840 = 33,6 arıza × 0,5 = 16,8 vaka × 10 dk = 2,8 sa × 250 = **700**
+- **B5** teknisyen koordinasyonu (sayıldı): 33,6 × (15 − 5) dk = 5,6 sa × 250 = **1.400**
+- **Toplam (sayılan) = 5.600 TL.**
+- Sayılmayanlar (kanıt yok, yalnız senaryo): B2 gecikme takibi 3.360; B3 kayıp/hasar 67.200 (160 cihaz × 30.000 TL; %4 kayıp; %35 azalma); B6 sayım 6.000. Hepsi sayılsaydı potansiyel = **82.160 TL**.
+- Cihaz başı değer olarak mühendislik laboratuvarı için temkinli **30.000 TL** kullanıldı; INT-1'in araştırma laboratuvarı değeri (100.000 TL) yalnız S10 senaryosunda.
 
 ### 3.5 NPV, ROI, geri ödeme
 - Faydalar ve işletme yıllık %25 artar: değer_t = Yıl-1 değeri × 1,25^(t−1). İskonto **r = %32**: DF_t = 1/1,32^t.
-- **PV faydalar = 580.532; PV maliyetler = 457.925.** **NPV = 580.532 − 457.925 = 122.607 TL.**
-- **ROI** = (PV faydalar − PV maliyetler) / PV maliyetler = **%26,8.**
-- **Basit geri ödeme:** kümülatif net 3. yılda pozitif; 2 + 11.526/181.162 = **2,06 yıl.** **İskontolu:** 3 + 22.618/74.590 = **3,30 yıl.**
-- **İskonto duyarlılığı:** r=%25 → NPV 191.376 (ROI %39,0); r=%32 → 122.607; r=%40 → 61.962 (ROI %14,4).
-- **Senaryolar:** faydalar −%30 → NPV **−51.552** (ROI −%11,3); büyüme yok (g=0) → NPV **−488**; COCOMO-eşdeğer saatler → NPV −1.200.033; öğrenci saati ücretlendirilmezse (nakit görünüm) → NPV 386.607. **Başabaş:** faydalar tahminin **%78,9**'una düşebilir (yani %21,1 düşüş).
+- Yıllık nakit akışı (fayda / maliyet / net): Y0 0 / 272.400 / −272.400; Y1 5.600 / 54.456 / −48.856; Y2 7.000 / 68.070 / −61.070; Y3 8.750 / 85.088 / −76.338; Y4 10.938 / 106.359 / −95.422; Y5 13.672 / 132.949 / −119.277.
+- **PV faydalar = 19.079; PV maliyetler = 457.925.** **NPV = 19.079 − 457.925 = −438.847 TL.**
+- **ROI** = (PV faydalar − PV maliyetler) / PV maliyetler = **−%95,8.**
+- **Geri ödeme:** her yılın neti negatif, kümülatif net Y5'te −673.363 → **5 yıl içinde geri ödeme yok** (iskontolu da yok).
+- **İskonto duyarlılığı:** r=%25 → NPV −467.824 (ROI −%95,4); r=%32 → −438.847; r=%40 → −413.292 (ROI −%96,2). TCMB %36 → **−425.218** (ROI −%96,0).
+- **Senaryolar:** S2 tek lab → −453.155; S3 INT-1 üst sınırlar → −430.102; S4 faydalar −%30 → −444.570; S5 büyüme yok → −386.977; S6 COCOMO-eşdeğer saatler → −1.761.487; S7 mühendislik lablarında rezervasyon yok → −426.922; S8 nakit görünüm (öğrenci saati ücretsiz) → −174.847; S9 B2/B3/B6 da sayılırsa → −178.016; **S10 araştırma lab cihaz değeri 100.000 TL → +356.183** (geri ödeme 1,38 yıl) — tek pozitif senaryo, kanıtı yok.
+- **Başabaş:** Yıl-1 faydası **134.412 TL** olmalı = sayılan faydanın **24,0 katı** (nakit görünümde 56.922 TL = 10,2 kat).
 
 ### 3.6 Karar matrisi (Bölüm 5.9)
 - 5 yıllık TCO (nominal): A1 1.192.364; A2 692.200; A3 139.430; A4 719.322; A5 579.253. Maliyet puanı = 5 − 4×(TCO − TCOmin)/(TCOmax − TCOmin), yarıma yukarı yuvarlama → A1=1, A2=3, A3=5, A4=3, A5=3.
@@ -64,19 +74,20 @@ Yıllık 150×28 = 4.200 ödünç. B1 ödünç başına (8−3) dk × 4.200 = 35
 - **İade muayenesi:** D1 arızalı, D2 açıklama ≥5 karakter, D3 teknisyen var; 2³ = 8 kural → sadeleştirme sonucu 4 kural (T1 OK: tek başına; T2 arızalı+açıklama yok → 400; T3 arızalı+açıklama+teknisyen → ticket atanır; T4 teknisyen yok → ticket atanmamış).
 
 ### 3.8 Fizibilite
-Operasyonel: mevcut sırayı korur; Teknik: olgun açık kaynak yığın, riskler (yarış, yarım iş akışı) kısmi unique index ve tek transaction ile; Hukuki: KVKK 6698, veri minimizasyonu, yurt içi barındırma, **DPO/VERBİS onayı gerekir**; Takvim: **yalnızca yüksek riskle**; Ekonomik: varsayımlar altında uygun.
+Operasyonel: mevcut sırayı korur; Teknik: olgun açık kaynak yığın, riskler (yarış, yarım iş akışı) kısmi unique index ve tek transaction ile; Hukuki: KVKK 6698, veri minimizasyonu, yurt içi barındırma, **DPO/VERBİS onayı gerekir**; Takvim: **yalnızca yüksek riskle**; Ekonomik: **nakit tasarrufu yatırımı olarak uygun değil** (NPV −438.847 TL); değer somut olmayan faydalarda (izlenebilirlik, arıza görünürlüğü, tek kayıt).
 
 ## 4. Muhtemel sorular ve kısa cevaplar
 
-1. **Fayda rakamları gerçek mi?** Hayır, tahmin: haftada 150 ödünç, 8→3 dk, 300 cihaz, %4 kayıp varsayımdır; anket ve görüşmelerle doğrulanıp betik yeniden çalıştırılacak. Slaytta ve raporda "estimate" olarak etiketli.
-2. **İskonto oranı neden %32?** Nominal TL iskonto oranı, yüksek enflasyon ortamına göre; %25 ve %40 duyarlılığı gösterdik. NPV üç durumda da pozitif. TCMB politika faizi 22 Ekim 2026'da %36'ya indirildi (basın duyurusu 2026-45). %32, 5 yıllık ortalama olarak seçildi çünkü faizler düşüş eğiliminde. Güncel %36 ile hesaplasak bile NPV = 90.265 TL, ROI = %20,4; yani yatırım yine kârlı.
-3. **Öğrenci emeği neden ücretlendirildi?** Fırsat maliyetini görmek için 300 TL/sa genç geliştirici eşdeğeri; ücretlendirmeyince (nakit görünüm) NPV 386.607 olur.
-4. **COCOMO ile gerçek efor neden bu kadar farklı?** COCOMO tam zamanlı profesyonel ve nominal takvim varsayar; biz kısmi zamanlı, sıkıştırılmış takvimle 800 saatle çıktık. Bu yüzden COCOMO-eşdeğer maliyetle NPV −1.200.033 olur; yalnızca duyarlılık senaryosu.
-5. **NPV pozitif ama kırılgan, ne yapılmalı?** Evet: faydalar −%30 veya büyüme yoksa NPV negatif. Önlem: anketle doğrulama, fonksiyonlar azaltılabilir; başabaş %78,9.
-6. **Neden A4 kazandı, A1 neden değil?** Otomatik arıza ticket'ı ve KVKK/yerellik ağırlıklı kriterler; SaaS 5 yılda en pahalı (1.192.364 TL) ve veri yurt dışında. Eşit ağırlıkla bile A4 4,00 ile birinci.
-7. **Puanlar öznel değil mi?** Kısmen; bu yüzden iki dayanıklılık testi var ve maliyet puanı formülle hesaplanıyor (tek ölçütle yargı yok).
-8. **FPA'da neden EIF 0?** Kimlik doğrulama yerel (bcrypt); üniversite rehberi/ERP/dış API okunmuyor. SSO eklenirse 1 EIF (5 FP, düşük) eklenir.
+1. **Fayda rakamları nereden?** Laboratuvar personeli görüşmesinden (INT-1): haftada 5–10 ödünç, ödünç başına 3–5 dk, %3–5 arızalı iade; aralıkların orta noktası alındı. Dört laboratuvara ölçekleme ve cihaz değeri varsayımdır, raporda öyle etiketli. Görüşme tek bir araştırma laboratuvarından; mühendislik laboratuvarlarında ölçümle doğrulanmalı.
+2. **İskonto oranı neden %32?** Nominal TL iskonto oranı, yüksek enflasyon ortamına göre; %25 ve %40 duyarlılığı gösterdik. NPV üç durumda da negatif. TCMB politika faizi 22 Ekim 2026'da %36'ya indirildi (basın duyurusu 2026-45). %32, 5 yıllık ortalama olarak seçildi çünkü faizler düşüş eğiliminde. Güncel %36 ile NPV = −425.218 TL, ROI = −%96,0; sonuç iskonto oranına bağlı değil.
+3. **Öğrenci emeği neden ücretlendirildi?** Fırsat maliyetini görmek için 300 TL/sa genç geliştirici eşdeğeri; ücretlendirmeyince (nakit görünüm) NPV yine negatif: −174.847.
+4. **COCOMO ile gerçek efor neden bu kadar farklı?** COCOMO tam zamanlı profesyonel ve nominal takvim varsayar; biz kısmi zamanlı, sıkıştırılmış takvimle 800 saatle çıktık. Bu yüzden COCOMO-eşdeğer maliyetle NPV −1.761.487 olur; yalnızca duyarlılık senaryosu.
+5. **NPV negatifse proje neden yapıldı?** Ekonomik gerekçe nakit tasarrufu değil. Görüşülen lab zaten online rezervasyon kullanıyor ve haftada yalnızca ~7,5 ödünç var, bu yüzden zaman tasarrufu küçük. LabCore'un değeri somut değil: arızalı cihaz tekrar verilmiyor, onarımlar görünür, rezervasyon ve arıza tek kayıtta, her adım KVKK'ya uygun izlenebilir. Ankette öğrencilerin %63'ü arızalı cihaz aldığını söyledi. Başabaş için 24 kat fayda gerekir; yalnız S10 (cihaz başı 100.000 TL ile kayıp azalması) pozitif, onun da kanıtı yok.
+6. **Sonuç sizi zor durumda bırakmıyor mu?** Hayır: rakamları değiştirmek yerine kanıtla tutarlı sonucu gösterdik; karar matrisinde A4 yine 4,10 ile birinci çünkü kriterler yalnız maliyet değil.
+7. **Neden A4 kazandı, A1 neden değil?** Otomatik arıza ticket'ı ve KVKK/yerellik ağırlıklı kriterler; SaaS 5 yılda en pahalı (1.192.364 TL) ve veri yurt dışında. Eşit ağırlıkla bile A4 4,00 ile birinci.
+8. **Puanlar öznel değil mi?** Kısmen; bu yüzden iki dayanıklılık testi var ve maliyet puanı formülle hesaplanıyor (tek ölçütle yargı yok).
+9. **FPA'da neden EIF 0?** Kimlik doğrulama yerel (bcrypt); üniversite rehberi/ERP/dış API okunmuyor. SSO eklenirse 1 EIF (5 FP, düşük) eklenir.
 
 ## 5. AI kullanım beyanı
 
-Hesaplama betiğini (`calculations.py`), karar matrisini ve bölüm taslaklarını Claude Code (Sonnet) yazdı; **tüm varsayımları ekip belirledi ve siz kontrol ettiniz**, sonuçlar Excel (`LabCore_Financials.xlsx`) ile bağımsız yeniden hesaplandı. Sunumda "AI hesapladı" demeyin: formülü tahtada/yüksek sesle sıfırdan türetebilmelisiniz (UFP → AFP → LOC → COCOMO; yıl yıl nakit akışı → PV → NPV → ROI → geri ödeme).
+Hesaplama betiğini (`calculations.py`), karar matrisini ve bölüm taslaklarını Claude Code (Sonnet) yazdı; görüşme aralıklarının orta noktalarını Kerem ChatGPT ile hesapladı; **tüm varsayımları ekip belirledi ve siz kontrol ettiniz**, sonuçlar Excel (`LabCore_Financials.xlsx`) ile bağımsız yeniden hesaplandı. Sunumda "AI hesapladı" demeyin: formülü tahtada/yüksek sesle sıfırdan türetebilmelisiniz (UFP → AFP → LOC → COCOMO; yıl yıl nakit akışı → PV → NPV → ROI → geri ödeme).
