@@ -8,11 +8,11 @@ Four complementary techniques were planned, following the classification in [@de
 
 | ID | Technique | Purpose | Participants | Date | Conducted by | Instrument / evidence |
 |---|---|---|---|---|---|---|
-| FF-S1 | Online survey (Google Forms), students | Borrowing frequency, request channel, waiting time, unavailable and faulty devices, interest in online booking, preferred features | 28 submissions, 27 consented; **n = 27** (1 declined and is excluded) | Responses dated 1 Dec 2026 | Kerem Albayrak (form and analysis); distribution by the whole team | `docs/fact-finding/survey-students.md`; E1, E2 |
-| FF-I1 | Semi-structured interview, lab staff | Loan process, volumes, fault handling, rules, biggest problem, expectations | 1 respondent, "Lab Staff A" (anonymised), research laboratory | Responses received by 3 Dec 2026 | Kerem Albayrak (Business Analyst) | `docs/fact-finding/interview-guide.md`; E3, E4 |
+| FF-S1 | Online survey (Google Forms), students | Borrowing frequency, request channel, waiting time, unavailable and faulty devices, interest in online booking, preferred features | 28 submissions, 27 consented; **n = 27** (1 declined and is excluded) | Responses dated 1 Dec 2026 | Kerem Albayrak (form and analysis); distribution by the whole team | `docs/fact-finding/survey-students.md`; E1, E2, E9, E10 |
+| FF-I1 | Semi-structured interview, lab staff | Loan process, volumes, fault handling, rules, biggest problem, expectations | 1 respondent, "Lab Staff A" (anonymised), research laboratory | 3 Dec 2026 | Kerem Albayrak (Business Analyst, note-taker); verbal consent given | `docs/fact-finding/interview-guide.md`; E3, E4 |
 | FF-D1 | Document review | Existing rules and the way equipment is stored | Posted laboratory rules (1 poster); 3 photographs of laboratory storage and workbenches | December 2026 | Project team | `docs/fact-finding/document-review.md`; E5–E8 |
 
-> **[TEAM INPUT REQUIRED]** The interview document names the Business Analyst as the source and gives only "responses received by 3 December 2026". State the exact interview date and the note-taker (if any) here and in Table 5.4-1.
+The interview took place on 3 December 2026, and Kerem Albayrak took the notes. The respondent gave verbal consent before the interview and is identified only by role ("Lab Staff A"); no audio was recorded.
 
 The collection window was 1–3 December 2026. The first iteration (a Flask/SQLite prototype) was built before the fact-finding from the course brief and is validated and corrected by the findings below. Results are self-reported; the survey does not establish actual inventory, fault rates or staff processing times.
 
@@ -129,6 +129,10 @@ The cabinet photograph shows glass-door cabinets holding several DC power suppli
 | E6 | `photos/lab-equipment-cabinet.jpeg` | Equipment cabinet | Figure 5.4-3 |
 | E7 | `photos/lab-workbench-1.jpeg` | Workbench with apparatus | Document review |
 | E8 | `photos/lab-workbench-2.jpeg` | Workbench with apparatus | Document review |
+| E9 | `student-survey-raw.csv` | Raw Google Forms export: 28 rows (27 consented, 1 declined with no answers); no names, e-mail addresses or student numbers | Tables 5.4-2 to 5.4-4 |
+| E10 | `survey-screenshots/forms-summary-01.jpeg` to `-19.jpeg` | Google Forms response-summary screenshots (charts and averages per question) | Tables 5.4-2 to 5.4-4 |
+
+All survey figures in Tables 5.4-2 to 5.4-4 were recomputed from the raw export E9 and match the Business Analyst's results report E1.
 
 Not collected and therefore not claimed: the staff/technician survey (FF-S2), the 30-minute observation (FF-O1), the loan logbook and a fault-report sample.
 

@@ -6,8 +6,8 @@ Bu klasör, rapordaki **5.4 Fact-Finding and Requirements Analysis** bölümü i
 
 | Teknik | Durum | Kanıt (`results/`) |
 |---|---|---|
-| Öğrenci anketi (FF-S1) | **Yapıldı**: 28 gönderim, 27 onaylı (n = 27), yanıtlar 1 Aralık 2026 | `student-survey-results.docx` / `.extract.md` |
-| Görüşme (FF-I1) | **Kısmen**: 1 görüşme (Lab Personeli A, araştırma laboratuvarı, yanıtlar en geç 3 Aralık). Teknisyen görüşmesi yapılmadı. Yanıtlar ChatGPT ile İngilizceye çevrildi (rapor 5.14'te beyan edildi) | `interview-lab-staff-A.docx` / `.extract.md` |
+| Öğrenci anketi (FF-S1) | **Yapıldı**: 28 gönderim, 27 onaylı (n = 27), yanıtlar 1 Aralık 2026 | `student-survey-results.docx` / `.extract.md`, ham CSV `student-survey-raw.csv`, Google Forms özet ekran görüntüleri `survey-screenshots/` |
+| Görüşme (FF-I1) | **Kısmen**: 1 görüşme (Lab Personeli A, araştırma laboratuvarı, 3 Aralık 2026; not tutan Kerem Albayrak; sözlü onay alındı). Teknisyen görüşmesi yapılmadı. Yanıtlar ChatGPT ile İngilizceye çevrildi (rapor 5.14'te beyan edildi) | `interview-lab-staff-A.docx` / `.extract.md` |
 | Doküman incelemesi (FF-D1) | **Yapıldı (sınırlı)**: laboratuvar kuralları posteri + dolap ve tezgâh fotoğrafları. Logbook, arıza e-postaları ve envanter listesi alınamadı | `photos/*.jpeg` |
 | Personel/teknisyen anketi (FF-S2) | **Yapılmadı** | Yok; form (`survey-staff-technicians.md`) hazırlandı ama kullanılmadı |
 | Gözlem (FF-O1) | **Yapılmadı** | Yok; `observation-checklist.md` hazırlandı ama kullanılmadı |
