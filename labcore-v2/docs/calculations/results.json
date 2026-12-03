@@ -411,7 +411,7 @@
    {
     "n": "Transaction rate",
     "score": 2,
-    "why": "About 150 loans/week across four labs, no peak-load requirement."
+    "why": "About 30 loans/week across four labs (INT-1 midpoint 7.5 per lab x 4), no peak-load requirement."
    },
    {
     "n": "Online data entry",
@@ -1658,95 +1658,120 @@
     "unit": "TRY/kWh",
     "why": "Assumed institutional electricity tariff"
    },
+   "labs": {
+    "value": 4,
+    "unit": "labs",
+    "why": "Scope assumption: four labs in the first roll-out (section 5.2). INT-1 describes ONE research laboratory, so INT-1 volumes are scaled x4 (scaling assumption, not measured)"
+   },
+   "loans_lab": {
+    "value": 7.5,
+    "unit": "loans/week/lab",
+    "why": "Interview INT-1 Q2: 5-10 loans/week (midpoint 7.5; respondent estimate, research lab)"
+   },
    "loans_wk": {
-    "value": 150,
+    "value": 30,
     "unit": "loans/week",
-    "why": "About 4 labs x 35-40 loans/week (to be validated by the survey)"
+    "why": "= 4 labs x 7.5 loans/week/lab (INT-1 midpoint, scaled to 4 labs; scaling assumption)"
    },
    "teach_wk": {
     "value": 28,
     "unit": "weeks/year",
-    "why": "Two 14-week semesters"
+    "why": "Two 14-week semesters (assumption; conservative if the lab also loans in holidays)"
    },
    "min_before": {
-    "value": 8,
+    "value": 4,
     "unit": "min/loan",
-    "why": "Paper logbook: availability check, entry at hand-over and at return, signature"
+    "why": "Interview INT-1 Q1: 3-5 min per loan (midpoint 4): check device, record borrower, hand over"
    },
    "min_after": {
     "value": 3,
     "unit": "min/loan",
-    "why": "System: approve and return dialogs, availability visible"
+    "why": "ASSUMPTION (no measurement): LabCore saves only about 1 min (25 %) because the existing online booking already shows availability; the saving comes from recording hand-over and return inspection in one screen"
+   },
+   "saved_if_no_booking": {
+    "value": 2,
+    "unit": "min/loan",
+    "why": "Scenario S7 only: minutes after if a lab has NO online booking (FF-S1 Q3: no surveyed student requests equipment online). ASSUMPTION"
    },
    "overdue_pct": {
     "value": 0.12,
     "unit": "of loans",
-    "why": "Share of loans returned late without a system (assumption)"
+    "why": "ASSUMPTION - no evidence (INT-1 Q9 describes the manual reminder process but gives no rate); not credited in the base case"
    },
    "chase_before": {
     "value": 12,
     "unit": "min/case",
-    "why": "Looking up the logbook, e-mail or phone call"
+    "why": "ASSUMPTION - no evidence: looking up the record, contacting the student"
    },
    "chase_after": {
     "value": 4,
     "unit": "min/case",
-    "why": "Overdue tab shows the case; one reminder"
+    "why": "ASSUMPTION - no evidence: overdue list shows the case; one reminder"
+   },
+   "fleet_per_lab": {
+    "value": 40,
+    "unit": "devices/lab",
+    "why": "Interview INT-1 Q3: 30-50 devices (midpoint 40), excluding small equipment"
    },
    "fleet_n": {
-    "value": 300,
+    "value": 160,
     "unit": "devices",
-    "why": "Fleet across four labs (assumption)"
+    "why": "= 4 labs x 40 devices (INT-1 midpoint scaled to 4 labs; scaling assumption)"
    },
    "fleet_val": {
-    "value": 8000,
+    "value": 30000,
     "unit": "TRY/device",
-    "why": "Average replacement value (assumption)"
+    "why": "DECISION: conservative engineering-lab value, ASSUMPTION (about 30 % of the INT-1 research-lab average of 100,000 TRY/device, because PCR machines and spectrophotometers cost more than typical engineering bench equipment). No engineering-lab inventory data exist. Used only in B3"
+   },
+   "fleet_val_int": {
+    "value": 100000,
+    "unit": "TRY/device",
+    "why": "Interview INT-1 Q4: TRY 3-5 million for 30-50 devices -> midpoint 4,000,000 / 40 = 100,000 TRY/device (RESEARCH lab, illustrative). Shown only as sensitivity scenario S10"
    },
    "loss_pct": {
     "value": 0.04,
     "unit": "of fleet value/year",
-    "why": "Annual loss, theft and unrepaired damage today (assumption)"
+    "why": "ASSUMPTION - no evidence of any loss/theft rate; not credited in the base case (the interviewed lab already records borrowers via online booking)"
    },
    "loss_cut": {
     "value": 0.35,
     "unit": "reduction",
-    "why": "Accountability through audit log and named borrower"
+    "why": "ASSUMPTION - no evidence; accountability through audit log and named borrower"
    },
    "fault_pct": {
-    "value": 0.03,
+    "value": 0.04,
     "unit": "of loans",
-    "why": "Share of returns found faulty"
+    "why": "Interview INT-1 Q5: 3-5 % of returned devices faulty or damaged (midpoint 4 %; respondent estimate)"
    },
    "coord_before": {
-    "value": 25,
+    "value": 15,
     "unit": "min/fault",
-    "why": "Finding a technician, phoning, following up"
+    "why": "ASSUMPTION - INT-1 Q8 shows the manual route (report to supervisor, record name, inventory number, date, description) but gives no duration"
    },
    "coord_after": {
     "value": 5,
     "unit": "min/fault",
-    "why": "Auto-assigned ticket; reassign only if needed"
+    "why": "ASSUMPTION: auto-created and auto-assigned ticket; reassign only if needed"
    },
-   "dup_before": {
-    "value": 4,
-    "unit": "devices/year",
-    "why": "Replacement or duplicate devices bought because broken or lost items are not tracked"
-   },
-   "dup_cut": {
+   "reh_share": {
     "value": 0.5,
-    "unit": "avoided",
-    "why": "Locked equipment plus ticket turnaround makes broken devices visible"
+    "unit": "of faulty returns",
+    "why": "ASSUMPTION: share of faulty returns that would otherwise be lent out again before the fault is visible (INT-1 Q10: fault status is not integrated with reservations; FF-S1 Q6: 17/27 = 63.0 % of students received a faulty device at least once)"
+   },
+   "reh_min": {
+    "value": 10,
+    "unit": "min/case",
+    "why": "ASSUMPTION: staff time for a wasted hand-over, the swap to another device and the second return"
    },
    "inv_h": {
     "value": 48,
     "unit": "h/year",
-    "why": "Manual stock-take: 4 labs x 12 h"
+    "why": "ASSUMPTION - no evidence: manual stock-take 4 labs x 12 h; not credited in the base case"
    },
    "inv_cut": {
     "value": 0.5,
     "unit": "reduction",
-    "why": "Live status per asset"
+    "why": "ASSUMPTION - no evidence: live status per asset"
    },
    "infl": {
     "value": 0.25,
@@ -1766,7 +1791,7 @@
    "saas_usd": {
     "value": 250,
     "unit": "USD/month",
-    "why": "Assumed mid-tier SaaS equipment-checkout plan for about 300 assets and 4 labs"
+    "why": "Assumed mid-tier SaaS equipment-checkout plan for about 160 assets (4 labs x 40 devices, INT-1 scaled) and 4 labs; price is an assumption, not a vendor quote"
    }
   },
   "dev_h": 800,
@@ -1786,21 +1811,24 @@
    "total": 54456.0
   },
   "ben": {
-   "b1": 87500.0,
-   "b2": 16800.0,
-   "b3": 33600.0,
-   "b4": 16000.0,
-   "b5": 10500.0,
+   "b1": 3500.0,
+   "b2": 3360.0,
+   "b3": 67200.0,
+   "b4": 700.0,
+   "b5": 1400.0,
    "b6": 6000.0,
-   "total": 170400.0,
-   "loans": 4200,
-   "cases": 504.0,
-   "faults": 126.0,
-   "fleet": 2400000,
-   "loss": 96000.0,
-   "b1_min": 21000,
-   "b2_min": 4032.0,
-   "b5_min": 2520.0
+   "loans": 840,
+   "cases": 100.8,
+   "faults": 33.6,
+   "reh": 16.8,
+   "fleet": 4800000,
+   "loss": 192000.0,
+   "b1_min": 840,
+   "b2_min": 806.4,
+   "b4_min": 168.0,
+   "b5_min": 336.0,
+   "total": 5600.0,
+   "potential": 82160.0
   },
   "rows": [
    {
@@ -1817,150 +1845,219 @@
    },
    {
     "t": 1,
-    "ben": 170400.0,
+    "ben": 5600.0,
     "cost": 54456.0,
-    "net": 115944.0,
+    "net": -48856.0,
     "df": 0.7576,
-    "pvb": 129090.9091,
+    "pvb": 4242.4242,
     "pvc": 41254.5455,
-    "pvn": 87836.3636,
-    "cum": -156456.0,
-    "dcum": -184563.6364
+    "pvn": -37012.1212,
+    "cum": -321256.0,
+    "dcum": -309412.1212
    },
    {
     "t": 2,
-    "ben": 213000.0,
+    "ben": 7000.0,
     "cost": 68070.0,
-    "net": 144930.0,
+    "net": -61070.0,
     "df": 0.5739,
-    "pvb": 122245.1791,
+    "pvb": 4017.4472,
     "pvc": 39066.8044,
-    "pvn": 83178.3747,
-    "cum": -11526.0,
-    "dcum": -101385.2617
+    "pvn": -35049.3572,
+    "cum": -382326.0,
+    "dcum": -344461.4784
    },
    {
     "t": 3,
-    "ben": 266250.0,
+    "ben": 8750.0,
     "cost": 85087.5,
-    "net": 181162.5,
+    "net": -76337.5,
     "df": 0.4348,
-    "pvb": 115762.4802,
+    "pvb": 3804.4008,
     "pvc": 36995.0799,
-    "pvn": 78767.4002,
-    "cum": 169636.5,
-    "dcum": -22617.8615
+    "pvn": -33190.6792,
+    "cum": -458663.5,
+    "dcum": -377652.1576
    },
    {
     "t": 4,
-    "ben": 332812.5,
+    "ben": 10937.5,
     "cost": 106359.375,
-    "net": 226453.125,
+    "net": -95421.875,
     "df": 0.3294,
-    "pvb": 109623.5608,
+    "pvb": 3602.6522,
     "pvc": 35033.2196,
-    "pvn": 74590.3411,
-    "cum": 396089.625,
-    "dcum": 51972.4797
+    "pvn": -31430.5674,
+    "cum": -554085.375,
+    "dcum": -409082.725
    },
    {
     "t": 5,
-    "ben": 416015.625,
+    "ben": 13671.875,
     "cost": 132949.2188,
-    "net": 283066.4062,
+    "net": -119277.3438,
     "df": 0.2495,
-    "pvb": 103810.1901,
+    "pvb": 3411.6025,
     "pvc": 33175.3974,
-    "pvn": 70634.7927,
-    "cum": 679156.0312,
-    "dcum": 122607.2724
+    "pvn": -29763.7949,
+    "cum": -673362.7188,
+    "dcum": -438846.5199
    }
   ],
-  "pvb": 580532.3192219668,
+  "pvb": 19078.526922787638,
   "pvc": 457925.0468048792,
-  "npv": 122607.2724170875,
-  "roi": 0.2677452855496027,
-  "pb": 2.063622438418547,
-  "dpb": 3.3032277520215274,
+  "npv": -438846.51988209155,
+  "roi": -0.9583370093950835,
+  "pb": null,
+  "dpb": null,
   "rate_tab": [
    {
     "r": 0.25,
-    "npv": 191376.00000000003,
-    "roi": 0.3903848036815823,
-    "pvb": 681600.0,
+    "npv": -467824.0,
+    "roi": -0.9543066026959104,
+    "pvb": 22400.0,
     "pvc": 490224.0,
-    "dpb": 2.9367625750362243
+    "dpb": null
    },
    {
     "r": 0.32,
-    "npv": 122607.2724170875,
-    "roi": 0.2677452855496027,
-    "pvb": 580532.3192219668,
+    "npv": -438846.51988209155,
+    "roi": -0.9583370093950835,
+    "pvb": 19078.526922787638,
     "pvc": 457925.0468048792,
-    "dpb": 3.3032277520215274
+    "dpb": null
    },
    {
     "r": 0.4,
-    "npv": 61961.73760375148,
-    "roi": 0.14428451518080326,
-    "pvb": 491403.09190367116,
+    "npv": -413291.95691341406,
+    "roi": -0.9623944056043867,
+    "pvb": 16149.397386505625,
     "pvc": 429441.3542999197,
-    "dpb": 3.841724767542951
+    "dpb": null
    }
   ],
   "scenarios": [
    {
-    "name": "Base case",
+    "name": "S1 Base case (4 labs, incremental benefits B1+B4+B5)",
+    "ben1": 5600.0,
     "y0": 272400.0,
-    "pvb": 580532.3192219668,
+    "pvb": 19078.526922787638,
     "pvc": 457925.0468048792,
-    "npv": 122607.2724170875,
-    "roi": 0.2677452855496027,
-    "pb": 2.063622438418547,
-    "dpb": 3.3032277520215274
-   },
-   {
-    "name": "Benefits -30 %",
-    "y0": 272400.0,
-    "pvb": 406372.62345537666,
-    "pvc": 457925.0468048792,
-    "npv": -51552.42334950258,
-    "roi": -0.1125783001152783,
-    "pb": 3.19949944465013,
-    "dpb": null
-   },
-   {
-    "name": "No escalation (g = 0)",
-    "y0": 272400.0,
-    "pvb": 399622.95664183056,
-    "pvc": 400110.49135497375,
-    "npv": -487.5347131431954,
-    "roi": -0.0012185001985130556,
-    "pb": 2.3494100600289793,
-    "dpb": null
-   },
-   {
-    "name": "Development charged at COCOMO-equivalent hours",
-    "y0": 1595040.0,
-    "pvb": 580532.3192219668,
-    "pvc": 1780565.0468048793,
-    "npv": -1200032.7275829124,
-    "roi": -0.6739617458717959,
+    "npv": -438846.51988209155,
+    "roi": -0.9583370093950835,
     "pb": null,
     "dpb": null
    },
    {
-    "name": "Student hours not charged (cash view)",
+    "name": "S2 One lab only (INT-1 volumes as measured; same operating cost)",
+    "ben1": 1400.0,
+    "y0": 272400.0,
+    "pvb": 4769.6317306969095,
+    "pvc": 457925.0468048792,
+    "npv": -453155.4150741823,
+    "roi": -0.9895842523487709,
+    "pb": null,
+    "dpb": null
+   },
+   {
+    "name": "S3 INT-1 upper bounds (10 loans/week/lab, 5 % faulty, 5 min before)",
+    "ben1": 8166.666666666667,
+    "y0": 272400.0,
+    "pvb": 27822.85176239864,
+    "pvc": 457925.0468048792,
+    "npv": -430102.1950424806,
+    "roi": -0.9392414720344968,
+    "pb": null,
+    "dpb": null
+   },
+   {
+    "name": "S4 Benefits -30 %",
+    "ben1": 3919.9999999999995,
+    "y0": 272400.0,
+    "pvb": 13354.968845951345,
+    "pvc": 457925.0468048792,
+    "npv": -444570.0779589279,
+    "roi": -0.9708359065765584,
+    "pb": null,
+    "dpb": null
+   },
+   {
+    "name": "S5 No escalation (g = 0)",
+    "ben1": 5600.0,
+    "y0": 272400.0,
+    "pvb": 13133.148809825418,
+    "pvc": 400110.49135497375,
+    "npv": -386977.34254514833,
+    "roi": -0.9671761948422046,
+    "pb": null,
+    "dpb": null
+   },
+   {
+    "name": "S6 Development charged at COCOMO-equivalent hours",
+    "ben1": 5600.0,
+    "y0": 1595040.0,
+    "pvb": 19078.526922787638,
+    "pvc": 1780565.0468048793,
+    "npv": -1761486.5198820916,
+    "roi": -0.9892851277986037,
+    "pb": null,
+    "dpb": null
+   },
+   {
+    "name": "S7 No existing booking in the engineering labs (2 min after)",
+    "ben1": 9100.0,
+    "y0": 272400.0,
+    "pvb": 31002.606249529912,
+    "pvc": 457925.0468048792,
+    "npv": -426922.44055534934,
+    "roi": -0.9322976402670107,
+    "pb": null,
+    "dpb": null
+   },
+   {
+    "name": "S8 Cash view: student hours not charged",
+    "ben1": 5600.0,
     "y0": 8400.0,
-    "pvb": 580532.3192219668,
+    "pvb": 19078.526922787638,
     "pvc": 193925.04680487924,
-    "npv": 386607.2724170875,
-    "roi": 1.9935912291210047,
-    "pb": 0.0724487683709377,
-    "dpb": 0.09563237424963776
+    "npv": -174846.51988209158,
+    "roi": -0.9016190675875727,
+    "pb": null,
+    "dpb": null
+   },
+   {
+    "name": "S9 Upside: B2, B3, B6 also credited; fleet 30,000 TRY/device",
+    "ben1": 82160.0,
+    "y0": 272400.0,
+    "pvb": 279909.2449957558,
+    "pvc": 457925.0468048792,
+    "npv": -178015.80180912343,
+    "roi": -0.3887444092678677,
+    "pb": null,
+    "dpb": null
+   },
+   {
+    "name": "S10 Upside as S9 with INT-1 research-lab value 100,000 TRY/device",
+    "ben1": 238960.0,
+    "y0": 272400.0,
+    "pvb": 814107.9988338097,
+    "pvc": 457925.0468048792,
+    "npv": 356182.9520289304,
+    "roi": 0.777819327669795,
+    "pb": 1.3811126046047781,
+    "dpb": 2.002080955990114
    }
   ],
-  "breakeven_ben": 0.7888019868016881,
+  "breakeven_ben": 24.002117598394204,
+  "breakeven_cash": 10.164571278993899,
+  "tcmb36": {
+   "pvb": 17516.442482673327,
+   "pvc": 442734.8913993676,
+   "npv": -425218.44891669427,
+   "roi": -0.9604358210230314,
+   "pb": null,
+   "dpb": null
+  },
   "ben_m30_rows": [
    {
     "t": 0,
@@ -1976,63 +2073,63 @@
    },
    {
     "t": 1,
-    "ben": 119280.0,
+    "ben": 3920.0,
     "cost": 54456.0,
-    "net": 64824.0,
+    "net": -50536.0,
     "df": 0.76,
-    "pvb": 90363.64,
+    "pvb": 2969.7,
     "pvc": 41254.55,
-    "pvn": 49109.09,
-    "cum": -207576.0,
-    "dcum": -223290.91
+    "pvn": -38284.85,
+    "cum": -322936.0,
+    "dcum": -310684.85
    },
    {
     "t": 2,
-    "ben": 149100.0,
+    "ben": 4900.0,
     "cost": 68070.0,
-    "net": 81030.0,
+    "net": -63170.0,
     "df": 0.57,
-    "pvb": 85571.63,
+    "pvb": 2812.21,
     "pvc": 39066.8,
-    "pvn": 46504.82,
-    "cum": -126546.0,
-    "dcum": -176786.09
+    "pvn": -36254.59,
+    "cum": -386106.0,
+    "dcum": -346939.44
    },
    {
     "t": 3,
-    "ben": 186375.0,
+    "ben": 6125.0,
     "cost": 85087.5,
-    "net": 101287.5,
+    "net": -78962.5,
     "df": 0.43,
-    "pvb": 81033.74,
+    "pvb": 2663.08,
     "pvc": 36995.08,
-    "pvn": 44038.66,
-    "cum": -25258.5,
-    "dcum": -132747.43
+    "pvn": -34332.0,
+    "cum": -465068.5,
+    "dcum": -381271.44
    },
    {
     "t": 4,
-    "ben": 232968.75,
+    "ben": 7656.25,
     "cost": 106359.38,
-    "net": 126609.37,
+    "net": -98703.12,
     "df": 0.33,
-    "pvb": 76736.49,
+    "pvb": 2521.86,
     "pvc": 35033.22,
-    "pvn": 41703.27,
-    "cum": 101350.87,
-    "dcum": -91044.16
+    "pvn": -32511.36,
+    "cum": -563771.62,
+    "dcum": -413782.8
    },
    {
     "t": 5,
-    "ben": 291210.94,
+    "ben": 9570.31,
     "cost": 132949.22,
-    "net": 158261.72,
+    "net": -123378.91,
     "df": 0.25,
-    "pvb": 72667.13,
+    "pvb": 2388.12,
     "pvc": 33175.4,
-    "pvn": 39491.74,
-    "cum": 259612.59,
-    "dcum": -51552.42
+    "pvn": -30787.28,
+    "cum": -687150.53,
+    "dcum": -444570.08
    }
   ]
  },

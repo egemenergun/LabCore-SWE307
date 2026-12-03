@@ -1,8 +1,10 @@
 # 5.11 Value and Benefit Analysis
 
-All amounts are in Turkish lira (TRY). **Every benefit figure is an estimate based on the stated assumptions**; the team's survey and interviews with the labs (section 5.4) will later validate or replace them. All values are computed by `docs/calculations/calculations.py`; a spreadsheet with live formulas (`LabCore_Financials.xlsx`) is provided for what-if analysis.
+All amounts are in Turkish lira (TRY). **Every benefit figure is an estimate based on the stated assumptions.** Where real evidence exists it is cited: **INT-1** is the lab-staff interview (one research laboratory; the figures are respondent estimates, not audited records) and **FF-S1** is the student survey (27 consenting students, self-reported, not representative; section 5.4). Midpoints of INT-1 ranges are *scenario inputs*, not measured averages. Assumptions without any evidence are marked **ASSUMPTION** in Table 5.11-1. All values are computed by `docs/calculations/calculations.py`; a spreadsheet with live formulas (`LabCore_Financials.xlsx`) is provided for what-if analysis.
 
-> **[TEAM INPUT REQUIRED]** Replace the assumed values for loans per week, minutes saved per loan, fleet size and fleet value (Table 5.11-1) with the survey results and re-run the script.
+**Scaling and scope.** INT-1 describes one laboratory (7.5 loans/week, 40 devices). The model scales these values to **four labs** (the scope of section 5.2), giving 30 loans/week and 160 devices; the scaling is an assumption. A one-lab scenario (S2) shows the result without scaling.
+
+**Incremental value only.** INT-1 states that the interviewed laboratory already has an online reservation system and that its real gap is that fault, maintenance and calibration status is not integrated with reservations. LabCore is therefore credited only for what a booking system does not already do: return inspection that automatically creates a fault ticket, assigns a technician and restores availability after repair, and fewer faulty devices handed out (FF-S1: 17/27 = 63.0 % of students received faulty equipment at least once). Availability display, borrower records and overdue flags are *not* counted as benefits, and benefits without evidence (loss and damage, overdue follow-up, stock-take) are excluded from the base case and shown only as upside scenarios (Table 5.11-7).
 
 **Table 5.11-1:** Assumptions
 
@@ -27,28 +29,33 @@ All amounts are in Turkish lira (TRY). **Every benefit figure is an estimate bas
 | backup | 200 | TRY/month | Backup storage and snapshot share |
 | watt | 100 | W | Server share running 24 h |
 | kwh_price | 6 | TRY/kWh | Assumed institutional electricity tariff |
-| loans_wk | 150 | loans/week | About 4 labs x 35-40 loans/week (to be validated by the survey) |
-| teach_wk | 28 | weeks/year | Two 14-week semesters |
-| min_before | 8 | min/loan | Paper logbook: availability check, entry at hand-over and at return, signature |
-| min_after | 3 | min/loan | System: approve and return dialogs, availability visible |
-| overdue_pct | 0.12 | of loans | Share of loans returned late without a system (assumption) |
-| chase_before | 12 | min/case | Looking up the logbook, e-mail or phone call |
-| chase_after | 4 | min/case | Overdue tab shows the case; one reminder |
-| fleet_n | 300 | devices | Fleet across four labs (assumption) |
-| fleet_val | 8000 | TRY/device | Average replacement value (assumption) |
-| loss_pct | 0.04 | of fleet value/year | Annual loss, theft and unrepaired damage today (assumption) |
-| loss_cut | 0.35 | reduction | Accountability through audit log and named borrower |
-| fault_pct | 0.03 | of loans | Share of returns found faulty |
-| coord_before | 25 | min/fault | Finding a technician, phoning, following up |
-| coord_after | 5 | min/fault | Auto-assigned ticket; reassign only if needed |
-| dup_before | 4 | devices/year | Replacement or duplicate devices bought because broken or lost items are not tracked |
-| dup_cut | 0.5 | avoided | Locked equipment plus ticket turnaround makes broken devices visible |
-| inv_h | 48 | h/year | Manual stock-take: 4 labs x 12 h |
-| inv_cut | 0.5 | reduction | Live status per asset |
+| labs | 4 | labs | Scope assumption: four labs in the first roll-out (section 5.2). INT-1 describes ONE research laboratory, so INT-1 volumes are scaled x4 (scaling assumption, not measured) |
+| loans_lab | 7.5 | loans/week/lab | Interview INT-1 Q2: 5-10 loans/week (midpoint 7.5; respondent estimate, research lab) |
+| loans_wk | 30 | loans/week | = 4 labs x 7.5 loans/week/lab (INT-1 midpoint, scaled to 4 labs; scaling assumption) |
+| teach_wk | 28 | weeks/year | Two 14-week semesters (assumption; conservative if the lab also loans in holidays) |
+| min_before | 4 | min/loan | Interview INT-1 Q1: 3-5 min per loan (midpoint 4): check device, record borrower, hand over |
+| min_after | 3 | min/loan | ASSUMPTION (no measurement): LabCore saves only about 1 min (25 %) because the existing online booking already shows availability; the saving comes from recording hand-over and return inspection in one screen |
+| saved_if_no_booking | 2 | min/loan | Scenario S7 only: minutes after if a lab has NO online booking (FF-S1 Q3: no surveyed student requests equipment online). ASSUMPTION |
+| overdue_pct | 0.12 | of loans | ASSUMPTION - no evidence (INT-1 Q9 describes the manual reminder process but gives no rate); not credited in the base case |
+| chase_before | 12 | min/case | ASSUMPTION - no evidence: looking up the record, contacting the student |
+| chase_after | 4 | min/case | ASSUMPTION - no evidence: overdue list shows the case; one reminder |
+| fleet_per_lab | 40 | devices/lab | Interview INT-1 Q3: 30-50 devices (midpoint 40), excluding small equipment |
+| fleet_n | 160 | devices | = 4 labs x 40 devices (INT-1 midpoint scaled to 4 labs; scaling assumption) |
+| fleet_val | 30000 | TRY/device | DECISION: conservative engineering-lab value, ASSUMPTION (about 30 % of the INT-1 research-lab average of 100,000 TRY/device, because PCR machines and spectrophotometers cost more than typical engineering bench equipment). No engineering-lab inventory data exist. Used only in B3 |
+| fleet_val_int | 100000 | TRY/device | Interview INT-1 Q4: TRY 3-5 million for 30-50 devices -> midpoint 4,000,000 / 40 = 100,000 TRY/device (RESEARCH lab, illustrative). Shown only as sensitivity scenario S10 |
+| loss_pct | 0.04 | of fleet value/year | ASSUMPTION - no evidence of any loss/theft rate; not credited in the base case (the interviewed lab already records borrowers via online booking) |
+| loss_cut | 0.35 | reduction | ASSUMPTION - no evidence; accountability through audit log and named borrower |
+| fault_pct | 0.04 | of loans | Interview INT-1 Q5: 3-5 % of returned devices faulty or damaged (midpoint 4 %; respondent estimate) |
+| coord_before | 15 | min/fault | ASSUMPTION - INT-1 Q8 shows the manual route (report to supervisor, record name, inventory number, date, description) but gives no duration |
+| coord_after | 5 | min/fault | ASSUMPTION: auto-created and auto-assigned ticket; reassign only if needed |
+| reh_share | 0.5 | of faulty returns | ASSUMPTION: share of faulty returns that would otherwise be lent out again before the fault is visible (INT-1 Q10: fault status is not integrated with reservations; FF-S1 Q6: 17/27 = 63.0 % of students received a faulty device at least once) |
+| reh_min | 10 | min/case | ASSUMPTION: staff time for a wasted hand-over, the swap to another device and the second return |
+| inv_h | 48 | h/year | ASSUMPTION - no evidence: manual stock-take 4 labs x 12 h; not credited in the base case |
+| inv_cut | 0.5 | reduction | ASSUMPTION - no evidence: live status per asset |
 | infl | 0.25 | per year | Wage and price escalation assumed for benefits and operating costs |
 | disc | 0.32 | per year | Nominal discount rate (see rationale below) |
-| fx | 45 | TRY/USD | Assumed exchange rate (only for the SaaS alternative A1 of section 5.9) |
-| saas_usd | 250 | USD/month | Assumed mid-tier SaaS equipment-checkout plan for about 300 assets and 4 labs (alternative A1 of section 5.9) |
+| fx | 45 | TRY/USD | Assumed exchange rate (only for the SaaS alternative's USD subscription) |
+| saas_usd | 250 | USD/month | Assumed mid-tier SaaS equipment-checkout plan for about 160 assets (4 labs x 40 devices, INT-1 scaled) and 4 labs; price is an assumption, not a vendor quote |
 
 
 ## 5.11.1 Development and Operating Costs
@@ -89,36 +96,38 @@ From Year 2 these costs are escalated by 25 % per year: cost in year t = 54,456 
 
 ## 5.11.2 Tangible and Intangible Benefits
 
-**Tangible benefits (TRY per year, Year-1 prices).** Loans per year = 150 loans/week × 28 teaching weeks = **4,200**.
+**Tangible benefits (TRY per year, Year-1 prices).** Loans per year = 30 loans/week (4 labs × 7.5 loans/week/lab, INT-1 midpoint) × 28 teaching weeks = **840**. Faulty returns = 4 % (INT-1: 3–5 %) × 840 = 33.6 per year.
 
-**Table 5.11-4:** Tangible benefits
-
-
-| ID | Benefit | Calculation | TRY per year |
-|---|---|---|---|
-| B1 | Staff time saved per loan (paper logbook vs system) | (8 − 3) min × 4,200 loans = 21,000 min = 350.0 h × 250 TRY/h | 87,500 |
-| B2 | Overdue follow-up (automatic overdue flag) | 12 % × 4,200 = 504 cases × (12 − 4) min = 4,032 min = 67.2 h × 250 | 16,800 |
-| B3 | Reduced equipment loss and damage | Fleet = 300 × 8,000 = 2,400,000; loss = 4 % × 2,400,000 = 96,000; saved = 35 % × 96,000 | 33,600 |
-| B4 | Faster repair turnaround, avoided duplicate purchases | 4 devices × 50 % × 8,000 TRY | 16,000 |
-| B5 | Reduced technician coordination time (automatic assignment) | 3 % × 4,200 = 126 faults × (25 − 5) min = 2,520 min = 42.0 h × 250 | 10,500 |
-| B6 | Faster stock-take (live status per asset) | 48 h × 50 % × 250 TRY/h | 6,000 |
-|  | **Total tangible benefit, Year 1** | 87,500 + 16,800 + 33,600 + 16,000 + 10,500 + 6,000 | **170,400** |
+**Table 5.11-4:** Tangible benefits (potential value and the amount credited in the base case)
 
 
-Staff-time savings (B1, B2, B5, B6) amount to 120,800 TRY (71 % of the total); they are a re-allocation of staff capacity to supervision rather than a cash saving, unless overtime or temporary staff is avoided. B3 and B4 are potential cash savings. From Year 2 the benefits are escalated by 25 % per year.
+| ID | Benefit (incremental to existing booking) | Calculation | Potential TRY/year | Credited in base case |
+|---|---|---|---|---|
+| B1 | Integrated hand-over and return recording in one screen (INT-1: 4 min per loan today) | (4 − 3) min × 840 loans = 840 min = 14.0 h × 250 TRY/h | 3,500 | 3,500 |
+| B2 | Overdue follow-up (ASSUMPTION; existing booking may already flag overdue) | 12 % × 840 = 101 cases × (12 − 4) min = 806 min = 13.4 h × 250 | 3,360 | 0 (not credited) |
+| B3 | Reduced equipment loss and damage (ASSUMPTION; no loss rate known) | Fleet = 160 × 30,000 = 4,800,000; loss = 4 % × 4,800,000 = 192,000; saved = 35 % × 192,000 | 67,200 | 0 (not credited) |
+| B4 | Fewer faulty devices handed out (fault status blocks reservations; FF-S1 Q6: 63.0 % received a faulty device) | 33.6 faults × 50 % (ASSUMPTION) = 16.8 cases × 10 min = 168 min = 2.8 h × 250 | 700 | 700 |
+| B5 | Technician coordination time (automatic ticket and assignment) | 33.6 faults × (15 − 5) min = 336 min = 5.6 h × 250 | 1,400 | 1,400 |
+| B6 | Faster stock-take (ASSUMPTION; live status per asset) | 48 h × 50 % × 250 TRY/h | 6,000 | 0 (not credited) |
+|  | **Total, Year 1** | Credited: 3,500 + 700 + 1,400 | 82,160 | **5,600** |
+
+
+All credited benefits are staff time (22.4 h per year across four labs); they are a re-allocation of staff capacity, not a cash saving. The total is small because INT-1 reports a low volume (7.5 loans per week per lab) and because the existing online booking already provides the largest part of what a booking system can give. The minutes after the change (B1, 3 min) and the share of faulty returns that would be re-lent (B4) are assumptions without measurement. From Year 2 the benefits are escalated by 25 % per year.
 
 **Intangible benefits (not monetised).**
 
+* Visibility of devices under repair: a faulty return blocks further reservations, so students do not discover the fault at the lab door (FF-S1: 63.0 % received faulty equipment; only 38.5 % of those asked received quick feedback after a breakdown; 15.4 % received none).
 * Transparency and accountability: every state change is in the audit log, which reduces disputes about who held a device.
-* Better student experience: remote request, visible availability, no paper forms or queueing.
+* One integrated status for reservation, return inspection and repair, which INT-1 names as the biggest problem of the current setup.
 * Data for decisions: the dashboard reports the most-faulty equipment, informing purchasing and maintenance.
 * KVKK-aligned access control and central, secure storage of personal data instead of scattered spreadsheets.
-* Fairness through enforced rules (maximum of three loans, overdue block).
+* Fairness through enforced rules (maximum of three active loans, maximum loan period of 7 days, overdue block).
 * Learning value and portfolio for the team; a base for integration with the university's identity provider.
+
 
 ## 5.11.3 Cost–Benefit Table
 
-Cash flow in year t: benefits = 170,400 × 1.25^(t−1), operating costs = 54,456 × 1.25^(t−1); Year 0 holds the initial investment. Discount factor DF = 1 / (1 + r)^t with r = 32 %.
+Cash flow in year t: benefits = 5,600 × 1.25^(t−1), operating costs = 54,456 × 1.25^(t−1); Year 0 holds the initial investment. Discount factor DF = 1 / (1 + r)^t with r = 32 %.
 
 **Table 5.11-5:** Cost–benefit table, Years 0–5 (TRY)
 
@@ -126,19 +135,19 @@ Cash flow in year t: benefits = 170,400 × 1.25^(t−1), operating costs = 54,45
 | Year | Benefits | Costs | Net | DF | PV benefits | PV costs | PV net | Cumulative net | Cumulative PV net |
 |---|---|---|---|---|---|---|---|---|---|
 | 0 | 0 | 272,400 | -272,400 | 1.0000 | 0 | 272,400 | -272,400 | -272,400 | -272,400 |
-| 1 | 170,400 | 54,456 | 115,944 | 0.7576 | 129,091 | 41,255 | 87,836 | -156,456 | -184,564 |
-| 2 | 213,000 | 68,070 | 144,930 | 0.5739 | 122,245 | 39,067 | 83,178 | -11,526 | -101,385 |
-| 3 | 266,250 | 85,088 | 181,162 | 0.4348 | 115,762 | 36,995 | 78,767 | 169,636 | -22,618 |
-| 4 | 332,812 | 106,359 | 226,453 | 0.3294 | 109,624 | 35,033 | 74,590 | 396,090 | 51,972 |
-| 5 | 416,016 | 132,949 | 283,066 | 0.2495 | 103,810 | 33,175 | 70,635 | 679,156 | 122,607 |
-| **Total** | **1,398,478** | **719,322** | **679,156** |  | **580,532** | **457,925** | **122,607** |  |  |
+| 1 | 5,600 | 54,456 | -48,856 | 0.7576 | 4,242 | 41,255 | -37,012 | -321,256 | -309,412 |
+| 2 | 7,000 | 68,070 | -61,070 | 0.5739 | 4,017 | 39,067 | -35,049 | -382,326 | -344,461 |
+| 3 | 8,750 | 85,088 | -76,338 | 0.4348 | 3,804 | 36,995 | -33,191 | -458,664 | -377,652 |
+| 4 | 10,938 | 106,359 | -95,422 | 0.3294 | 3,603 | 35,033 | -31,431 | -554,085 | -409,083 |
+| 5 | 13,672 | 132,949 | -119,277 | 0.2495 | 3,412 | 33,175 | -29,764 | -673,363 | -438,847 |
+| **Total** | **45,959** | **719,322** | **-673,363** |  | **19,079** | **457,925** | **-438,847** |  |  |
 
 
 ## 5.11.4 NPV, ROI and Payback Period
 
 **Discount rate.** A nominal rate of **32 %** is used. Rationale: cash flows are in nominal lira, and Turkish nominal interest rates are high because of high inflation. A rate in the low 30s is taken as the opportunity cost of public funds and is consistent with the 25 % escalation of wages and prices (the implied real rate is 1.32 / 1.25 − 1 = 5.6 %). The rate is an assumption, not a published figure. Sensitivity to 25 % and 40 % is shown below.
 
-**Check against the policy rate.** The Central Bank of the Republic of Türkiye lowered its policy rate (the one-week repo auction rate) from 37 % to **36 %** at its Monetary Policy Committee meeting of 22 October 2026, and that rate was still in force on 1 December 2026 [@tcmb2026]. The 32 % used here is below today's policy rate. This is deliberate: the rate is meant to be an average over the five-year horizon, and the policy rate is falling as inflation comes down. Both 32 % and 36 % lie within the 25–40 % sensitivity range. As a direct check, discounting the same cash flows at the current policy rate of 36 % gives PV benefits = 533,000 TRY, PV costs = 442,735 TRY, **NPV = 90,265 TRY** and ROI = 90,265 / 442,735 = **20.4 %**. The investment therefore remains clearly profitable at today's policy rate.
+**Check against the policy rate.** The Central Bank of the Republic of Türkiye lowered its policy rate (the one-week repo auction rate) from 37 % to **36 %** at its Monetary Policy Committee meeting of 22 October 2026, and that rate was still in force on 1 December 2026 [@tcmb2026]. The 32 % used here is below today's policy rate. This is deliberate: the rate is meant to be an average over the five-year horizon, and the policy rate is falling as inflation comes down. Both 32 % and 36 % lie within the 25–40 % sensitivity range. As a direct check, discounting the same cash flows at the current policy rate of 36 % gives PV benefits = 17,516 TRY, PV costs = 442,735 TRY, **NPV = -425,218 TRY** and ROI = -425,218 / 442,735 = **-96.0 %**. The investment is therefore not profitable at today's policy rate either; the conclusion does not depend on the discount rate chosen.
 
 **Formulas.**
 
@@ -147,26 +156,26 @@ Cash flow in year t: benefits = 170,400 × 1.25^(t−1), operating costs = 54,45
 * **ROI** = (total discounted benefits − total discounted costs) / total discounted costs.
 * **Payback** (simple) = (k − 1) + |cumulative net at k − 1| / net cash flow in year k, where k is the first year with positive cumulative net.
 
-**Example substitution (Year 1).** Benefits = 170,400; costs = 54,456; net = 115,944; PV net = 115,944 × 0.7576 = 87,836.
+**Example substitution (Year 1).** Benefits = 5,600; costs = 54,456; net = -48,856; PV net = -48,856 × 0.7576 = -37,012.
 
-**NPV** = (-272,400) + 87,836 + 83,178 + 78,767 + 74,590 + 70,635 = **122,607 TRY**; equivalently PV of benefits − PV of costs = 580,532 − 457,925 = 122,607.
+**NPV** = (-272,400) + (-37,012) + (-35,049) + (-33,191) + (-31,431) + (-29,764) = **-438,847 TRY**; equivalently PV of benefits − PV of costs = 19,079 − 457,925 = -438,847.
 
-**ROI** = (580,532 − 457,925) / 457,925 = **26.8 %** over five years.
+**ROI** = (19,079 − 457,925) / 457,925 = **-95.8 %** over five years.
 
 
 **Payback period.**
 
-* Simple: the cumulative net turns positive in Year 3 (from -11,526 to 169,636). Payback = 2 + 11,526 / 181,162 = **2.06 years** (about 25 months).
-* Discounted: the cumulative PV net turns positive in Year 4 (from -22,618 to 51,972). Payback = 3 + 22,618 / 74,590 = **3.30 years**.
+* Simple: the cumulative net cash flow is still -673,363 TRY in Year 5 (it falls every year because the operating cost exceeds the credited benefit): there is **no payback within five years**.
+* Discounted: the cumulative PV net is -438,847 TRY in Year 5: **no discounted payback within five years**.
 
 **Table 5.11-6:** Sensitivity to the discount rate
 
 
 | Discount rate | PV benefits | PV costs | NPV | ROI | Discounted payback (years) |
 |---|---|---|---|---|---|
-| 25 % | 681,600 | 490,224 | 191,376 | 39.0 % | 2.94 |
-| 32 % | 580,532 | 457,925 | 122,607 | 26.8 % | 3.30 |
-| 40 % | 491,403 | 429,441 | 61,962 | 14.4 % | 3.84 |
+| 25 % | 22,400 | 490,224 | -467,824 | -95.4 % | > 5 y |
+| 32 % | 19,079 | 457,925 | -438,847 | -95.8 % | > 5 y |
+| 40 % | 16,149 | 429,441 | -413,292 | -96.2 % | > 5 y |
 
 
 **Table 5.11-7:** Scenario sensitivity (r = 32 %)
@@ -174,14 +183,23 @@ Cash flow in year t: benefits = 170,400 × 1.25^(t−1), operating costs = 54,45
 
 | Scenario | Year-0 cost | PV benefits | PV costs | NPV | ROI | Simple payback | Discounted payback |
 |---|---|---|---|---|---|---|---|
-| Base case | 272,400 | 580,532 | 457,925 | 122,607 | 26.8 % | 2.06 y | 3.30 y |
-| Benefits -30 % | 272,400 | 406,373 | 457,925 | -51,552 | -11.3 % | 3.20 y | > 5 y |
-| No escalation (g = 0) | 272,400 | 399,623 | 400,110 | -488 | -0.1 % | 2.35 y | > 5 y |
-| Development charged at COCOMO-equivalent hours | 1,595,040 | 580,532 | 1,780,565 | -1,200,033 | -67.4 % | > 5 y | > 5 y |
-| Student hours not charged (cash view) | 8,400 | 580,532 | 193,925 | 386,607 | 199.4 % | 0.07 y | 0.10 y |
+| S1 Base case (4 labs, incremental benefits B1+B4+B5) | 272,400 | 19,079 | 457,925 | -438,847 | -95.8 % | > 5 y | > 5 y |
+| S2 One lab only (INT-1 volumes as measured; same operating cost) | 272,400 | 4,770 | 457,925 | -453,155 | -99.0 % | > 5 y | > 5 y |
+| S3 INT-1 upper bounds (10 loans/week/lab, 5 % faulty, 5 min before) | 272,400 | 27,823 | 457,925 | -430,102 | -93.9 % | > 5 y | > 5 y |
+| S4 Benefits -30 % | 272,400 | 13,355 | 457,925 | -444,570 | -97.1 % | > 5 y | > 5 y |
+| S5 No escalation (g = 0) | 272,400 | 13,133 | 400,110 | -386,977 | -96.7 % | > 5 y | > 5 y |
+| S6 Development charged at COCOMO-equivalent hours | 1,595,040 | 19,079 | 1,780,565 | -1,761,487 | -98.9 % | > 5 y | > 5 y |
+| S7 No existing booking in the engineering labs (2 min after) | 272,400 | 31,003 | 457,925 | -426,922 | -93.2 % | > 5 y | > 5 y |
+| S8 Cash view: student hours not charged | 8,400 | 19,079 | 193,925 | -174,847 | -90.2 % | > 5 y | > 5 y |
+| S9 Upside: B2, B3, B6 also credited; fleet 30,000 TRY/device | 272,400 | 279,909 | 457,925 | -178,016 | -38.9 % | > 5 y | > 5 y |
+| S10 Upside as S9 with INT-1 research-lab value 100,000 TRY/device | 272,400 | 814,108 | 457,925 | 356,183 | 77.8 % | 1.38 y | 2.00 y |
 
 
-**Interpretation.** With benefits reduced by 30 % (Year-1 benefits 119,280 TRY) the NPV becomes -51,552 TRY: the project does not pay back within five years in discounted terms, and the break-even level is **78.9 %** of the estimated benefits (a shortfall of 21.1 % is tolerable). Without wage and price escalation the project only just breaks even (NPV -488 TRY). If the development were charged at the COCOMO-equivalent effort of 4,808 h, the project would not be economically justified (NPV -1,200,033 TRY) – this shows that the economic case rests on the low cost of student labour and reuse of existing infrastructure; an external contractor could not deliver it at this price. From the university's cash perspective (student hours not charged) the NPV is 386,607 TRY. The economic case is therefore **positive but not robust**, and should be confirmed with the survey data, particularly the loans per week (B1, B2, B5) and the loss rate (B3).
+**Interpretation.** The base case is clearly negative: the credited benefit of 5,600 TRY in Year 1 is only 10 % of the Year-1 operating cost of 54,456 TRY, so every year adds a loss and the project never pays back. The result does not turn positive in any scenario that is based on evidence: one lab only (S2) gives NPV -453,155 TRY, the INT-1 upper bounds (S3) -430,102 TRY, and crediting the full booking benefit as if the engineering labs had no online booking (S7) -426,922 TRY. Without escalation the NPV is -386,977 TRY. If the development were charged at the COCOMO-equivalent effort of 4,808 h (S6), the NPV would be -1,761,487 TRY. Even from the university's cash perspective (student hours not charged, S8) the NPV is -174,847 TRY. Break-even (NPV = 0) requires Year-1 benefits of 134,412 TRY, 24.0 times the credited amount (cash view: 56,922 TRY, 10.2 times).
+
+The two upside scenarios show where the value would have to come from. If the assumption-only benefits B2, B3 and B6 are also credited (potential 82,160 TRY per year) with the conservative engineering-lab device value of 30,000 TRY, the NPV is still -178,016 TRY (S9). Only if, in addition, the research-laboratory device value derived from INT-1 (100,000 TRY per device) is applied to all four labs does the NPV become positive (356,183 TRY, simple payback 1.38 years; S10) – but this rests entirely on a loss rate (4 % of fleet value per year, 35 % reduction) for which the team has **no evidence** and on a device value that INT-1 gives only for a research laboratory. These figures must not be read as an expected result.
+
+**Decision for the report.** Fleet value: the model uses the conservative engineering-lab value of 30,000 TRY per device as its primary figure and shows the INT-1 research-lab value (100,000 TRY = TRY 4 million / 40 devices) as scenario S10, because INT-1 itself warns that its values must not be generalised to engineering laboratories; both values enter only the uncredited benefit B3. The economic case is therefore **negative on measurable, evidence-based benefits**; the project is justified, if at all, by intangible value (section 5.11.2), by its educational purpose and by the possibility of avoided asset losses that the team could not quantify. This conclusion should be confirmed with measured data from the engineering laboratories.
 
 ## 5.11.5 Value Created and for Whom
 
@@ -189,15 +207,15 @@ Cash flow in year t: benefits = 170,400 × 1.25^(t−1), operating costs = 54,45
 
 | Stakeholder | Value created | Related benefit |
 |---|---|---|
-| Students | Check availability and request equipment online; transparent decision; fewer delays when devices are faulty (a device under repair is visible, not discovered at the lab door) | Intangible; indirect B4 |
-| Lab staff | Less paperwork and phone follow-up; automatic overdue list; one-click approve and inspection; live stock status | B1 87,500, B2 16,800, B6 6,000 TRY/year |
-| Technicians | Tickets arrive automatically with equipment, reporter and issue description; fair, least-loaded distribution of work | B5 10,500 TRY/year |
-| Faculty management and university | Fewer lost or broken devices, avoided duplicate purchases, audit trail, data on most-faulty equipment for purchasing decisions | B3 33,600, B4 16,000 TRY/year |
+| Students | Check availability and request equipment online; transparent decision; fewer delays when devices are faulty (a device under repair is visible, not discovered at the lab door) | Intangible (visible repair status, request status); indirect B4 |
+| Lab staff | Hand-over and return inspection in one screen; faulty returns recorded once and routed automatically | B1 3,500, B4 700 TRY/year |
+| Technicians | Tickets arrive automatically with equipment, reporter and issue description; fair, least-loaded distribution of work | B5 1,400 TRY/year |
+| Faculty management and university | Audit trail, one integrated status of reservations and faults, data on most-faulty equipment for purchasing decisions; possible avoided losses (not credited) | Not credited (B3 potential 67,200 TRY/year, no evidence) |
 | University IT | A containerised, documented system that stays on university infrastructure; central KVKK-compliant data handling; modest maintenance load | Cost: 25,200 TRY/year IT time, accepted |
 | The project team | Practical experience of the full SDLC, a portfolio system and an estimation case study | Intangible |
 
 
-**Summary.** On the stated assumptions the system returns about 27 % more discounted benefit than discounted cost over five years (ROI 26.8 %, NPV 122,607 TRY, payback 2.1 years simple / 3.3 years discounted). The main value is operational control of equipment and faster fault handling; the main uncertainty is the validation of the loan volume and loss assumptions.
+**Summary.** On the evidence of INT-1 and FF-S1, and crediting LabCore only for its incremental value over the existing online booking, the credited benefit is 5,600 TRY in Year 1 against an operating cost of 54,456 TRY and an initial investment of 272,400 TRY. The five-year NPV is **-438,847 TRY** (ROI -95.8 %; NPV -425,218 TRY at 36 %), and there is no simple or discounted payback within five years. The system is **not justified as a cash-saving investment**; its value is intangible (visible fault status for students, one integrated reservation-and-repair record, traceability, learning value) and depends on validating the loss-related benefits that have no evidence yet.
 
 
 

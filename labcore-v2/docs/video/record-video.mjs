@@ -11,7 +11,10 @@ const root = path.resolve(here, '../..');
 const tmp = path.join(here, 'tmp', 'rec');
 const OUT = path.join(here, 'LabCore_Group18_Video.webm');
 const PASSWORD = 'LabCore!2026';
-const BASE = 'http://localhost:5173';
+// Dedicated ports so recording never collides with a dev server or another project on 3000/5173.
+const API_PORT = '3110';
+const WEB_PORT = '5190';
+const BASE = `http://localhost:${WEB_PORT}`;
 const card = (n) => pathToFileURL(path.join(here, 'cards', n)).href;
 
 // Planned timeline (seconds from the start of the recording) at which each card ends.
@@ -33,12 +36,12 @@ async function waitUp(url, ms = 60000) {
 
 fs.rmSync(tmp, { recursive: true, force: true });
 sh('npm run db:reset');
-start('npm', ['run', 'start', '-w', '@labcore/api'], { NODE_ENV: 'test' });
-start('npm', ['run', 'dev', '-w', '@labcore/web', '--', '--port', '5173', '--strictPort']);
+start('npm', ['run', 'start', '-w', '@labcore/api'], { NODE_ENV: 'test', PORT: API_PORT, CORS_ORIGIN: BASE });
+start('npm', ['run', 'dev', '-w', '@labcore/web', '--', '--port', WEB_PORT, '--strictPort'], { LABCORE_API_URL: `http://localhost:${API_PORT}` });
 
 let exitCode = 0;
 try {
-  await waitUp('http://localhost:3000/api/health');
+  await waitUp(`http://localhost:${API_PORT}/api/health`);
   await waitUp(BASE);
 
   const browser = await chromium.launch();

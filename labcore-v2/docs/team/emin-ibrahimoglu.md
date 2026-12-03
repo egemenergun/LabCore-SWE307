@@ -34,7 +34,7 @@
 5. **RBAC:** Sandhu vd. 1996; Ferraiolo vd. 2001 (NIST RBAC önerisi).
 - **Boşluk:** İncelenen özetlerin hiçbirinde iade, bir bakım iş akışına bağlanmıyor; bakım yaşam döngüsü aşaması olarak geçiyor.
 - **Pazar karşılaştırması (5.3.2, Tablo 5.3-2):** kağıt/Excel/e-posta, Snipe-IT, Cheqroom, Sortly, Jira SM / ServiceNow, Booked / LibreBooking, UpKeep / Fiix. "Not doc." ifadesi satıcı sayfalarında (1 Aralık 2026) belgelenmemiş demektir; özelliğin olmadığını kanıtlamaz.
-- **LabCore farkı (5.3.3):** (1) incelemeden ticket'a tek transaction, (2) üniversite lab politikasına uyum (3 aktif rezervasyon, ≤14 gün, 4 rol), (3) kendi sunucusunda, KVKK dostu, (4) ücretsiz ve açık. Sınırlar: RFID/QR yok, öngörücü bakım yok, basit atama kuralı (öğrenilmiş model değil).
+- **LabCore farkı (5.3.3):** (1) incelemeden ticket'a tek transaction, (2) üniversite lab politikasına uyum (3 aktif rezervasyon, ≤ 7 gün, 4 rol), (3) kendi sunucusunda, KVKK dostu, (4) ücretsiz ve açık. Sınırlar: RFID/QR yok, öngörücü bakım yok, basit atama kuralı (öğrenilmiş model değil).
 - **Doğrulama süreci:** her kaynak `https://api.crossref.org/works/<DOI>` ile başlık, yazar, yayın yeri, yıl ve sayfalar açısından kontrol edildi; tam doğrulanamayanlar çıkarıldı.
 
 ## 4. Muhtemel sorular ve kısa cevaplar

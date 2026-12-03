@@ -2,6 +2,18 @@
 
 Bu klasör, rapordaki **5.4 Fact-Finding and Requirements Analysis** bölümü için gerçek verilerin nasıl toplanacağını anlatır. **Önemli kural: Anket/görüşme verisi asla uydurulmaz.** Rapordaki `[TEAM INPUT REQUIRED]` kutuları yalnızca gerçek veriyle doldurulur. Not sistemi 0/50/100 olduğu için tek bir eksik alt madde bile puanı yarıya düşürür.
 
+## 0. Durum (4 Aralık 2026): ne yapıldı, ne yapılmadı
+
+| Teknik | Durum | Kanıt (`results/`) |
+|---|---|---|
+| Öğrenci anketi (FF-S1) | **Yapıldı**: 28 gönderim, 27 onaylı (n = 27), yanıtlar 1 Aralık 2026 | `student-survey-results.docx` / `.extract.md` |
+| Görüşme (FF-I1) | **Kısmen**: 1 görüşme (Lab Personeli A, araştırma laboratuvarı, yanıtlar en geç 3 Aralık). Teknisyen görüşmesi yapılmadı. Yanıtlar ChatGPT ile İngilizceye çevrildi (rapor 5.14'te beyan edildi) | `interview-lab-staff-A.docx` / `.extract.md` |
+| Doküman incelemesi (FF-D1) | **Yapıldı (sınırlı)**: laboratuvar kuralları posteri + dolap ve tezgâh fotoğrafları. Logbook, arıza e-postaları ve envanter listesi alınamadı | `photos/*.jpeg` |
+| Personel/teknisyen anketi (FF-S2) | **Yapılmadı** | Yok; form (`survey-staff-technicians.md`) hazırlandı ama kullanılmadı |
+| Gözlem (FF-O1) | **Yapılmadı** | Yok; `observation-checklist.md` hazırlandı ama kullanılmadı |
+
+Rapor 5.4.1 yalnızca yapılan teknikleri raporlar; yapılmayanlar "planned but not conducted" olarak belirtilir. **Yapılmayan teknikler için asla sonuç uydurmayın.** Aşağıdaki bölümler (1–6) orijinal planı anlatır; 1. tablodaki hedeflerden FF-S2 ve FF-O1 gerçekleşmemiştir, FF-I1'de 2 yerine 1 görüşme yapılmıştır.
+
 **Son teslim tarihi (veri toplama bitişi): 3 Aralık 2026.** Final rapor teslimi 6 Aralık 2026 23:59. Sonuçları rapora işlemek için en az 2 gün bırakılmıştır, tarihi kaçırmayın.
 
 ## 1. Hedef örneklem

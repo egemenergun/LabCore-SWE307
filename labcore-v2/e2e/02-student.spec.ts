@@ -95,7 +95,7 @@ test.describe('Student journeys', () => {
 
     await dlg.getByLabel('Due date').fill(isoDate(30));
     await dlg.getByRole('button', { name: 'Send request' }).click();
-    await expect(dlg.getByRole('alert').filter({ hasText: 'Loans are limited to 14 days' })).toBeVisible();
+    await expect(dlg.getByRole('alert').filter({ hasText: 'Loans are limited to 7 days' })).toBeVisible();
 
     await dlg.getByRole('button', { name: 'Cancel' }).click();
     await expect(dlg).toBeHidden();

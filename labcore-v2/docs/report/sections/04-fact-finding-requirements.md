@@ -2,71 +2,135 @@
 
 ## 5.4.1 Fact-Finding Techniques Used
 
-Four complementary fact-finding techniques were planned, following the classification in [@dennis2015] and [@kendall2014]: a **survey** (breadth: many respondents, quantitative), **interviews** (depth: how and why), **direct observation** (what people actually do, as opposed to what they say) and **document review** (existing records and rules). Using several techniques allows findings to be cross-checked (triangulation). All instruments are anonymous or use role labels only, in accordance with the Law on the Protection of Personal Data [@kvkk2016]; the instruments are stored in the repository folder `docs/fact-finding/` and the collected evidence in `docs/fact-finding/results/`.
+Four complementary techniques were planned, following the classification in [@dennis2015] and [@kendall2014]: a **survey** (breadth), **interviews** (depth), **direct observation** and **document review**. Three of them were carried out: a student survey (FF-S1), one interview with a laboratory staff member (FF-I1) and a document review of the posted laboratory rules and photographs of the laboratory (FF-D1). The staff/technician survey (FF-S2) and the 30-minute observation (FF-O1) were **planned but not conducted** within the collection window; no result for them is reported in this document, and their instruments are kept in `docs/fact-finding/` only as prepared, unused material. Because the interview covers one respondent in one laboratory, findings from it are treated as indications, not as university-wide facts. All instruments are anonymous or use role labels only, in accordance with the Law on the Protection of Personal Data [@kvkk2016]; the instruments are stored in `docs/fact-finding/` and the collected evidence in `docs/fact-finding/results/`.
 
-**Table 5.4-1:** Fact-finding techniques, participants and instruments.
+**Table 5.4-1:** Fact-finding techniques actually used.
 
-| ID | Technique | Purpose | Participants (target) | Date | Conducted by | Instrument |
+| ID | Technique | Purpose | Participants | Date | Conducted by | Instrument / evidence |
 |---|---|---|---|---|---|---|
-| FF-S1 | Online survey (Google Forms), students | Frequency of borrowing, request channel, waiting time, unavailable/broken devices, interest in online booking, preferred features | ≥ 20 students (actual: **[TEAM INPUT REQUIRED]**) | **[TEAM INPUT REQUIRED]** | **[TEAM INPUT REQUIRED]** | `docs/fact-finding/survey-students.md` |
-| FF-S2 | Online survey, lab staff / technicians | Time per loan, fault reporting, devices out of service, repair time, history tracking | ≥ 3 staff/technicians (actual: **[TEAM INPUT REQUIRED]**) | **[TEAM INPUT REQUIRED]** | **[TEAM INPUT REQUIRED]** | `docs/fact-finding/survey-staff-technicians.md` |
-| FF-I1 | Semi-structured interviews | Detailed process, rules, fault handling, problems, expectations of the new system | 1 lab staff member, 1 technician (optional: lab coordinator) – actual: **[TEAM INPUT REQUIRED]** | **[TEAM INPUT REQUIRED]** | **[TEAM INPUT REQUIRED]** | `docs/fact-finding/interview-guide.md` |
-| FF-O1 | Direct observation (30 min at a lab desk) | Real steps, durations, waiting, errors, workarounds | 1 observation session | **[TEAM INPUT REQUIRED]** | **[TEAM INPUT REQUIRED]** | `docs/fact-finding/observation-checklist.md` |
-| FF-D1 | Document review | Logbook, usage rules, fault reports, inventory list | All available artefacts (actual: **[TEAM INPUT REQUIRED]**) | **[TEAM INPUT REQUIRED]** | **[TEAM INPUT REQUIRED]** | `docs/fact-finding/document-review.md` |
+| FF-S1 | Online survey (Google Forms), students | Borrowing frequency, request channel, waiting time, unavailable and faulty devices, interest in online booking, preferred features | 28 submissions, 27 consented; **n = 27** (1 declined and is excluded) | Responses dated 1 Dec 2026 | Kerem Albayrak (form and analysis); distribution by the whole team | `docs/fact-finding/survey-students.md`; E1, E2 |
+| FF-I1 | Semi-structured interview, lab staff | Loan process, volumes, fault handling, rules, biggest problem, expectations | 1 respondent, "Lab Staff A" (anonymised), research laboratory | Responses received by 3 Dec 2026 | Kerem Albayrak (Business Analyst) | `docs/fact-finding/interview-guide.md`; E3, E4 |
+| FF-D1 | Document review | Existing rules and the way equipment is stored | Posted laboratory rules (1 poster); 3 photographs of laboratory storage and workbenches | December 2026 | Project team | `docs/fact-finding/document-review.md`; E5–E8 |
 
-Planned collection window: 1–3 December 2026 (deadline 3 Dec 2026); the first iteration (a Flask/SQLite prototype) was built before the fact-finding from the course brief and is therefore validated and corrected by the findings below.
+> **[TEAM INPUT REQUIRED]** The interview document names the Business Analyst as the source and gives only "responses received by 3 December 2026". State the exact interview date and the note-taker (if any) here and in Table 5.4-1.
+
+The collection window was 1–3 December 2026. The first iteration (a Flask/SQLite prototype) was built before the fact-finding from the course brief and is validated and corrected by the findings below. Results are self-reported; the survey does not establish actual inventory, fault rates or staff processing times.
 
 ### Results – student survey (FF-S1)
 
-> **[TEAM INPUT REQUIRED]** Report the number of valid responses (n) and the response period. Do not report figures that are not in the exported CSV.
+Of 28 submissions, 27 respondents consented (n = 27); the declined response is excluded. Six consenting respondents never borrow equipment that must be requested; they are retained in the descriptive results. Percentages use non-missing consenting answers (Q7 and Q8 have one missing answer each). Respondents by year: year 1 2 (7.4 %), year 2 10 (37.0 %), year 3 10 (37.0 %), year 4 2 (7.4 %), graduate/other 3 (11.1 %).
 
-**Table 5.4-2:** Student survey results (to be completed from `students-survey-responses.csv`).
+**Table 5.4-2:** Student survey, categorical questions (n = 27 unless stated).
 
-| Question (short) | Result |
+| Question | Result, n (%) |
 |---|---|
-| Q2 Borrowing frequency | **[TEAM INPUT REQUIRED]** distribution (n, %) |
-| Q3 Current request channel | **[TEAM INPUT REQUIRED]** distribution (n, %) |
-| Q4 Waiting time until receiving a device | **[TEAM INPUT REQUIRED]** distribution (n, %) |
-| Q5 Times device was unavailable last semester | **[TEAM INPUT REQUIRED]** distribution (n, %) |
-| Q6 Received broken device | **[TEAM INPUT REQUIRED]** distribution (n, %) |
-| Q7 Feedback after reporting a broken device | **[TEAM INPUT REQUIRED]** distribution (n, %) |
-| Q8–Q12 Likert items (mean ± SD, % agree) | **[TEAM INPUT REQUIRED]** per item |
-| Q13 Preferred features (top 3) | **[TEAM INPUT REQUIRED]** counts |
+| Q2 Borrowing frequency | A few times per semester 9 (33.3 %); about once a month 6 (22.2 %); never 6 (22.2 %); about once a week 5 (18.5 %); several times a week 1 (3.7 %) |
+| Q3 Current request channel | Lab desk in person 7 (25.9 %); messaging app 6 (22.2 %); e-mail 6 (22.2 %); ask lecturer/assistant 6 (22.2 %); paper form or logbook 2 (7.4 %) |
+| Q4 Waiting time until receiving a device | 15–60 minutes 13 (48.1 %); 5–15 minutes 6 (22.2 %); less than 5 minutes 5 (18.5 %); several hours 3 (11.1 %) |
+| Q5 Times equipment was unavailable last semester | 3–5 times 11 (40.7 %); 1–2 times 8 (29.6 %); never 7 (25.9 %); more than 5 times 1 (3.7 %) |
+| Q6 Received a broken device | Two or three times 11 (40.7 %); never 10 (37.0 %); more often 3 (11.1 %); once 3 (11.1 %) |
+| Q7 Feedback after a broken device (n = 26) | Yes, quickly 10 (38.5 %); yes, but slowly 8 (30.8 %); no feedback 4 (15.4 %); never reported 3 (11.5 %); not applicable 1 (3.8 %) |
 
-> **[TEAM INPUT REQUIRED]** Insert the Google Forms summary screenshot (`results/students-survey-summary.png`) and 2–3 anonymised quotes from Q14, grouped by theme.
+**Table 5.4-3:** Student survey, Likert items (1 = strongly disagree, 5 = strongly agree).
 
-### Results – staff/technician survey (FF-S2)
+| Item | n | Mean | Distribution, n (%) | Rated 4 or 5 |
+|---|---|---|---|---|
+| Q8 It is easy to find out which devices exist | 26 | 3.92 | 2: 1 (3.8 %); 3: 9 (34.6 %); 4: 7 (26.9 %); 5: 9 (34.6 %) | 16 (61.5 %) |
+| Q9 It is easy to find out whether a device is available | 27 | 3.89 | 1: 1 (3.7 %); 2: 1 (3.7 %); 3: 7 (25.9 %); 4: 9 (33.3 %); 5: 9 (33.3 %) | 18 (66.7 %) |
+| Q10 The borrowing process is fast enough | 27 | 3.70 | 2: 3 (11.1 %); 3: 11 (40.7 %); 4: 4 (14.8 %); 5: 9 (33.3 %) | 13 (48.1 %) |
+| Q11 I would use an online system to see availability and book | 27 | 4.00 | 2: 2 (7.4 %); 3: 8 (29.6 %); 4: 5 (18.5 %); 5: 12 (44.4 %) | 17 (63.0 %) |
+| Q12 I want online status of my request (approved / rejected / due date) | 27 | 4.04 | 1: 1 (3.7 %); 2: 1 (3.7 %); 3: 8 (29.6 %); 4: 3 (11.1 %); 5: 14 (51.9 %) | 17 (63.0 %) |
 
-> **[TEAM INPUT REQUIRED]** Report n and, because n is small, counts rather than percentages for: loans per week (Q3), minutes per loan (Q4) and per return (Q5), recording method (Q6), fault reporting channel (Q8), devices out of service (Q9), time to repair (Q10), history lookup (Q11), assignment rule (Q12), and medians for Likert items Q13–Q15.
+The means and distributions are those of the survey report; the "rated 4 or 5" column is the sum of the two top categories of the same distribution. Items not shown in a distribution received no answers.
 
-### Results – interviews (FF-I1)
+**Table 5.4-4:** Q13 most useful features (select up to 3; n = 27; percentages do not add to 100 %).
 
-> **[TEAM INPUT REQUIRED]** For each interview (INT-1, INT-2, optional INT-3): interviewee role (anonymised), date, duration, and 3–5 key findings with anonymised quotes. Confirm which loan rules apply in practice (loan duration, number of items) and how faults are escalated.
+| Feature | n | % |
+|---|---|---|
+| See live availability of equipment | 12 | 44.4 % |
+| Book equipment online with a due date | 11 | 40.7 % |
+| Cancel my own booking | 11 | 40.7 % |
+| See my current and past loans | 9 | 33.3 % |
+| Reminder before the due date | 8 | 29.6 % |
+| See whether a device is under repair and when it is expected back | 4 | 14.8 % |
+| Search/filter by category or lab | 4 | 14.8 % |
 
-### Results – observation (FF-O1)
+![Figure 5.4-1: Student survey (n = 27): problem indicators and most useful features](../../diagrams/png/survey-results.png)
 
-> **[TEAM INPUT REQUIRED]** Report: lab, date, duration, number of interactions observed, mean time per loan and per return, mean waiting time, number of unavailable-device cases, errors and workarounds observed (from `observation-OBS-1.md`).
+Five optional open-ended answers were given (22 blank). Three substantive ones are quoted verbatim, as submitted:
+
+- "Not being able to see the availability of the item."
+- "I haven’t borrowed any lab equipment before, but i think it would be easier if we could check and book equipment online"
+- "I think an online reservation system that shows real-time equipment availability and sends reminders before return dates would make the borrowing process more efficient, organized, and convenient for students."
+
+The other two answers were "nothing" and "Slowing". Themes: availability visibility (3 of 3 substantive answers), reminders (1) and online booking (2).
+
+### Results – interview with lab staff (FF-I1)
+
+Respondent: Lab Staff A (anonymised), a **research laboratory** (devices such as centrifuges, microscopes, PCR machines, spectrophotometers). The figures are the respondent's estimates or suggested policies, not audited records; applicability to the engineering laboratories must be checked. The answers were supplied in Turkish and translated into English with ChatGPT; the translation was checked by the Business Analyst (see section 5.14).
+
+**Table 5.4-5:** Interview findings (INT-1).
+
+| # | Topic | Respondent's answer | Use in LabCore |
+|---|---|---|---|
+| 1 | Time per loan | About 3–5 minutes (check device, record student, hand over); longer when busy | Baseline for objective O3 (section 5.2) |
+| 2 | Loans per week | About 5–10 | Scale of the research laboratory only |
+| 3 | Devices | About 30–50, excluding small equipment | Not generalised to the engineering laboratories |
+| 4 | Total value | TRY 3–5 million (illustrative) | Context only |
+| 5 | Faulty or damaged returns | Estimated 3–5 % (misuse, dropping, liquids, ignoring instructions) | Frequency of UC-06 faulty path |
+| 6 | Devices per student | Not more than 2–3 at a time would be appropriate | Supports C3 (maximum 3 active reservations) as the upper bound |
+| 7 | Maximum loan period | 3–7 days, depending on use and demand | Changed C4 from 14 to 7 days |
+| 8 | Fault recording | Reported to the lab supervisor; device name, inventory number, fault date and description recorded; device out of service until repaired | Matches the fault ticket fields (FR-16) and status `under_maintenance` |
+| 9 | Overdue returns | Student reminded first; supervisor informed if the delay continues; further borrowing may be restricted | Matches rule C2 and the overdue view (FR-18) |
+| 10 | Biggest problem | Reservation exists, but technical condition, maintenance and calibration tracking are not always integrated with it; other users should see faults in advance | Core of the LabCore problem statement |
+| 11 | Usefulness of the new system | An online reservation system with visible availability already exists; improving it with fault, maintenance and calibration tracking would be more useful than another reservation system | Value lies in integration, not in booking alone |
 
 ### Results – document review (FF-D1)
 
-> **[TEAM INPUT REQUIRED]** Summarise the findings table (`document-review-findings.md`): which fields are recorded, share of entries without return date or condition, usage-rule differences from the LabCore business rules, quality of fault reports.
+Reviewed were the posted laboratory rules and photographs of laboratory storage and workbenches (no persons or personal data visible). The loan logbook, fault e-mails and inventory list (DOC-1, DOC-3, DOC-4) were not available to the team, so no logbook statistics are reported.
+
+![Figure 5.4-2: İSÜ eduLabs "Laboratory Rules" poster](../../fact-finding/results/photos/lab-rules-poster.jpeg)
+
+The poster (Turkish and English) contains five rules: permission to enter the laboratories must be requested by phone or e-mail by the head of programme/department; basic safety equipment must be worn; eating and drinking are forbidden; the laboratory responsible must be called in an emergency; and the work area must be left clean. It governs **access and safety only**. It states **no loan period, no limit on the number of devices, no overdue rule and no rule about damaged equipment**. These loan rules are therefore a gap in the written rules, which LabCore formalises as the business rules C1–C4 (section 5.6.5); they remain a proposal that the laboratory management must confirm.
+
+![Figure 5.4-3: Equipment cabinet with DC power supplies and boxed equipment](../../fact-finding/results/photos/lab-equipment-cabinet.jpeg)
+
+The cabinet photograph shows glass-door cabinets holding several DC power supplies, boxed instruments and apparatus. No asset code, availability or condition label is visible on the items, so a student cannot tell from the cabinet which device is free, reserved, broken or in repair; this is consistent with the need for a status field (FR-04) and a fault status visible in advance. Two further photographs (`lab-workbench-1.jpeg`, `lab-workbench-2.jpeg`) show physics/mechanics workbenches with apparatus and are kept as evidence without further analysis.
 
 ### Synthesis
 
-> **[TEAM INPUT REQUIRED]** State in 4–6 sentences which problems were confirmed, rejected or newly discovered by the data, and which functional requirements (FR-xx) were added or changed as a result.
+**Confirmed.** (1) *Unavailability*: 20 of 27 students (74.1 %) found equipment unavailable at least once last semester, 11 of them (40.7 % of all) three to five times. (2) *Faulty devices*: 17 of 27 (63.0 %) received a faulty device at least once; only 10 of 26 (38.5 %) of those asked got quick feedback after a fault, while 4 (15.4 %) got none and 3 (11.5 %) never reported. (3) *Waiting*: 13 of 27 (48.1 %) wait 15–60 minutes and 3 (11.1 %) several hours, together 16 (59.3 %). (4) *Fragmented request channels*: five channels are used, none above 25.9 %. (5) The interview confirms that faults and maintenance are not integrated with reservations. Interest in online booking (Q11, mean 4.00) and online request status (Q12, mean 4.04) is moderate to high: 17 of 27 (63.0 %) rated each 4 or 5.
 
-**Table 5.4-3:** Evidence files expected in `docs/fact-finding/results/`.
+**Nuanced or not confirmed.** Students already rate finding devices (Q8, mean 3.92), checking availability (Q9, 3.89) and the speed of borrowing (Q10, 3.70) as moderately good, so the process is not uniformly poor. Most importantly, the interviewed laboratory **already has online reservation with visible availability**. Booking alone is therefore not new; the problem statement (section 5.2.1) is reformulated as fragmentation between booking, return inspection and fault/maintenance status. LabCore's core value is the integration: a faulty return creates a ticket, blocks further reservations and restores availability after repair. Loss of equipment and the effect of overdue loans were not measured by the data and remain hypotheses of the fishbone analysis.
 
-| # | Evidence file | Content | Supports | Status |
-|---|---|---|---|---|
-| E1 | `students-survey-responses.csv` | Anonymous raw responses, student survey | Table 5.4-2 | **[TEAM INPUT REQUIRED]** attach |
-| E2 | `students-survey-summary.png` | Google Forms summary screenshot | Table 5.4-2 | **[TEAM INPUT REQUIRED]** attach |
-| E3 | `staff-survey-responses.csv` | Anonymous raw responses, staff survey | Staff survey results | **[TEAM INPUT REQUIRED]** attach |
-| E4 | `staff-survey-summary.png` | Form summary screenshot, staff survey | Staff survey results | **[TEAM INPUT REQUIRED]** attach |
-| E5 | `interview-INT-1-notes.md`, `interview-INT-2-notes.md` | Anonymised interview notes | Interview results | **[TEAM INPUT REQUIRED]** attach |
-| E6 | `observation-OBS-1.md` | Completed recording table and summary | Observation results | **[TEAM INPUT REQUIRED]** attach |
-| E7 | `document-review-findings.md`, `logbook-sample-anonymised.jpg` | Findings table, logbook photo without personal data | Document review | **[TEAM INPUT REQUIRED]** attach |
-| E8 | `form-links.txt` | Links to the two Google Forms | Table 5.4-1 | **[TEAM INPUT REQUIRED]** attach |
+**Changed rules and requirements.** (a) The maximum loan period was reduced from 14 to **7 days** (default 7 days, maximum 3 active loans), within the respondent's 3–7 days; three active loans is the upper bound of the respondent's 2–3 range. This changed C4 (FR-09), the decision table, the tests TC-47/TC-48 and the interface message "Loans are limited to 7 days". (b) Maintenance and calibration date tracking, named by the respondent, is recorded as **future work** and not as a requirement of this release. (c) Technical condition visible to other users in advance is covered by the equipment status and ticket history (FR-04, FR-05, FR-16). (d) The financial inputs of section 5.11 use the interview ranges and are marked as scenarios there.
+
+**Table 5.4-6:** Mapping of the most wanted features (Q13) to requirements.
+
+| Q13 feature (n) | Requirement | Status in LabCore v2 |
+|---|---|---|
+| See live availability (12) | FR-04 (status in the catalogue), FR-29 | Implemented |
+| Book equipment online with a due date (11) | FR-09, FR-10 | Implemented |
+| Cancel my own booking (11) | FR-11 | Implemented |
+| See my current and past loans (9) | FR-12 | Implemented |
+| Reminder before the due date (8) | FR-18 shows overdue loans in the application only | Partly: e-mail/SMS reminders are out of scope (OS-3) |
+| See whether a device is under repair and when it is expected back (4) | FR-04, FR-05, FR-16, FR-21 (status `under_maintenance`, ticket history) | Partly: the status is shown; an expected return date is not modelled |
+| Search/filter by category or lab (4) | FR-04 | Implemented |
+
+**Table 5.4-7:** Evidence files in `docs/fact-finding/results/`.
+
+| # | Evidence file | Content | Supports |
+|---|---|---|---|
+| E1 | `student-survey-results.docx` | Survey results report by the Business Analyst (n = 27, 1 Dec 2026) | Tables 5.4-2 to 5.4-4 |
+| E2 | `student-survey-results.extract.md` | Plain-text extract of E1 | Tables 5.4-2 to 5.4-4 |
+| E3 | `interview-lab-staff-A.docx` | Interview with Lab Staff A (anonymised) | Table 5.4-5 |
+| E4 | `interview-lab-staff-A.extract.md` | Plain-text extract of E3 | Table 5.4-5 |
+| E5 | `photos/lab-rules-poster.jpeg` | Laboratory rules poster | Figure 5.4-2 |
+| E6 | `photos/lab-equipment-cabinet.jpeg` | Equipment cabinet | Figure 5.4-3 |
+| E7 | `photos/lab-workbench-1.jpeg` | Workbench with apparatus | Document review |
+| E8 | `photos/lab-workbench-2.jpeg` | Workbench with apparatus | Document review |
+
+Not collected and therefore not claimed: the staff/technician survey (FF-S2), the 30-minute observation (FF-O1), the loan logbook and a fault-report sample.
 
 ## 5.4.2 Fishbone (Cause-and-Effect) Diagram
 
@@ -74,11 +138,11 @@ The fishbone (Ishikawa) diagram [@ishikawa1990] structures the possible causes o
 
 > **"Lab equipment is often unavailable, lost, or returned damaged without follow-up."**
 
-![Figure 5.4-1: Fishbone diagram – lab equipment is often unavailable, lost, or returned damaged without follow-up](../../diagrams/png/fishbone.png)
+![Figure 5.4-4: Fishbone diagram – lab equipment is often unavailable, lost, or returned damaged without follow-up](../../diagrams/png/fishbone.png)
 
 The diagram has six bones. The causes below are hypotheses derived from the problem analysis and are confirmed or rejected by the fact-finding results (section 5.4.1); the last column names the requirement group through which LabCore addresses each root cause.
 
-**Table 5.4-4:** Fishbone bones, causes and system response.
+**Table 5.4-8:** Fishbone bones, causes and system response.
 
 | Bone | Typical causes | Root cause the system addresses | Addressed by |
 |---|---|---|---|
@@ -93,9 +157,9 @@ Resources and environment are partly outside the control of a software system; t
 
 ## 5.4.3 Functional Requirements
 
-Priority uses MoSCoW (**M**ust, **S**hould, **C**ould, **W**on't this release). "Source" names the stakeholder (SH-x, see section 5.2.3) and the technique that motivates the requirement; the label *Brief* denotes the course brief, *Fishbone* the cause analysis and *Fact-finding* an expected confirmation by the data of section 5.4.1. Requirements marked "Fact-finding" must be re-checked once the results are available.
+Priority uses MoSCoW (**M**ust, **S**hould, **C**ould, **W**on't this release). "Source" names the stakeholder (SH-x, see section 5.2.3) and the technique that motivates the requirement; the label *Brief* denotes the course brief, *Fishbone* the cause analysis and *Fact-finding* a requirement confirmed or shaped by the data of section 5.4.1 (survey Q-numbers and interview INT-1 are cited where they apply). The loan-period rule of FR-09 was changed from 14 to 7 days as a result of INT-1.
 
-**Table 5.4-5:** Functional requirements.
+**Table 5.4-9:** Functional requirements.
 
 | ID | Requirement | Priority | Source | Acceptance criterion |
 |---|---|---|---|---|
@@ -107,7 +171,7 @@ Priority uses MoSCoW (**M**ust, **S**hould, **C**ould, **W**on't this release). 
 | FR-06 | The system shall let staff and admin add equipment with a unique asset code (`LAB-nnn`), name, category, lab and description. | Must | SH-2, Doc review | Creation returns 201; duplicate asset code returns 409; invalid code format returns 400. |
 | FR-07 | The system shall let staff and admin edit equipment attributes. | Should | SH-2 | At least one field must be supplied; the changed values are shown in the catalogue and written to the audit log. |
 | FR-08 | The system shall let staff and admin retire equipment only while its status is `available`. | Should | SH-2, SH-7 | Retiring an `available` item sets `retired`; retiring any other status returns 409. |
-| FR-09 | The system shall create a reservation (status `pending`) only when the eligibility rules are satisfied, evaluated in the order C1 equipment is available, C2 student has no overdue loan, C3 student has fewer than 3 active reservations, C4 due date is in the future and ≤ 14 days; and shall return the specific message of the first failed rule. | Must | SH-1, SH-4, Brief, Fishbone (Policies) | Every rule of the reduced decision table in section 5.6.5 (RR1–RR5, which cover all 16 combinations of C1–C4) yields the specified outcome; on success the equipment becomes `reserved`. |
+| FR-09 | The system shall create a reservation (status `pending`) only when the eligibility rules are satisfied, evaluated in the order C1 equipment is available, C2 student has no overdue loan, C3 student has fewer than 3 active reservations, C4 due date is in the future and ≤ 7 days; and shall return the specific message of the first failed rule. | Must | SH-1, SH-4, Brief, Fishbone (Policies), INT-1 (C3, C4: 2–3 devices, 3–7 days) | Every rule of the reduced decision table in section 5.6.5 (RR1–RR5, which cover all 16 combinations of C1–C4) yields the specified outcome; on success the equipment becomes `reserved`. |
 | FR-10 | The system shall assign a default due date of 7 days when the student gives none and shall require a purpose of at least 3 characters. | Must | SH-2 | A request without `dueAt` has due date now + 7 days; a purpose shorter than 3 characters returns 400. |
 | FR-11 | The system shall let a student cancel their own pending reservation, setting the equipment to `available`. | Should | SH-1, Survey Q13 | Owner cancels `pending` → `cancelled`, equipment `available`; another user receives 403; a non-pending reservation returns 409. |
 | FR-12 | The system shall list reservations (newest first) with views all/active/overdue/history; students shall see only their own. | Must | SH-1, SH-2 | A student never sees another student's reservation; staff can filter overdue and history. |
@@ -133,7 +197,7 @@ Out of the release (**Won't**): e-mail/SMS notifications, SSO integration, barco
 
 ## 5.4.4 Non-Functional Requirements
 
-**Table 5.4-6:** Non-functional requirements.
+**Table 5.4-10:** Non-functional requirements.
 
 | ID | Category | Requirement | Measurable criterion | Verification |
 |---|---|---|---|---|
@@ -166,7 +230,7 @@ Out of the release (**Won't**): e-mail/SMS notifications, SSO integration, barco
 
 The matrix links each requirement to the use case (section 5.6.1, IDs UC-xx), the API endpoint (CONTRACT, §5) and the test cases. Test identifiers (TC-xx for unit and API tests, E2E-xx for end-to-end tests) are defined in Table 5.12-3; the coverage in both directions is given in Table 5.12-2.
 
-**Table 5.4-7:** Traceability matrix (FR → use case → API endpoint → test).
+**Table 5.4-11:** Traceability matrix (FR → use case → API endpoint → test).
 
 | FR | Use case | API endpoint(s) | Test |
 |---|---|---|---|
@@ -200,7 +264,7 @@ The matrix links each requirement to the use case (section 5.6.1, IDs UC-xx), th
 | FR-28 | – (operations) | `GET /health` | TC-01 |
 | FR-29 | UC-03 Request reservation | `POST /reservations` (unique index) | TC-50 |
 
-NFRs are verified as stated in the *Verification* column of Table 5.4-6; those that are automated are covered by the test cases NFR-02 → TC-32, NFR-04 → TC-12, NFR-07 → TC-86, NFR-09 → TC-36, NFR-14 → TC-11, NFR-16 → TC-65, TC-66, NFR-17 → TC-50 and NFR-18 → TC-63 (Table 5.12-2). NFR-15 is checked by Figure 5.12-15; NFR-01, NFR-03, NFR-05, NFR-06, NFR-08, NFR-10 to NFR-13, NFR-19 to NFR-24 are verified by review, inspection or manual checks and not by an automated test case; the limitations are stated in section 5.12.3.
+NFRs are verified as stated in the *Verification* column of Table 5.4-10; those that are automated are covered by the test cases NFR-02 → TC-32, NFR-04 → TC-12, NFR-07 → TC-86, NFR-09 → TC-36, NFR-14 → TC-11, NFR-16 → TC-65, TC-66, NFR-17 → TC-50 and NFR-18 → TC-63 (Table 5.12-2). NFR-15 is checked by Figure 5.12-15; NFR-01, NFR-03, NFR-05, NFR-06, NFR-08, NFR-10 to NFR-13, NFR-19 to NFR-24 are verified by review, inspection or manual checks and not by an automated test case; the limitations are stated in section 5.12.3.
 
 <!-- refs
 @dennis2015: A. Dennis, B. H. Wixom, and R. M. Roth, *Systems Analysis and Design*, 6th ed. Hoboken, NJ, USA: Wiley, 2015.

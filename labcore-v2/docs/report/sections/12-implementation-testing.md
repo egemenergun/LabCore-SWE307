@@ -18,7 +18,7 @@ The catalogue offers search, status and category filters and pagination; the Req
 
 ![Figure 5.12-4: Request dialog.](../../screenshots/04-request-dialog.png)
 
-The dialog collects purpose and due date (default 7 days, maximum 14) and shows the number of active reservations against the limit of three.
+The dialog collects purpose and due date (default 7 days, maximum 7) and shows the number of active reservations against the limit of three.
 
 ![Figure 5.12-5: My reservations.](../../screenshots/05-my-reservations.png)
 
@@ -152,7 +152,7 @@ All results in this section come from the runs on 2026-12-01. The test names in 
 | TC-14 | FR-27, FR-03 | Unit: reservation state machine throws Conflict for illegal moves and Forbidden for wrong roles | Illegal moves and wrong roles | Reservation state machine throws Conflict for illegal moves and Forbidden for wrong roles | As expected | Pass |
 | TC-15 | FR-27 | Unit: ticket state machine allows open -> in_progress -> resolved only | Ticket transition table | Ticket state machine allows open -> in_progress -> resolved only | As expected | Pass |
 | TC-16 | FR-09 | Unit: eligibility policy accepts a valid request and reports the first failing rule | Policy with C1-C4 inputs | Eligibility policy accepts a valid request and reports the first failing rule | As expected | Pass |
-| TC-17 | FR-09 | Unit: eligibility policy enforces the due-date window (future, at most 14 days) | Policy with due dates at the window edges | Eligibility policy enforces the due-date window (future, at most 14 days) | As expected | Pass |
+| TC-17 | FR-09 | Unit: eligibility policy enforces the due-date window (future, at most 7 days) | Policy with due dates at the window edges | Eligibility policy enforces the due-date window (future, at most 7 days) | As expected | Pass |
 | TC-18 | FR-04 | API: lists the 12 seeded items sorted by asset code with pagination metadata | GET /equipment | Lists the 12 seeded items sorted by asset code with pagination metadata | As expected | Pass |
 | TC-19 | FR-04 | API: paginates: page 3 of size 5 holds the last 2 items | GET /equipment?page=3&pageSize=5 | Paginates: page 3 of size 5 holds the last 2 items | As expected | Pass |
 | TC-20 | FR-04 | API: filters by status, category and free-text search (case-insensitive) | GET /equipment with status, category, q | Filters by status, category and free-text search (case-insensitive) | As expected | Pass |
@@ -182,8 +182,8 @@ All results in this section come from the runs on 2026-12-01. The test names in 
 | TC-44 | FR-09, FR-10 | API: creating a reservation succeeds: pending, default due date about 7 days, equipment becomes reserved | POST /reservations without dueAt | Creating a reservation succeeds: pending, default due date about 7 days, equipment becomes reserved | As expected | Pass |
 | TC-45 | FR-09 | API: C3: a student with 3 active reservations cannot create a 4th | C3: 4th active reservation | C3: a student with 3 active reservations cannot create a 4th | As expected | Pass |
 | TC-46 | FR-09 | API: C4: a due date in the past is a 400 validation error | C4: dueAt in the past | C4: a due date in the past is a 400 validation error | As expected | Pass |
-| TC-47 | FR-09 | API: C4: a due date more than 14 days ahead is a 400 validation error | C4: dueAt now + 15 days | C4: a due date more than 14 days ahead is a 400 validation error | As expected | Pass |
-| TC-48 | FR-09 | API: C4: a due date within 14 days is accepted | C4: dueAt within 14 days | C4: a due date within 14 days is accepted | As expected | Pass |
+| TC-47 | FR-09 | API: C4: a due date more than 7 days ahead is a 400 validation error | C4: dueAt now + 8 days | C4: a due date more than 7 days ahead is a 400 validation error | As expected | Pass |
+| TC-48 | FR-09 | API: C4: a due date within 7 days is accepted | C4: dueAt within 7 days | C4: a due date within 7 days is accepted | As expected | Pass |
 | TC-49 | FR-10 | API: a too-short purpose is rejected by validation | POST /reservations with purpose of 2 characters | A too-short purpose is rejected by validation | As expected | Pass |
 | TC-50 | FR-29, NFR-17 | API: two students racing for the same item: exactly one wins, the other gets 409 | Two parallel POST /reservations for one item | Two students racing for the same item: exactly one wins, the other gets 409 | As expected | Pass |
 | TC-51 | FR-11 | API: a student can cancel their own pending reservation and the equipment is released | POST /reservations/:id/cancel as owner | A student can cancel their own pending reservation and the equipment is released | As expected | Pass |

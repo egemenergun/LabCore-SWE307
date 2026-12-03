@@ -39,9 +39,9 @@ describe('domain rules (pure unit tests)', () => {
     expect(() => policy.assertEligible({ ...base, activeCount: 3 })).toThrow('Maximum of 3 active reservations reached');
   });
 
-  it('eligibility policy enforces the due-date window (future, at most 14 days)', () => {
+  it('eligibility policy enforces the due-date window (future, at most 7 days)', () => {
     expect(() => policy.assertEligible({ ...base, dueAt: now })).toThrow(ValidationError);
-    expect(() => policy.assertEligible({ ...base, dueAt: new Date('2026-01-15T10:00:01Z') })).toThrow(ValidationError);
-    expect(() => policy.assertEligible({ ...base, dueAt: new Date('2026-01-15T10:00:00Z') })).not.toThrow();
+    expect(() => policy.assertEligible({ ...base, dueAt: new Date('2026-01-08T10:00:01Z') })).toThrow(ValidationError);
+    expect(() => policy.assertEligible({ ...base, dueAt: new Date('2026-01-08T10:00:00Z') })).not.toThrow();
   });
 });

@@ -81,15 +81,15 @@ Ortam: tarayıcı zoom %100, pencere 1280×800, tek sekme, bildirimleri kapat. G
 
 ## 5. AI kullanım beyanı hatırlatması (herkes için zorunlu)
 
-Raporun 5.14 bölümünde Claude Code (Opus ve Sonnet modelleri) kullanımı beyan edilmiştir; başka AI aracı kullanılmamıştır. Beyanın son cümlesi: *"Her öğrenci projenin AI destekli kısımlarını anlıyor ve açıklayabilir."* Bu nedenle:
+Raporun 5.14 bölümünde Claude Code (Opus ve Sonnet modelleri) ve ChatGPT (yalnızca Kerem: görüşme çevirisi, akademik düzenleme, gereksinim eşleme ve orta nokta hesapları) kullanımı beyan edilmiştir; başka AI aracı kullanılmamıştır. Beyanın son cümlesi: *"Her öğrenci projenin AI destekli kısımlarını anlıyor ve açıklayabilir."* Bu nedenle:
 
 - Kendi bölümünüzde AI'nin neyi üretmiş olabileceğini (kod, metin, diyagram, hesaplama betiği) ve **sizin neyi karar verdiğinizi, neyi kontrol ettiğinizi** açıkça söyleyebilmelisiniz.
 - "AI yazdı, bilmiyorum" cevabı kabul edilmez. Kendi dosyalarınızı açıp satır satır okuyun.
-- Karar sahibi ekiptir: kapsam, roller, iş kuralları (3 aktif rezervasyon, en çok 14 gün, otomatik teknisyen ataması) ve teknoloji yığını `docs/architecture/CONTRACT.md` içinde AI üretimi başlamadan yazılmıştır.
+- Karar sahibi ekiptir: kapsam, roller, iş kuralları (3 aktif rezervasyon, en çok 7 gün, otomatik teknisyen ataması) ve teknoloji yığını `docs/architecture/CONTRACT.md` içinde AI üretimi başlamadan yazılmıştır.
 - Doğrulama: kod testlerden geçmek zorundaydı; literatür kaynaklarının hepsi DOI ile Crossref'te doğrulandı; hesaplamalar `docs/calculations/calculations.py` ile yeniden çalıştırılabilir.
 
 ## 6. Dürüstlük notu (soru gelirse)
 
-- Fact-finding sonuçları (anket n, görüşme notları, gözlem süreleri) raporda henüz **[TEAM INPUT REQUIRED]** olarak boştur; `docs/fact-finding/results/` klasörü boş. Sunumda anket yüzdesi **uydurmayın**. Fayda hesaplarındaki girdiler (haftada 150 ödünç, ödünç başına 8 → 3 dk, filo 300 cihaz) **varsayımdır** ve slaytta/hesapta böyle etiketlidir.
+- Fact-finding sonuçları artık raporda (5.4.1): öğrenci anketi n = 27 (1 Aralık 2026), 1 lab personeli görüşmesi (araştırma laboratuvarı; tahmin). Personel anketi ve gözlem **yapılmadı**; sunumda yapılmış gibi anlatmayın. Fayda hesaplarındaki girdiler (görüşme aralıklarının orta noktaları dahil) **senaryo varsayımıdır**, ölçüm değildir; slaytta/hesapta böyle etiketlidir. Ayrıntı için `kerem-albayrak.md`.
 - Güvenlik/KVKK değerlendirmesi ekibin teknik öz değerlendirmesidir, hukuki görüş değildir.
 - Dağıtım yereldir (Docker); TLS, SSO, e-posta bildirimi, RFID kapsam dışıdır.

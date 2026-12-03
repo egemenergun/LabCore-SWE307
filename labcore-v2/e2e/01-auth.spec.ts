@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { ACCOUNTS, login, logout, nav, resetData, toast, type AccountKey } from './helpers';
 
+const BASE = (process.env.E2E_WEB_URL ?? 'http://localhost:5180').replace(/[.]/g, '\\.');
+
 test.describe('Authentication and role-based access', () => {
   test.beforeAll(() => resetData());
 
@@ -77,7 +79,7 @@ test.describe('Authentication and role-based access', () => {
     await login(page, 'student');
     for (const path of ['/reservations', '/users', '/audit', '/tickets']) {
       await page.goto(path);
-      await expect(page).toHaveURL(/localhost:5173\/$/);
+      await expect(page).toHaveURL(new RegExp(`${BASE}/$`));
       await expect(page.getByRole('heading', { name: 'Welcome back, Ali' })).toBeVisible();
     }
     const main = page.getByRole('navigation', { name: 'Main' });
@@ -89,7 +91,7 @@ test.describe('Authentication and role-based access', () => {
     await login(page, 'tech');
     for (const path of ['/reservations', '/users', '/audit', '/my-reservations']) {
       await page.goto(path);
-      await expect(page).toHaveURL(/localhost:5173\/$/);
+      await expect(page).toHaveURL(new RegExp(`${BASE}/$`));
     }
     await nav(page, 'Fault tickets');
     await expect(page.getByRole('heading', { name: 'Fault tickets' })).toBeVisible();
@@ -98,9 +100,9 @@ test.describe('Authentication and role-based access', () => {
   test('E2E-09 staff cannot open the users page but can open the audit log; admin can open all', async ({ page }) => {
     await login(page, 'staff');
     await page.goto('/users');
-    await expect(page).toHaveURL(/localhost:5173\/$/);
+    await expect(page).toHaveURL(new RegExp(`${BASE}/$`));
     await page.goto('/my-reservations');
-    await expect(page).toHaveURL(/localhost:5173\/$/);
+    await expect(page).toHaveURL(new RegExp(`${BASE}/$`));
     await nav(page, 'Audit log');
     await expect(page.getByRole('heading', { name: 'Audit log' })).toBeVisible();
     await logout(page);

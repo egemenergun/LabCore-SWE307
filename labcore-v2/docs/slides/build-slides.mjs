@@ -217,13 +217,13 @@ function table(slide, rows, x, y, w, colW, o = {}) {
   const s = newSlide({
     kicker: 'Problem definition', title: 'Lab equipment is unavailable, lost, or returned broken',
     presenter: 'Kerem Albayrak',
-    notes: `Four faculty labs lend instruments, microcontroller kits, VR headsets and 3D printers. The process is manual: paper logbooks, spreadsheets, e-mail. We found three core problems. First, unavailability: students cannot see whether a device is free. Second, loss and overdue loans: nobody can say who holds what, and students with overdue items can borrow again. Third, damage without follow-up: a broken return is reported verbally, with no ticket, no owner and no priority. We structured the causes in an Ishikawa diagram with six bones: process, people, technology, policies, information and environment. Every bone maps to requirements. Likely question: where is your evidence? Answer honestly: the fishbone causes are hypotheses; the survey and interview results are being collected and the benefit figures are labelled as assumptions until then.`,
+    notes: `Four faculty labs lend instruments, microcontroller kits, VR headsets and 3D printers. The process is manual: paper logbooks, spreadsheets, e-mail. We found three core problems. First, unavailability: students cannot see whether a device is free. Second, loss and overdue loans: nobody can say who holds what, and students with overdue items can borrow again. Third, damage without follow-up: a broken return is reported verbally, with no ticket, no owner and no priority. We structured the causes in an Ishikawa diagram with six bones: process, people, technology, policies, information and environment. Every bone maps to requirements. The evidence comes from our survey of 27 students: 74.1 percent had found a needed device unavailable, 63.0 percent had received a faulty device, and 59.3 percent waited 15 minutes or more. A lab-staff interview showed that the lab already has online booking, but faults are recorded separately and are not linked to reservations. Likely question: how strong is the evidence? Answer honestly: 27 student responses and one staff interview from a research lab; observation and a second survey were planned but not conducted.`,
   });
   bullets(s, [
-    { b: 'Unavailability: ', t: 'students cannot see if a device is free' },
+    { b: 'Unavailability: ', t: '74.1 % of 27 surveyed students met an unavailable device' },
     { b: 'Loss and overdue: ', t: 'no reliable loan record or overdue flag' },
-    { b: 'Damage without follow-up: ', t: 'no ticket, no owner, no priority' },
-  ], MX, TOP + 0.05, 4.7, 2.7, { size: 18, gap: 12 });
+    { b: 'Damage without follow-up: ', t: '63.0 % received a faulty device; faults not linked to bookings' },
+  ], MX, TOP + 0.05, 4.7, 2.7, { size: 16, gap: 10 });
   panel(s, MX, 4.55, 4.7, 2.2, { fill: C.accentLight });
   text(s, 'Effect analysed', MX + 0.2, 4.68, 4.3, 0.3, { size: 12, bold: true, color: C.accent });
   text(s, '"Lab equipment is often unavailable, lost, or returned damaged without follow-up."', MX + 0.2, 5.0, 4.3, 1.0, { size: 16, italic: true });
@@ -312,7 +312,7 @@ function table(slide, rows, x, y, w, colW, o = {}) {
   const s = newSlide({
     kicker: 'Requirements', title: 'Requirements and use cases',
     presenter: 'Kerem Albayrak',
-    notes: `We specified 29 functional requirements, FR-01 to FR-29, prioritised with MoSCoW, and 24 non-functional requirements covering security, performance, usability and accessibility. They are modelled as 13 use cases for four actors: student, lab staff, technician and administrator, where the administrator is a specialisation of lab staff. The central use case is Inspect Return: it extends to Create Fault Ticket when the device is faulty and includes Assign Technician. A traceability matrix links each requirement to a use case, an API endpoint and test cases, so nothing is untested. Fact-finding used four techniques: survey, interviews, observation and document review. Likely question: how did you gather requirements? Answer: those four techniques; results are summarised in section 5.4 and the baseline numbers in the value analysis are stated assumptions to be validated.`,
+    notes: `We specified 29 functional requirements, FR-01 to FR-29, prioritised with MoSCoW, and 24 non-functional requirements covering security, performance, usability and accessibility. They are modelled as 13 use cases for four actors: student, lab staff, technician and administrator, where the administrator is a specialisation of lab staff. The central use case is Inspect Return: it extends to Create Fault Ticket when the device is faulty and includes Assign Technician. A traceability matrix links each requirement to a use case, an API endpoint and test cases, so nothing is untested. Fact-finding used a student survey with 27 responses, an interview with a lab staff member and a document review of lab rules and cabinets. The interview set two rules: at most three active loans and at most seven days per loan. Observation and a staff survey were planned but not conducted. Likely question: how did you gather requirements? Answer: from those three techniques; results are in section 5.4.`,
   });
   stat(s, MX, TOP, 2.2, 1.2, '29', 'functional req.', { dark: true });
   stat(s, MX + 2.35, TOP, 2.2, 1.2, '24', 'non-functional req.');
@@ -321,7 +321,7 @@ function table(slide, rows, x, y, w, colW, o = {}) {
   bullets(s, [
     'MoSCoW priorities, acceptance criterion per FR',
     'Inspect Return extends Create Fault Ticket',
-    'Fact-finding: survey, interviews, observation, document review',
+    'Fact-finding: survey (n = 27), staff interview, document review',
     'Traceability: FR to use case to endpoint to test',
   ], MX, TOP + 2.8, 4.55, 2.6, { size: 15, gap: 8 });
   const bx = 5.4;
@@ -424,7 +424,7 @@ function table(slide, rows, x, y, w, colW, o = {}) {
     ['C1 available', '409 not available'],
     ['C2 no overdue', '409 overdue'],
     ['C3 under 3 active', '409 max 3'],
-    ['C4 due ≤ 14 d', '400 invalid'],
+    ['C4 due ≤ 7 d', '400 invalid'],
   ], c3x + 0.15, by, c3w - 0.3, [1.35, c3w - 0.3 - 1.35], { size: 11, rowH: 0.4 });
   text(s, '2^4 = 16 rules; only Y,Y,Y,Y creates a pending reservation. Evaluated in order C1 to C4.', c3x + 0.2, by + 2.2, c3w - 0.4, 0.8, { size: 12, color: C.text });
   text(s, 'Return table: 2^3 = 8 rules reduced to 4.', c3x + 0.2, by + 3.1, c3w - 0.4, 0.6, { size: 12, color: C.muted });
@@ -566,14 +566,14 @@ function table(slide, rows, x, y, w, colW, o = {}) {
   const s = newSlide({
     kicker: 'Feasibility', title: 'Feasibility: five dimensions',
     presenter: 'Berke Göçü',
-    notes: `We assessed five dimensions. Operational: the system keeps the existing request, approval, hand-over, return and inspection sequence, so no organisational change is needed. Technical: mature open-source stack, tens of users and about 4,200 loans a year; main risks are races and half-finished workflows, mitigated by the partial unique index and the single transaction. Legal: KVKK Law 6698 applies; we minimise data, keep it in Türkiye and log access, but the university data protection officer must confirm the legal basis and the VERBIS position. Schedule: feasible only with high risk, 54.5 percent analytical and 31.4 percent simulated probability. Economic: positive NPV of 122,607 lira, sensitive to benefits. Likely question: which dimension worries you most? Answer: schedule, because the plan has almost no float.`,
+    notes: `We assessed five dimensions. Operational: the system keeps the existing request, approval, hand-over, return and inspection sequence, so no organisational change is needed. Technical: mature open-source stack, tens of users and about 840 loans a year; main risks are races and half-finished workflows, mitigated by the partial unique index and the single transaction. Legal: KVKK Law 6698 applies; we minimise data, keep it in Türkiye and log access, but the university data protection officer must confirm the legal basis and the VERBIS position. Schedule: feasible only with high risk, 54.5 percent analytical and 31.4 percent simulated probability. Economic: not feasible as a cash-saving investment. NPV is minus 438,847 lira because the credited benefit is only 5,600 lira a year. The value is intangible: traceability and fault visibility. Likely question: why build it then? Answer: it fixes the problems students reported, faulty devices and missing follow-up, but it is a service-quality decision, not a saving.`,
   });
   const items = [
     ['Operational', 'Feasible', 'Keeps the request, approve, return, inspect sequence; role-based screens, no process change.', false],
     ['Technical', 'Feasible', 'Mature open-source stack. Races handled by a partial unique index; one transaction for the fault workflow.', false],
     ['Legal (KVKK)', 'Feasible, subject to DPO', 'Data minimised, self-hosted in Türkiye. University DPO must confirm legal basis and VERBIS.', true],
     ['Schedule', 'High risk', '49.83 d expected vs 50 available; 54.5 % on time (Monte-Carlo 31.4 %); almost no float.', true],
-    ['Economic', 'Feasible on assumptions', 'NPV 122,607 TRY, ROI 26.8 %. Sensitive: -30 % benefits gives NPV -51,552 TRY.', true],
+    ['Economic', 'Not feasible as cash saving', 'NPV -438,847 TRY, ROI -95.8 %, no payback in 5 years. Value is intangible.', true],
   ];
   const cw = (CW - 0.2 * 2) / 3;
   items.forEach(([n, v, d, warn], i) => {
@@ -594,7 +594,7 @@ function table(slide, rows, x, y, w, colW, o = {}) {
   const y6 = TOP + 2.75;
   panel(s, x6, y6, cw, 2.55, { fill: C.accent });
   text(s, 'Verdict', x6 + 0.25, y6 + 0.2, cw - 0.5, 0.35, { size: 13, bold: true, color: C.white });
-  text(s, 'Build it, and manage schedule risk and benefit assumptions.', x6 + 0.25, y6 + 0.65, cw - 0.5, 1.7, { size: 20, bold: true, color: C.white });
+  text(s, 'Build it for service quality and traceability, not for savings.', x6 + 0.25, y6 + 0.65, cw - 0.5, 1.7, { size: 20, bold: true, color: C.white });
 }
 
 // =====================================================================
@@ -602,33 +602,33 @@ function table(slide, rows, x, y, w, colW, o = {}) {
 // =====================================================================
 {
   const s = newSlide({
-    kicker: 'Value and benefit', title: 'Value: costs, benefits, NPV, ROI, payback',
+    kicker: 'Value and benefit', title: 'Value: an honest negative NPV, intangible value',
     presenter: 'Berke Göçü',
-    notes: `All values are Turkish lira and every benefit is an estimate based on stated assumptions. Initial investment is 272,400: 800 development hours at 300 per hour, 10 percent contingency and training. Operating cost is 54,456 a year. Tangible benefit in year one is 170,400, from six sources such as 5 minutes saved on each of 4,200 loans, avoided duplicate purchases and fewer losses. With 25 percent escalation and a 32 percent discount rate over five years, present value of benefits is 580,532 and of costs 457,925, so NPV is 122,607, ROI is 26.8 percent, simple payback 2.06 years and discounted payback 3.30 years. Break-even is when benefits reach 78.9 percent of the estimate. Likely question: what if benefits fall? Answer: 30 percent lower gives NPV of minus 51,552, and the survey will validate the assumptions.`,
+    notes: `All values are Turkish lira. Initial investment is 272,400: 800 development hours at 300 per hour, 10 percent contingency and training. Operating cost is 54,456 a year. We use the interview figures: about 7.5 loans a week per lab, 840 loans a year in four labs, 3 to 5 minutes per loan and 3 to 5 percent faulty returns. The lab already has online booking, so we credit only LabCore's extra benefit: 5,600 lira in year one. Present value of benefits is 19,079 and of costs 457,925, so NPV is minus 438,847 and ROI minus 95.8 percent, with no payback in five years. At the central bank policy rate of 36 percent, NPV is minus 425,218. Benefits would have to be 24 times larger to break even. Only one scenario is positive: research-lab device values of 100,000 lira each, which we have no evidence for. So the value is intangible: no re-lending of known faulty devices, visible repairs, one record and full traceability. Likely question: is the project a failure? Answer: no, it solves the reported problems, but it should be justified by service quality, not savings.`,
   });
   const sw = 2.0;
   const sy = TOP;
   const sh = 1.15;
   stat(s, MX, sy, sw, sh, '272,400', 'Year 0 investment (TRY)');
   stat(s, MX + 2.12, sy, sw, sh, '54,456', 'operating / year (TRY)');
-  stat(s, MX + 4.24, sy, sw, sh, '170,400', 'benefits Year 1 (TRY)');
+  stat(s, MX + 4.24, sy, sw, sh, '5,600', 'benefits Year 1 (TRY)');
   const sy2 = sy + 1.3;
-  stat(s, MX, sy2, sw, sh, '122,607', 'NPV (TRY, r = 32 %)', { dark: true });
-  stat(s, MX + 2.12, sy2, sw, sh, '26.8 %', 'ROI (5 years)', { dark: true });
-  stat(s, MX + 4.24, sy2, sw, sh, '2.06 y', 'payback (disc. 3.30 y)', { dark: true });
+  stat(s, MX, sy2, sw, sh, '-438,847', 'NPV (TRY, r = 32 %)', { dark: true });
+  stat(s, MX + 2.12, sy2, sw, sh, '-95.8 %', 'ROI (5 years)', { dark: true });
+  stat(s, MX + 4.24, sy2, sw, sh, 'None', 'payback within 5 years', { dark: true });
   bullets(s, [
-    'NPV = PV benefits 580,532 - PV costs 457,925',
-    'Break-even: benefits may fall 21.1 % (78.9 % of base)',
-    'Benefits -30 %: NPV -51,552 TRY',
-    'Benefits are estimates on stated assumptions; survey will validate',
-  ], MX, sy2 + 1.5, 6.1, 2.4, { size: 13.5, gap: 6 });
+    'PV benefits 19,079 vs PV costs 457,925 (840 loans/yr)',
+    'Policy rate 36 %: NPV -425,218 TRY; break-even needs 24x benefit',
+    'Online booking exists: only LabCore\'s extra benefit credited',
+    'Value is intangible: no faulty re-lending, visible repairs, one record, traceability',
+  ], MX, sy2 + 1.5, 6.1, 2.4, { size: 13, gap: 6 });
   const cx = 7.0;
   const cwid = SW - MX - cx;
   panel(s, cx, TOP, cwid, CH - 0.05);
   text(s, 'Cumulative net cash flow (TRY, thousand)', cx + 0.2, TOP + 0.1, cwid - 0.4, 0.3, { size: 13, bold: true, color: C.accent });
   s.addChart(pres.charts.LINE, [
-    { name: 'Cumulative net (nominal)', labels: ['Y0', 'Y1', 'Y2', 'Y3', 'Y4', 'Y5'], values: [-272.4, -156.5, -11.5, 169.6, 396.1, 679.2] },
-    { name: 'Cumulative PV net (discounted)', labels: ['Y0', 'Y1', 'Y2', 'Y3', 'Y4', 'Y5'], values: [-272.4, -184.6, -101.4, -22.6, 52.0, 122.6] },
+    { name: 'Cumulative net (nominal)', labels: ['Y0', 'Y1', 'Y2', 'Y3', 'Y4', 'Y5'], values: [-272.4, -321.3, -382.3, -458.7, -554.1, -673.4] },
+    { name: 'Cumulative PV net (discounted)', labels: ['Y0', 'Y1', 'Y2', 'Y3', 'Y4', 'Y5'], values: [-272.4, -309.4, -344.5, -377.7, -409.1, -438.8] },
   ], {
     x: cx + 0.15, y: TOP + 0.45, w: cwid - 0.3, h: CH - 0.6,
     chartColors: [C.muted, C.accent],
@@ -726,7 +726,7 @@ function table(slide, rows, x, y, w, colW, o = {}) {
   const s = newSlide({
     kicker: 'Team', title: 'Team contribution and AI usage',
     presenter: 'Deniz Çalışkan',
-    notes: `This is the contribution matrix; every member approved it and can explain their own part. Egemen built the backend and database; Aytaç the architecture, shared contract and design patterns; Kerem the problem analysis, requirements and use cases; İlyas the test suites; Ertuğrul the UX, design system, activity diagrams and DFDs; Berke the feasibility, value calculations and decision tables; Emin the React pages and the literature review; and I handled planning, WBS, PERT and Gantt, coordination and this statement. On AI: we used Claude Code, with Opus and Sonnet models, and no other AI tool. The team made the design decisions and wrote them in the engineering contract first; generated code had to pass the tests; every source was checked by DOI; fact-finding data came from real participants; all calculations can be re-run. Likely question: what did AI not do? Answer: it did not decide scope, rules or collect data.`,
+    notes: `This is the contribution matrix; every member approved it and can explain their own part. Egemen built the backend and database; Aytaç the architecture, shared contract and design patterns; Kerem the problem analysis, requirements and use cases; İlyas the test suites; Ertuğrul the UX, design system, activity diagrams and DFDs; Berke the feasibility, value calculations and decision tables; Emin the React pages and the literature review; and I handled planning, WBS, PERT and Gantt, coordination and this statement. On AI: we used Claude Code, with Opus and Sonnet models, and Kerem used ChatGPT to translate and edit the interview answers and to compute range midpoints. The team made the design decisions and wrote them in the engineering contract first; generated code had to pass the tests; every source was checked by DOI; fact-finding data came from real participants; all calculations can be re-run. Likely question: what did AI not do? Answer: it did not decide scope, rules or collect data.`,
   });
   const rows = [
     ['Member', 'Role', 'Main contribution'],
@@ -744,7 +744,7 @@ function table(slide, rows, x, y, w, colW, o = {}) {
   const rw = SW - MX - rx;
   card(s, rx, TOP, rw, CH - 0.05, 'AI usage statement');
   bullets(s, [
-    'Tool: Claude Code (Opus, Sonnet); no other AI tool',
+    'Tools: Claude Code (Opus, Sonnet); ChatGPT for interview translation',
     'Team decided scope, rules and stack first (CONTRACT.md)',
     'Code must pass the tests',
     'Sources checked by DOI (Crossref)',
@@ -758,14 +758,14 @@ function table(slide, rows, x, y, w, colW, o = {}) {
 {
   const s = newSlide({
     presenter: 'All members',
-    notes: `Thank you for listening. To summarise: LabCore connects reservation, return inspection, fault ticketing and audit in one transactional workflow. Our custom build scored 4.10 in the weighted matrix, the five-year NPV is 122,607 lira with a 26.8 percent ROI on stated assumptions, and 138 automated tests pass. We are honest about limits: no single sign-on, no RFID, local deployment only, and benefit figures that the survey must validate. The code and all documents are in the repository. We are happy to take questions, and each member can answer for their own part: architecture to Aytaç, backend and data to Egemen, requirements to Kerem, tests to İlyas, design to Ertuğrul, calculations to Berke, frontend and literature to Emin, and planning to Deniz.`,
+    notes: `Thank you for listening. To summarise: LabCore connects reservation, return inspection, fault ticketing and audit in one transactional workflow. Our custom build scored 4.10 in the weighted matrix and 138 automated tests pass. We are honest about limits: the five-year NPV is minus 438,847 lira, so the value is intangible, not a saving; there is no single sign-on, no RFID, and deployment is local only. The code and all documents are in the repository. We are happy to take questions, and each member can answer for their own part: architecture to Aytaç, backend and data to Egemen, requirements to Kerem, tests to İlyas, design to Ertuğrul, calculations to Berke, frontend and literature to Emin, and planning to Deniz.`,
   });
   s.addShape(pres.ShapeType.rect, { x: 0, y: 0.1, w: 0.35, h: SH - 0.1, fill: { color: C.accent }, line: { color: C.accent, width: 0 } });
   text(s, 'Thank you', 0.95, 1.2, 11, 1.1, { size: 54, bold: true });
   text(s, 'Questions?', 0.95, 2.35, 11, 0.8, { size: 32, color: C.accent, bold: true });
   const kpi = [
     ['4.10', 'weighted score, custom build'],
-    ['122,607 TRY', '5-year NPV (ROI 26.8 %)'],
+    ['-438,847 TRY', '5-year NPV: value is intangible'],
     ['138', 'automated tests passing'],
   ];
   kpi.forEach(([v, l], i) => stat(s, 0.95 + i * 3.0, 3.5, 2.8, 1.35, v, l, { dark: i === 0 }));

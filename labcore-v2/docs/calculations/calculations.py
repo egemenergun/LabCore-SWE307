@@ -162,7 +162,7 @@ def run_fpa():
         ("Distributed data processing", 1, "Single server and single database; only the SPA runs on the client."),
         ("Performance", 2, "Response time matters but load is low (tens of users); pagination only."),
         ("Heavily used configuration", 1, "Runs locally in Docker on one machine; no hardware constraints."),
-        ("Transaction rate", 2, "About 150 loans/week across four labs, no peak-load requirement."),
+        ("Transaction rate", 2, "About 30 loans/week across four labs (INT-1 midpoint 7.5 per lab x 4), no peak-load requirement."),
         ("Online data entry", 5, "All inputs are entered online through forms and dialogs."),
         ("End-user efficiency", 4, "Role-specific dashboard, filters, tabs and one-click approve/return dialogs."),
         ("Online update", 4, "All five ILFs are updated online, with transactional integrity for the faulty-return workflow."),
@@ -546,36 +546,44 @@ A = dict(   # every assumption: value, unit, rationale
     backup=(200, "TRY/month", "Backup storage and snapshot share"),
     watt=(100, "W", "Server share running 24 h"),
     kwh_price=(6, "TRY/kWh", "Assumed institutional electricity tariff"),
-    loans_wk=(150, "loans/week", "About 4 labs x 35-40 loans/week (to be validated by the survey)"),
-    teach_wk=(28, "weeks/year", "Two 14-week semesters"),
-    min_before=(8, "min/loan", "Paper logbook: availability check, entry at hand-over and at return, signature"),
-    min_after=(3, "min/loan", "System: approve and return dialogs, availability visible"),
-    overdue_pct=(0.12, "of loans", "Share of loans returned late without a system (assumption)"),
-    chase_before=(12, "min/case", "Looking up the logbook, e-mail or phone call"),
-    chase_after=(4, "min/case", "Overdue tab shows the case; one reminder"),
-    fleet_n=(300, "devices", "Fleet across four labs (assumption)"),
-    fleet_val=(8000, "TRY/device", "Average replacement value (assumption)"),
-    loss_pct=(0.04, "of fleet value/year", "Annual loss, theft and unrepaired damage today (assumption)"),
-    loss_cut=(0.35, "reduction", "Accountability through audit log and named borrower"),
-    fault_pct=(0.03, "of loans", "Share of returns found faulty"),
-    coord_before=(25, "min/fault", "Finding a technician, phoning, following up"),
-    coord_after=(5, "min/fault", "Auto-assigned ticket; reassign only if needed"),
-    dup_before=(4, "devices/year", "Replacement or duplicate devices bought because broken or lost items are not tracked"),
-    dup_cut=(0.50, "avoided", "Locked equipment plus ticket turnaround makes broken devices visible"),
-    inv_h=(48, "h/year", "Manual stock-take: 4 labs x 12 h"),
-    inv_cut=(0.50, "reduction", "Live status per asset"),
+    labs=(4, "labs", "Scope assumption: four labs in the first roll-out (section 5.2). INT-1 describes ONE research laboratory, so INT-1 volumes are scaled x4 (scaling assumption, not measured)"),
+    loans_lab=(7.5, "loans/week/lab", "Interview INT-1 Q2: 5-10 loans/week (midpoint 7.5; respondent estimate, research lab)"),
+    loans_wk=(30, "loans/week", "= 4 labs x 7.5 loans/week/lab (INT-1 midpoint, scaled to 4 labs; scaling assumption)"),
+    teach_wk=(28, "weeks/year", "Two 14-week semesters (assumption; conservative if the lab also loans in holidays)"),
+    min_before=(4, "min/loan", "Interview INT-1 Q1: 3-5 min per loan (midpoint 4): check device, record borrower, hand over"),
+    min_after=(3, "min/loan", "ASSUMPTION (no measurement): LabCore saves only about 1 min (25 %) because the existing online booking already shows availability; the saving comes from recording hand-over and return inspection in one screen"),
+    saved_if_no_booking=(2, "min/loan", "Scenario S7 only: minutes after if a lab has NO online booking (FF-S1 Q3: no surveyed student requests equipment online). ASSUMPTION"),
+    overdue_pct=(0.12, "of loans", "ASSUMPTION - no evidence (INT-1 Q9 describes the manual reminder process but gives no rate); not credited in the base case"),
+    chase_before=(12, "min/case", "ASSUMPTION - no evidence: looking up the record, contacting the student"),
+    chase_after=(4, "min/case", "ASSUMPTION - no evidence: overdue list shows the case; one reminder"),
+    fleet_per_lab=(40, "devices/lab", "Interview INT-1 Q3: 30-50 devices (midpoint 40), excluding small equipment"),
+    fleet_n=(160, "devices", "= 4 labs x 40 devices (INT-1 midpoint scaled to 4 labs; scaling assumption)"),
+    fleet_val=(30000, "TRY/device", "DECISION: conservative engineering-lab value, ASSUMPTION (about 30 % of the INT-1 research-lab average of 100,000 TRY/device, because PCR machines and spectrophotometers cost more than typical engineering bench equipment). No engineering-lab inventory data exist. Used only in B3"),
+    fleet_val_int=(100000, "TRY/device", "Interview INT-1 Q4: TRY 3-5 million for 30-50 devices -> midpoint 4,000,000 / 40 = 100,000 TRY/device (RESEARCH lab, illustrative). Shown only as sensitivity scenario S10"),
+    loss_pct=(0.04, "of fleet value/year", "ASSUMPTION - no evidence of any loss/theft rate; not credited in the base case (the interviewed lab already records borrowers via online booking)"),
+    loss_cut=(0.35, "reduction", "ASSUMPTION - no evidence; accountability through audit log and named borrower"),
+    fault_pct=(0.04, "of loans", "Interview INT-1 Q5: 3-5 % of returned devices faulty or damaged (midpoint 4 %; respondent estimate)"),
+    coord_before=(15, "min/fault", "ASSUMPTION - INT-1 Q8 shows the manual route (report to supervisor, record name, inventory number, date, description) but gives no duration"),
+    coord_after=(5, "min/fault", "ASSUMPTION: auto-created and auto-assigned ticket; reassign only if needed"),
+    reh_share=(0.5, "of faulty returns", "ASSUMPTION: share of faulty returns that would otherwise be lent out again before the fault is visible (INT-1 Q10: fault status is not integrated with reservations; FF-S1 Q6: 17/27 = 63.0 % of students received a faulty device at least once)"),
+    reh_min=(10, "min/case", "ASSUMPTION: staff time for a wasted hand-over, the swap to another device and the second return"),
+    inv_h=(48, "h/year", "ASSUMPTION - no evidence: manual stock-take 4 labs x 12 h; not credited in the base case"),
+    inv_cut=(0.50, "reduction", "ASSUMPTION - no evidence: live status per asset"),
     infl=(0.25, "per year", "Wage and price escalation assumed for benefits and operating costs"),
     disc=(0.32, "per year", "Nominal discount rate (see rationale below)"),
     fx=(45, "TRY/USD", "Assumed exchange rate (only for the SaaS alternative's USD subscription)"),
-    saas_usd=(250, "USD/month", "Assumed mid-tier SaaS equipment-checkout plan for about 300 assets and 4 labs"),
+    saas_usd=(250, "USD/month", "Assumed mid-tier SaaS equipment-checkout plan for about 160 assets (4 labs x 40 devices, INT-1 scaled) and 4 labs; price is an assumption, not a vendor quote"),
 )
 
 
+OVR = {}        # temporary scenario overrides of assumptions (used by benefits())
+
+
 def a(k):
-    return A[k][0]
+    return OVR.get(k, A[k][0])
 
 
-def tally(r, g, cum_dev_hours=None, charge_dev=True, ben_factor=1.0, years=5):
+def tally(r, g, cum_dev_hours=None, charge_dev=True, ben_factor=1.0, years=5, ben1=None):
     """Return yearly rows for given discount rate r and escalation g."""
     dev_h = cum_dev_hours if cum_dev_hours is not None else a("students") * a("weeks") * a("h_week")
     dev = dev_h * a("rate_dev") if charge_dev else 0
@@ -583,7 +591,7 @@ def tally(r, g, cum_dev_hours=None, charge_dev=True, ben_factor=1.0, years=5):
     train = a("train_att") * a("train_h") * a("rate_staff") + a("trainers") * a("train_sessions") * a("train_h") * a("rate_dev")
     y0 = dev + cont + a("hw_sw") + train
     ops1 = OPS1["total"]
-    ben1 = BEN1["total"] * ben_factor
+    ben1 = (BEN1["total"] if ben1 is None else ben1) * ben_factor
     rows = [dict(t=0, ben=0.0, cost=y0, net=-y0, df=1.0)]
     for t in range(1, years + 1):
         esc = (1 + g) ** (t - 1)
@@ -612,6 +620,49 @@ def payback(rows, key):
 
 
 OPS1, BEN1 = {}, {}
+
+
+BASE_CREDITED = ("b1", "b4", "b5")     # incremental, evidence-linked benefits credited in the base case
+
+
+def benefits(verbose=False, over=None):
+    """B1..B6 potential values and the base-case credited total. over = assumption overrides for scenarios."""
+    OVR.clear()
+    OVR.update(over or {})
+    try:
+        say = p if verbose else (lambda *x: None)
+        loans = a("loans_wk") * a("teach_wk")
+        say(f"Loans per year = {a('loans_wk')} x {a('teach_wk')} = {loans:g}")
+        b1_min = (a("min_before") - a("min_after")) * loans
+        b1 = b1_min / 60 * a("rate_staff")
+        say(f"B1 Integrated hand-over/return recording (credited): ({a('min_before')} - {a('min_after')}) min x {loans:g} = {b1_min:,.0f} min = {b1_min / 60:.1f} h x {a('rate_staff')} = {m0(b1)} TRY")
+        cases = a("overdue_pct") * loans
+        b2_min = (a("chase_before") - a("chase_after")) * cases
+        b2 = b2_min / 60 * a("rate_staff")
+        say(f"B2 Overdue follow-up (NOT credited, no evidence; existing booking may already flag overdue): {a('overdue_pct')} x {loans:g} = {cases:.0f} cases x ({a('chase_before')} - {a('chase_after')}) min = {b2_min:,.0f} min = {b2_min / 60:.1f} h x {a('rate_staff')} = {m0(b2)} TRY")
+        fleet = a("fleet_n") * a("fleet_val")
+        loss = fleet * a("loss_pct")
+        b3 = loss * a("loss_cut")
+        say(f"B3 Loss/damage (NOT credited, no evidence): fleet = {a('fleet_n')} x {a('fleet_val')} = {m0(fleet)}; loss = {a('loss_pct')} x {m0(fleet)} = {m0(loss)}; saved = {a('loss_cut')} x {m0(loss)} = {m0(b3)} TRY")
+        faults = a("fault_pct") * loans
+        reh = faults * a("reh_share")
+        b4_min = reh * a("reh_min")
+        b4 = b4_min / 60 * a("rate_staff")
+        say(f"B4 Fewer faulty devices handed out (credited): faults = {a('fault_pct')} x {loans:g} = {faults:.1f}; x {a('reh_share')} = {reh:.1f} cases x {a('reh_min')} min = {b4_min:,.0f} min = {b4_min / 60:.1f} h x {a('rate_staff')} = {m0(b4)} TRY")
+        b5_min = (a("coord_before") - a("coord_after")) * faults
+        b5 = b5_min / 60 * a("rate_staff")
+        say(f"B5 Technician coordination (credited): {faults:.1f} faults x ({a('coord_before')} - {a('coord_after')}) min = {b5_min:,.0f} min = {b5_min / 60:.1f} h x {a('rate_staff')} = {m0(b5)} TRY")
+        b6 = a("inv_h") * a("inv_cut") * a("rate_staff")
+        say(f"B6 Stock-take (NOT credited, no evidence): {a('inv_h')} h x {a('inv_cut')} x {a('rate_staff')} = {m0(b6)} TRY")
+        d = dict(b1=b1, b2=b2, b3=b3, b4=b4, b5=b5, b6=b6, loans=loans, cases=cases, faults=faults, reh=reh, fleet=fleet, loss=loss,
+                 b1_min=b1_min, b2_min=b2_min, b4_min=b4_min, b5_min=b5_min)
+        d["total"] = sum(d[k] for k in BASE_CREDITED)
+        d["potential"] = b1 + b2 + b3 + b4 + b5 + b6
+        say(f"Total credited benefit Year 1 (base) = B1 + B4 + B5 = {m0(b1)} + {m0(b4)} + {m0(b5)} = {m0(d['total'])} TRY")
+        say(f"Potential if B2, B3, B6 were also credited = {m0(d['potential'])} TRY (shown as scenario only)")
+        return d
+    finally:
+        OVR.clear()
 
 
 def run_cba():
@@ -650,35 +701,16 @@ def run_cba():
     p(f"  Refresher training = {a('train_att')} x {a('refresh_h')} x {a('rate_staff')} + {a('trainers')} x {a('refresh_h')} x {a('rate_dev')} = {m0(rf)}")
     p(f"  Total operating cost Year 1 = {m0(vm)} + {m0(itc)} + {m0(bk)} + {m0(el)} + {m0(rf)} = {m0(ops)} TRY")
 
-    hdr("f) BENEFITS (TRY/year, Year-1 prices; ESTIMATES based on the stated assumptions)")
-    loans = a("loans_wk") * a("teach_wk")
-    p(f"Loans per year = {a('loans_wk')} x {a('teach_wk')} = {loans}")
-    b1_min = (a("min_before") - a("min_after")) * loans
-    b1 = b1_min / 60 * a("rate_staff")
-    p(f"B1 Staff time per loan: ({a('min_before')} - {a('min_after')}) min x {loans} = {b1_min:,.0f} min = {b1_min / 60:.1f} h x {a('rate_staff')} = {m0(b1)} TRY")
-    cases = a("overdue_pct") * loans
-    b2_min = (a("chase_before") - a("chase_after")) * cases
-    b2 = b2_min / 60 * a("rate_staff")
-    p(f"B2 Overdue follow-up: {a('overdue_pct')} x {loans} = {cases:.0f} cases x ({a('chase_before')} - {a('chase_after')}) min = {b2_min:,.0f} min = {b2_min / 60:.1f} h x {a('rate_staff')} = {m0(b2)} TRY")
-    fleet = a("fleet_n") * a("fleet_val")
-    loss = fleet * a("loss_pct")
-    b3 = loss * a("loss_cut")
-    p(f"B3 Loss/damage: fleet = {a('fleet_n')} x {a('fleet_val')} = {m0(fleet)}; loss = {a('loss_pct')} x {m0(fleet)} = {m0(loss)}; saved = {a('loss_cut')} x {m0(loss)} = {m0(b3)} TRY")
-    b4 = a("dup_before") * a("dup_cut") * a("fleet_val")
-    p(f"B4 Avoided duplicate purchases: {a('dup_before')} x {a('dup_cut')} x {a('fleet_val')} = {m0(b4)} TRY")
-    faults = a("fault_pct") * loans
-    b5_min = (a("coord_before") - a("coord_after")) * faults
-    b5 = b5_min / 60 * a("rate_staff")
-    p(f"B5 Technician coordination: faults = {a('fault_pct')} x {loans} = {faults:.0f}; ({a('coord_before')} - {a('coord_after')}) min x {faults:.0f} = {b5_min:,.0f} min = {b5_min / 60:.1f} h x {a('rate_staff')} = {m0(b5)} TRY")
-    b6 = a("inv_h") * a("inv_cut") * a("rate_staff")
-    p(f"B6 Stock-take: {a('inv_h')} h x {a('inv_cut')} x {a('rate_staff')} = {m0(b6)} TRY")
-    bt = b1 + b2 + b3 + b4 + b5 + b6
-    BEN1.update(dict(b1=b1, b2=b2, b3=b3, b4=b4, b5=b5, b6=b6, total=bt, loans=loans, cases=cases, faults=faults, fleet=fleet, loss=loss,
-                     b1_min=b1_min, b2_min=b2_min, b5_min=b5_min))
-    p(f"Total tangible benefit Year 1 = {m0(b1)} + {m0(b2)} + {m0(b3)} + {m0(b4)} + {m0(b5)} + {m0(b6)} = {m0(bt)} TRY")
-    p("Intangible (not monetised): transparency and accountability, student experience (no queueing/paper), traceable audit trail,")
-    p("  data for purchasing decisions (most-faulty equipment), reduced conflicts over who held a device, KVKK-aligned access control,")
-    p("  skills and portfolio value for the team, foundation for future integrations.")
+    hdr("f) BENEFITS (TRY/year, Year-1 prices; ESTIMATES; INCREMENTAL to the existing online booking)")
+    p("Evidence: INT-1 = lab-staff interview (research laboratory, respondent estimates); FF-S1 = student survey (27 consenting students, self-reported).")
+    p("INT-1 reports that the lab ALREADY has an online reservation system; the gap is that fault/maintenance status is not integrated with it.")
+    p("LabCore is therefore credited only for the integrated return inspection -> automatic fault ticket -> technician assignment -> availability restored,")
+    p("and for fewer faulty devices handed out. Benefits that an existing booking system already provides (availability, borrower record, overdue flag) are NOT counted.")
+    assert a("labs") * a("loans_lab") == a("loans_wk") and a("labs") * a("fleet_per_lab") == a("fleet_n")
+    BEN1.update(benefits(verbose=True))
+    bt = BEN1["total"]
+    p("Intangible (not monetised): transparency and accountability, student experience (visible device status, request status), traceable audit trail,")
+    p("  data for purchasing decisions (most-faulty equipment), KVKK-aligned access control, skills and portfolio value for the team, foundation for future integrations.")
 
     hdr("g) COST-BENEFIT TABLE, NPV, ROI, PAYBACK")
     r, g = a("disc"), a("infl")
@@ -707,32 +739,42 @@ def run_cba():
         p(f"  r={rr * 100:.0f} %: PV benefits={m0(t_['pvb'])} PV costs={m0(t_['pvc'])} NPV={m0(t_['npv'])} ROI={t_['roi'] * 100:.1f} % discounted payback={t_['dpb'] if t_['dpb'] is None else round(t_['dpb'], 2)}")
     # scenario sensitivity
     cocomo_h = R["cocomo"]["inter"]["hours"]
-    scen = [("Base case", tally(r, g)),
-            ("Benefits -30 %", tally(r, g, ben_factor=0.7)),
-            ("No escalation (g = 0)", tally(r, 0.0)),
-            ("Development charged at COCOMO-equivalent hours", tally(r, g, cum_dev_hours=cocomo_h)),
-            ("Student hours not charged (cash view)", tally(r, g, charge_dev=False))]
+    one_lab = benefits(over=dict(labs=1, loans_wk=a("loans_lab"), fleet_n=a("fleet_per_lab")))
+    no_book = benefits(over=dict(min_after=a("saved_if_no_booking")))
+    upper = benefits(over=dict(loans_lab=10, loans_wk=40, fault_pct=0.05, min_before=5, min_after=4))
+    allb = benefits()["potential"]
+    allb_int = benefits(over=dict(fleet_val=a("fleet_val_int")))["potential"]
+    scen = [("S1 Base case (4 labs, incremental benefits B1+B4+B5)", tally(r, g), BEN1["total"]),
+            ("S2 One lab only (INT-1 volumes as measured; same operating cost)", tally(r, g, ben1=one_lab["total"]), one_lab["total"]),
+            ("S3 INT-1 upper bounds (10 loans/week/lab, 5 % faulty, 5 min before)", tally(r, g, ben1=upper["total"]), upper["total"]),
+            ("S4 Benefits -30 %", tally(r, g, ben_factor=0.7), BEN1["total"] * 0.7),
+            ("S5 No escalation (g = 0)", tally(r, 0.0), BEN1["total"]),
+            ("S6 Development charged at COCOMO-equivalent hours", tally(r, g, cum_dev_hours=cocomo_h), BEN1["total"]),
+            ("S7 No existing booking in the engineering labs (2 min after)", tally(r, g, ben1=no_book["total"]), no_book["total"]),
+            ("S8 Cash view: student hours not charged", tally(r, g, charge_dev=False), BEN1["total"]),
+            ("S9 Upside: B2, B3, B6 also credited; fleet 30,000 TRY/device", tally(r, g, ben1=allb), allb),
+            ("S10 Upside as S9 with INT-1 research-lab value 100,000 TRY/device", tally(r, g, ben1=allb_int), allb_int)]
     p("Scenario sensitivity:")
     sc_tab = []
-    for n, t_ in scen:
-        sc_tab.append(dict(name=n, y0=t_["y0"], pvb=t_["pvb"], pvc=t_["pvc"], npv=t_["npv"], roi=t_["roi"], pb=t_["pb"], dpb=t_["dpb"]))
-        p(f"  {n:50s} Y0={m0(t_['y0']):>10s} PVB={m0(t_['pvb']):>10s} PVC={m0(t_['pvc']):>10s} NPV={m0(t_['npv']):>10s} ROI={t_['roi'] * 100:7.1f} % pb={t_['pb'] if t_['pb'] is None else round(t_['pb'], 2)} dpb={t_['dpb'] if t_['dpb'] is None else round(t_['dpb'], 2)}")
-    lo, hi = 0.0, 1.0
-    for _ in range(60):
-        mid = (lo + hi) / 2
-        if tally(r, g, ben_factor=mid)["npv"] > 0:
-            hi = mid
-        else:
-            lo = mid
-    p(f"Break-even benefit level (NPV = 0): {hi * 100:.1f} % of the base-case benefits (i.e. benefits may fall by {100 - hi * 100:.1f} %)")
+    for n, t_, b1y in scen:
+        sc_tab.append(dict(name=n, ben1=b1y, y0=t_["y0"], pvb=t_["pvb"], pvc=t_["pvc"], npv=t_["npv"], roi=t_["roi"], pb=t_["pb"], dpb=t_["dpb"]))
+        p(f"  {n:70s} B1y={m0(b1y):>8s} Y0={m0(t_['y0']):>10s} PVB={m0(t_['pvb']):>10s} PVC={m0(t_['pvc']):>10s} NPV={m0(t_['npv']):>10s} ROI={t_['roi'] * 100:7.1f} % pb={t_['pb'] if t_['pb'] is None else round(t_['pb'], 2)} dpb={t_['dpb'] if t_['dpb'] is None else round(t_['dpb'], 2)}")
+    # break-even: NPV is linear in the benefit factor
+    n0_ = tally(r, g, ben_factor=0.0)["npv"]
+    n1_ = tally(r, g, ben_factor=1.0)["npv"]
+    hi = -n0_ / (n1_ - n0_)
+    be_cash = -tally(r, g, ben_factor=0.0, charge_dev=False)["npv"] / (tally(r, g, charge_dev=False)["npv"] - tally(r, g, ben_factor=0.0, charge_dev=False)["npv"])
+    p(f"Break-even benefit level (NPV = 0): {hi:.1f} x the base-case benefits = {m0(hi * bt)} TRY in Year 1 (base: {m0(bt)} TRY)")
+    p(f"Break-even in the cash view (student hours not charged): {be_cash:.1f} x base = {m0(be_cash * bt)} TRY in Year 1")
+    t36 = tally(0.36, g)
+    p(f"Check at the TCMB policy rate 36 % (22 Oct 2026): PV benefits = {m0(t36['pvb'])}; PV costs = {m0(t36['pvc'])}; NPV = {m0(t36['npv'])}; ROI = {t36['roi'] * 100:.1f} %")
     t7 = tally(r, g, ben_factor=0.7)
-    p(f"Benefits -30 %: total benefit Year 1 = 0.7 x {m0(bt)} = {m0(bt * .7)} TRY")
     R["cba"] = {"assumptions": {k: {"value": v[0], "unit": v[1], "why": v[2]} for k, v in A.items()},
                 "dev_h": dev_h, "dev": dev, "cont": cont, "train_staff": train_staff, "train_tr": train_tr, "train": train, "y0": y0,
                 "ops": {k: round(v, 2) for k, v in OPS1.items()}, "ben": {k: round(v, 2) for k, v in BEN1.items()},
                 "rows": [{k: round(v, 4) for k, v in x.items()} for x in base["rows"]],
                 "pvb": base["pvb"], "pvc": base["pvc"], "npv": base["npv"], "roi": base["roi"], "pb": base["pb"], "dpb": base["dpb"],
-                "rate_tab": rate_tab, "scenarios": sc_tab, "breakeven_ben": hi, "ben_m30_rows": [{k: round(v, 2) for k, v in x.items()} for x in t7["rows"]]}
+                "rate_tab": rate_tab, "scenarios": sc_tab, "breakeven_ben": hi, "breakeven_cash": be_cash, "tcmb36": dict(pvb=t36["pvb"], pvc=t36["pvc"], npv=t36["npv"], roi=t36["roi"], pb=t36["pb"], dpb=t36["dpb"]), "ben_m30_rows": [{k: round(v, 2) for k, v in x.items()} for x in t7["rows"]]}
     with open(os.path.join(HERE, "cost_benefit.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["year", "benefits", "costs", "net", "discount_factor", "pv_benefits", "pv_costs", "pv_net", "cum_net", "cum_pv_net"])
@@ -872,7 +914,8 @@ def main():
     pr = R["pert"]
     p(f"Critical path {' -> '.join(pr['critical_path'])}; TE={pr['TE']:.2f} d; sigma={pr['sigma']:.2f}; Z={pr['z']:.2f}; P={pr['prob'] * 100:.1f} %")
     cb = R["cba"]
-    p(f"NPV={m0(cb['npv'])} ROI={cb['roi'] * 100:.1f} % payback={cb['pb']:.2f} y discounted payback={cb['dpb']:.2f} y")
+    fy = lambda x: "none within 5 y" if x is None else f"{x:.2f} y"
+    p(f"NPV={m0(cb['npv'])} ROI={cb['roi'] * 100:.1f} % payback={fy(cb['pb'])} discounted payback={fy(cb['dpb'])}")
     p(f"Matrix winner {R['matrix']['rank'][0]} = {R['matrix']['totals'][R['matrix']['rank'][0]]:.2f}")
     clean = {k: v for k, v in R.items() if not k.startswith("_")}
     with open(os.path.join(HERE, "results.json"), "w") as f:

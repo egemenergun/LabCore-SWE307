@@ -1,5 +1,7 @@
 # Document Review Template
 
+> **Status (4 Dec 2026).** Reviewed: the posted laboratory rules (poster) and photographs of the laboratory storage and workbenches, stored in `results/photos/`. Not available to the team: logbook (DOC-1), fault reports (DOC-3), inventory list (DOC-4). Findings: the poster (DOC-2) contains access and safety rules only; it has **no loan period, no limit on the number of devices, no overdue rule and no rule on damaged devices**. The cabinet photograph shows no visible asset codes or status labels. The interview (INT-1) adds that faults are recorded by the lab supervisor with device name, inventory number, fault date and description. See report section 5.4.1. Unused rows and the quantitative summary below stay empty on purpose.
+
 **Instrument ID:** FF-D1 · **Purpose:** analyse existing artefacts to learn the real (not the described) process, rules and data. **Reviewers:** two team members. **Privacy:** never copy names, student numbers or phone numbers into the report; photographs must have personal data covered or cropped.
 
 ## 1. Artefacts to request
@@ -22,7 +24,7 @@
 
 **Usage rules (DOC-2)**
 - Maximum loan duration and number of items; who may borrow; penalties.
-- Which rules match our business rules (max 3 active reservations, max 14 days, no loans with overdue items)? Which differ?
+- Which rules match our business rules (max 3 active reservations, max 7 days, no loans with overdue items)? Which differ?
 - Is there any rule about damaged or lost devices?
 
 **Fault reports (DOC-3)**

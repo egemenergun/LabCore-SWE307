@@ -7,12 +7,12 @@ Times are video times (the file starts about 6 s before the first card because o
 | Time | Segment | On screen | Caption / content |
 |---|---|---|---|
 | 0:00-0:13 | Title | `cards/01-title.html` | LabCore, full title, Istinye University, SWE307, Group 18 |
-| 0:13-0:20 | Problem | `cards/02-problem.html` | Unavailable, lost and overdue, damage without follow-up |
+| 0:13-0:20 | Problem | `cards/02-problem.html` | Survey n = 27: 74.1 % unavailable, 59.3 % waited 15+ min, 63.0 % faulty device |
 | 0:20-0:28 | Root causes | `cards/03-fishbone.html` | Fishbone diagram, 24 causes |
 | 0:28-0:35 | Architecture | `cards/04-architecture.html` | Layered architecture diagram, shared contract package |
 | 0:35-0:43 | Tiers | `cards/05-flow.html` | React SPA, Express API, services, PostgreSQL, Docker |
 | 0:43-1:33 | Live demo | Real app | See below |
-| 1:33-1:44 | Value | `cards/06-value.html` | NPV 122,607 TRY, ROI 26.8 %, payback 2.06 / 3.30 yr, decision matrix 4.10 / 5 |
+| 1:33-1:44 | Value | `cards/06-value.html` | NPV −438,847 TRY, ROI −95.8 %, no payback in 5 years, decision matrix 4.10 / 5, intangible value |
 | 1:44-1:50 | Closing | `cards/07-closing.html` | Team names |
 
 Demo steps (live, real data, typed at human speed, caption bar at the bottom):

@@ -74,19 +74,19 @@ describe('reservations: eligibility rules and lifecycle', () => {
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 
-  it('C4: a due date more than 14 days ahead is a 400 validation error', async () => {
+  it('C4: a due date more than 7 days ahead is a 400 validation error', async () => {
     const { agent } = await createStudentAgent(admin);
     const free = await equipmentIdOf(agent, 'LAB-109');
-    const res = await agent.post('/api/reservations').send({ equipmentId: free, purpose: 'Far future', dueAt: inDays(15) }).expect(400);
+    const res = await agent.post('/api/reservations').send({ equipmentId: free, purpose: 'Far future', dueAt: inDays(8) }).expect(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
     expect(await equipmentStatusOf(agent, free)).toBe('available');
   });
 
-  it('C4: a due date within 14 days is accepted', async () => {
+  it('C4: a due date within 7 days is accepted', async () => {
     const { agent } = await createStudentAgent(admin);
     const free = await equipmentIdOf(agent, 'LAB-109');
-    const due = inDays(10);
-    const res = await agent.post('/api/reservations').send({ equipmentId: free, purpose: 'Ten day loan', dueAt: due }).expect(201);
+    const due = inDays(5);
+    const res = await agent.post('/api/reservations').send({ equipmentId: free, purpose: 'Five day loan', dueAt: due }).expect(201);
     expect(new Date(res.body.dueAt).toISOString()).toBe(due);
   });
 

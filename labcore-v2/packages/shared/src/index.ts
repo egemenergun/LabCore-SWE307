@@ -36,7 +36,7 @@ export const BUSINESS_RULES = {
   /** Default loan period when the student does not choose a due date. */
   DEFAULT_LOAN_DAYS: 7,
   /** Maximum loan period a student may request. */
-  MAX_LOAN_DAYS: 14,
+  MAX_LOAN_DAYS: 7,
 } as const;
 
 /* ------------------------------------------------------------------ */

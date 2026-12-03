@@ -18,7 +18,7 @@ The technician repairs the device and resolves the ticket, which makes the devic
 - **Equipment catalogue** with search, filters and per-device reservation/ticket history.
 - **Reservation workflow**:
   - Request, cancel, approve (hand-over), reject with a reason, and return inspection (OK / faulty).
-  - Eligibility rules: the device must be available, the student must have no overdue loans, a student may hold at most 3 active loans, and a loan may last at most 14 days.
+  - Eligibility rules: the device must be available, the student must have no overdue loans, a student may hold at most 3 active loans, and a loan may last at most 7 days.
 - **Fault tickets**: automatic creation and assignment, reassignment, start and resolve with a note.
 - **Dashboard KPIs**: overdue loans, average resolution time and the most fault-prone equipment.
 - **Audit log** of every state change, and user management for the administrator.

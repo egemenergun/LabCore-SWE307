@@ -38,7 +38,7 @@ Any transition not in the tables → **409 CONFLICT**.
 | C1 | Equipment exists and status is `available` | 409 "Equipment is not available" |
 | C2 | Student has **no overdue** loans | 409 "You have overdue equipment; return it first" |
 | C3 | Student has < 3 active (pending+approved) reservations | 409 "Maximum of 3 active reservations reached" |
-| C4 | dueAt (if given) is in the future and ≤ 14 days from now | 400 VALIDATION_ERROR |
+| C4 | dueAt (if given) is in the future and ≤ 7 days from now | 400 VALIDATION_ERROR |
 All true → create reservation (`pending`), equipment → `reserved`. Concurrency is guarded by the partial unique index
 `uq_active_reservation_per_equipment` (a unique violation is mapped to 409).
 

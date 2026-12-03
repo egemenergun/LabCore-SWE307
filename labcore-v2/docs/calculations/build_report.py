@@ -47,7 +47,8 @@ def refs(keys):
         "dennis2015": "A. Dennis, B. H. Wixom, and R. M. Roth, *Systems Analysis and Design*, 6th ed. Hoboken, NJ, USA: Wiley, 2015.",
         "kendall2014": "K. E. Kendall and J. E. Kendall, *Systems Analysis and Design*, 9th ed. Boston, MA, USA: Pearson, 2014.",
         "boehm2000": "B. W. Boehm et al., *Software Cost Estimation with COCOMO II*. Upper Saddle River, NJ, USA: Prentice Hall, 2000.",
-        "kvkk2016": "Law No. 6698 on the Protection of Personal Data, *Official Gazette of the Republic of Türkiye*, no. 29677, 7 Apr. 2016.",
+        "kvkk2016": "Law No. 6698 on the Protection of Personal Data, *Official Gazette of the Republic of Türkiye*, no. 29677, Apr. 7, 2016.",
+        "tcmb2026": "Central Bank of the Republic of Türkiye, \"Press Release on Interest Rates (2026-45),\" Oct. 22, 2026. [Online]. Available: https://www.tcmb.gov.tr/wps/wcm/connect/en/tcmb+en/main+menu/announcements/press+releases/2026/ano2026-45. Accessed: Dec. 1, 2026.",
         "owasp2021": "OWASP Foundation, *OWASP Top 10:2021*, 2021. [Online]. Available: https://owasp.org/Top10/",
     }
     return "\n<!-- refs\n" + "\n".join(f"@{k}: {full[k]}" for k in keys) + "\n-->\n"
@@ -296,7 +297,7 @@ def sec09():
     es = M["esc5"]
     s.append(f"""
 
-**Cost score from computed 5-year TCO.** The cost criterion is not a guess: TCO = initial cost + annual operating cost × Σ(1+g)^(t−1) for t = 1…5, with escalation g = {pc(v('infl'), 0)}, so the sum is {es:.4f}. Rates are those of section 5.11 (developer {v('rate_dev')} TRY/h, IT {v('rate_it')} TRY/h; SaaS fee {v('saas_usd')} USD/month at {v('fx')} TRY/USD, an assumption). Alternatives A1–A3 do not deliver the full benefits of section 5.11, so the benefit side is covered by the fit criterion rather than netted from cost.
+**Cost score from computed 5-year TCO.** The cost criterion is not a guess: TCO = initial cost + annual operating cost × Σ(1+g)^(t−1) for t = 1…5, with escalation g = {pc(v('infl'), 0)}, so the sum is {es:.4f}. Rates are those of section 5.11 (developer {v('rate_dev')} TRY/h, IT {v('rate_it')} TRY/h; SaaS fee {v('saas_usd')} USD/month at {v('fx')} TRY/USD, an assumption). Alternatives A1–A3 do not deliver the full benefits of section 5.11, so the benefit side is covered by the fit criterion rather than netted from cost. The TCO figures do not depend on the benefit inputs; the only input affected by the new fact-finding data is the SaaS plan size (about 160 assets, section 5.11), and the price of 250 USD/month was kept unchanged because it is an assumption, not a vendor quote.
 
 **Table 5.9-7:** Five-year total cost of ownership (TRY, nominal)
 
@@ -330,7 +331,9 @@ Score rule: score = 5 − 4 × (TCO − TCO_min) / (TCO_max − TCO_min), rounde
 
 **Robustness.** With equal weights (simple mean of the seven scores) the result is {', '.join(f"{k} = {M['equal'][k]:.2f}" for k in keys)}; with the weight of workflow fit lowered from 25 % to 15 % (other weights scaled pro rata) it is {', '.join(f"{k} = {M['fit15'][k]:.2f}" for k in keys)}. A4 remains first in both checks, with a margin of {M['totals']['A4'] - M['totals']['A5']:.2f} points over A5 in the base case.
 
-**Final choice and reasons.** A4 is selected because (i) it is the only alternative that implements the transactional faulty-return workflow with automatic assignment exactly as specified (fit score 5); (ii) personal data stays on a university-hosted server (KVKK score 5); (iii) its layered, typed architecture can be extended to more labs and integrations; and (iv) its 5-year TCO of {n0(tr['A4'])} TRY is comparable to A2 and well below A1, while it generates the benefits quantified in section 5.11. A4's weakness is schedule risk (score 3), which is mitigated by building A5 first as iteration 1: the Flask prototype validated the rules, and its code and tests inform A4. A5 itself is rejected as the final system because SQLite's single-writer model and the server-rendered monolith limit concurrency and extensibility (scalability score 2). A1 would be the preferred fallback if the team could not complete A4.
+**Final choice and reasons.** A4 is selected because (i) it is the only alternative that implements the transactional faulty-return workflow with automatic assignment exactly as specified (fit score 5); (ii) personal data stays on a university-hosted server (KVKK score 5); (iii) its layered, typed architecture can be extended to more labs and integrations; and (iv) its 5-year TCO of {n0(tr['A4'])} TRY is comparable to A2 and well below A1, while it generates the benefits quantified in section 5.11 (modest in cash terms; see the economic verdict in sections 5.10.5 and 5.11). A4's weakness is schedule risk (score 3), which is mitigated by building A5 first as iteration 1: the Flask prototype validated the rules, and its code and tests inform A4. A5 itself is rejected as the final system because SQLite's single-writer model and the server-rendered monolith limit concurrency and extensibility (scalability score 2). A1 would be the preferred fallback if the team could not complete A4.
+
+**Evidence limitation (INT-1, FF-S1).** The lab-staff interview INT-1 reports that the interviewed research laboratory *already* has an online reservation system and that its gap is the missing integration of fault, maintenance and calibration status with reservations; the interviewee would rather see the existing system improved than a second reservation system introduced. A sixth option, **extending the existing reservation system**, was therefore not scored in Table 5.9-8: the team has no information on who owns that system, whether it can be extended or what an extension would cost, and scoring it without evidence would be invented data. If the university can extend it cheaply, that option could beat A4 on cost and schedule risk, which is consistent with the modest economic result of section 5.11. The student survey FF-S1 points the other way for the surveyed students (none of the 27 reported requesting equipment through an online system; Q3), so the existing booking system may not cover all engineering laboratories. This must be clarified with the university before deployment.
 
 **Technology-level alternatives considered for A4.**
 
@@ -352,23 +355,25 @@ Score rule: score = 5 − 4 × (TCO − TCO_min) / (TCO_max − TCO_min), rounde
 def sec10():
     cba = CB
     pr = P
+    sc = cba["scenarios"]
+    assert cba["npv"] < 0 and cba["pb"] is None, "5.10 wording assumes a negative base-case NPV"
     s = ["# 5.10 Feasibility Analysis\n"]
     s.append("""## 5.10.1 Operational Feasibility
 
 *Will the system be used, and does it fit how the labs work?* Lab staff already follow the sequence request → approval → hand-over → return → inspection; the system keeps that sequence and enforces it (state machines), so no organisational change is required. Four user groups are affected: students (request and track loans), lab staff (approve, hand over, inspect), technicians (work the assigned tickets) and administrators (users). Role-based screens limit each group to its own tasks (e.g. technicians default to "assigned to me"), which keeps the interface small. Expected resistance is low for staff because the system removes paper logbooks and phone follow-up, and low for students because a request takes one form. A two-hour workshop (cost in section 5.11) and an in-application dashboard cover training. Remaining risks are (i) data entry discipline at the lab desk and (ii) the need to register all devices with asset codes before go-live; both are procedural and are addressed in the roll-out plan.
 
-> **[TEAM INPUT REQUIRED]** Operational feasibility should be supported by the team's own survey and interviews with lab staff (section 5.4): willingness to use the system, current logbook practice and number of loans per week. The figures used in section 5.11 are assumptions until these results are inserted.
+**Evidence.** The interview INT-1 (lab staff, research laboratory; respondent estimates, not audited records) describes the current process: a loan takes 3–5 minutes, 5–10 loans are processed per week, faults are reported to the supervisor and recorded by hand (device, inventory number, date, description), and the device is taken out of service until repaired. The interviewee states that online reservation already exists and that the missing piece is the link between technical condition and reservations ("other users should be able to see faults in advance"). The student survey FF-S1 (27 consenting students, self-reported, not representative) shows demand for the integrated workflow: 20/27 (74.1 %) found equipment unavailable at least once last semester, 17/27 (63.0 %) received faulty equipment at least once, only 10/26 (38.5 %) of those asked got quick feedback after a breakdown, 17/27 (63.0 %) rated willingness to use online booking 4 or 5 and 17/27 (63.0 %) rated online request-status information 4 or 5. Only 4/27 (14.8 %) put "see whether a device is under repair" among their top three features, so students value availability and booking more than repair visibility. The proposed rules (maximum 3 active loans, maximum loan period 7 days, default 7 days) lie inside or at the edge of the ranges suggested by INT-1 (2–3 devices, 3–7 days). LabCore should be introduced as an integrated extension of existing practice rather than as a replacement of working booking, and the interviewed laboratory is a research laboratory, so its volumes are not proof for the engineering laboratories.
 
 **Verdict: feasible.**
 """)
     s.append("""
 ## 5.10.2 Technical Feasibility
 
-*Can the system be built with available technology and skills?* The stack consists of mature, widely documented open-source components: Node.js (≥ 22) with TypeScript, Express 5, PostgreSQL 16, React 19, Vite and Docker. All run on an ordinary university VM (2 vCPU, 4 GB assumed); the expected load of tens of concurrent users and about 4,200 loans per year is trivial for this stack. The team has evidence of technical capability: iteration 1 (Flask/SQLite) implemented the reservation and fault-ticket workflows with automated unit tests before iteration 2 began, validating the business logic and the team's ability to deliver. Skills are covered by the team roles (architecture, backend, frontend, QA, UX). The principal technical risks and mitigations are listed below.
+*Can the system be built with available technology and skills?* The stack consists of mature, widely documented open-source components: Node.js (≥ 22) with TypeScript, Express 5, PostgreSQL 16, React 19, Vite and Docker. All run on an ordinary university VM (2 vCPU, 4 GB assumed); the expected load of tens of concurrent users and about @LOANS@ loans per year is trivial for this stack. The team has evidence of technical capability: iteration 1 (Flask/SQLite) implemented the reservation and fault-ticket workflows with automated unit tests before iteration 2 began, validating the business logic and the team's ability to deliver. Skills are covered by the team roles (architecture, backend, frontend, QA, UX). The principal technical risks and mitigations are listed below.
 
 **Table 5.10-1:** Technical risks
 
-""")
+""".replace("@LOANS@", n0(CB["ben"]["loans"])))
     s.append(tab(["Risk", "Likelihood", "Impact", "Mitigation"], [
         ["Concurrent requests for the same device (race condition)", "Medium", "High", "Partial unique index `uq_active_reservation_per_equipment`; unique violation mapped to HTTP 409"],
         ["Inconsistent state if the faulty-return workflow fails half-way", "Medium", "High", "One database transaction (Unit of Work) for reservation, equipment, ticket and audit entry"],
@@ -391,10 +396,10 @@ def sec10():
         ["Lawfulness and general principles (Art. 4): lawful, fair, accurate, specific, limited and proportionate purpose", "Single purpose: administration of laboratory equipment loans and repairs. Data are not used for any other purpose, profiling or marketing"],
         ["Processing conditions (Art. 5/2)", "Processing is necessary for the university's legitimate interest in managing its property and accountability for loans (Art. 5/2(f)) and for performing the service requested by the student; no consent is relied upon for core processing. To be confirmed by the controller"],
         ["Data minimisation (Art. 4/2(ç))", "Only name, e-mail, student number, role and loan data are stored; no identity number, no address, no phone number"],
-        ["Obligation to inform (Art. 10)", "A privacy notice is shown at first login and in the user guide: purpose, legal basis, recipients (lab staff, technicians, administrators), retention and rights"],
+        ["Obligation to inform (Art. 10)", "A privacy notice (purpose, legal basis, recipients (lab staff, technicians, administrators), retention and rights) is to be provided with the user guide and the account hand-over; an in-application notice is future work (section 5.8.5)"],
         ["Data-subject rights (Art. 11)", "Users can see their own reservations; access, correction and deletion requests are handled through the administrator (UserService) and the audit log shows changes"],
-        ["Data security (Art. 12)", "Role-based access control, bcrypt-hashed passwords, httpOnly session cookie, rate-limited login (10 attempts per 15 minutes per IP), helmet security headers, parameterised queries; HTTPS and encrypted disk are required in the university deployment; backups kept on university storage"],
-        ["Storage limitation and erasure (Art. 7)", "Proposed retention: loan and ticket history for five years after the loan (equipment accountability, to be aligned with the university's records schedule), then anonymised; accounts of graduated students are deactivated and personal fields anonymised on request"],
+        ["Data security (Art. 12)", "Role-based access control, bcrypt-hashed passwords, httpOnly session cookie (`secure` flag configurable through `COOKIE_SECURE`; HTTPS terminates at a reverse proxy in a real deployment), rate-limited login (10 attempts per 15 minutes per IP), helmet security headers, parameterised queries; HTTPS and encrypted disk are required in the university deployment; backups kept on university storage"],
+        ["Storage limitation and erasure (Art. 7)", "Proposed retention (Table 5.8-9): loan and ticket history for two academic years after the return, audit log two years, then anonymised or deleted (to be aligned with the university's records schedule); accounts of departed users are deactivated at once and anonymised one year after leaving; the retention job itself is not yet implemented"],
         ["Transfer abroad (Art. 9)", "None: the server is hosted by the university in Türkiye; no third-party cloud service or analytics. This is the decisive disadvantage of alternative A1 (vendor cloud)"],
         ["Data Controllers' Registry (VERBİS, Art. 16)", "Registration obligations rest with the university as data controller. The system's data inventory (categories, purposes, recipients, retention, security measures) is documented in this section so that the university can update its VERBİS entry; whether a specific exemption applies is for the university to determine"],
     ]))
@@ -413,9 +418,9 @@ The project has a fixed window of ten weeks (28 September – 6 December 2026). 
 
 ## 5.10.5 Economic Feasibility
 
-Section 5.11 quantifies the economics. In the base case the initial investment is {n0(cba['y0'])} TRY, operating cost is {n0(cba['ops']['total'])} TRY per year and tangible benefits are {n0(cba['ben']['total'])} TRY in Year 1 (Year-1 prices). At a {pc(v('disc'), 0)} nominal discount rate, the five-year **NPV is {n0(cba['npv'])} TRY, ROI {pc(cba['roi'])}**, simple payback {cba['pb']:.2f} years and discounted payback {cba['dpb']:.2f} years. The result is sensitive: a 30 % benefit shortfall yields NPV {n0(cba['scenarios'][1]['npv'])} TRY, and the break-even level is {pc(cba['breakeven_ben'])} of the estimated benefits. Because the development cost consists of student course work and the university has no cash outlay beyond training and operation, the cash view is strongly positive (NPV {n0(cba['scenarios'][4]['npv'])} TRY).
+Section 5.11 quantifies the economics. The benefit model credits LabCore only for its *incremental* value over the online booking that the interviewed lab already has (integrated return inspection, automatic fault ticket and technician assignment, fewer faulty devices handed out), using the evidence of INT-1 and FF-S1. In the base case the initial investment is {n0(cba['y0'])} TRY, operating cost is {n0(cba['ops']['total'])} TRY per year and the credited tangible benefit is only {n0(cba['ben']['total'])} TRY in Year 1 (Year-1 prices; {n0(cba['ben']['loans'])} loans per year across four labs). At a {pc(v('disc'), 0)} nominal discount rate the five-year **NPV is {n0(cba['npv'])} TRY and ROI {pc(cba['roi'])}**; the project does not pay back within five years (simple or discounted). At the central-bank policy rate of 36 % the NPV is {n0(cba['tcmb36']['npv'])} TRY. The result is not sensitive to moderate changes: even the INT-1 upper bounds give NPV {n0(sc[2]['npv'])} TRY and the break-even needs benefits of {n0(cba['breakeven_ben'] * cba['ben']['total'])} TRY in Year 1, {cba['breakeven_ben']:.0f} times the credited amount. Excluding the opportunity cost of student labour (cash view) the NPV is still {n0(sc[7]['npv'])} TRY. The investment becomes positive only if assumption-only benefits (loss and damage reduction, overdue follow-up, stock-take; no evidence for any of them) are credited *and* the research-laboratory device value of 100,000 TRY per device is applied to all four labs (NPV {n0(sc[9]['npv'])} TRY); with the conservative engineering-lab value it stays negative (NPV {n0(sc[8]['npv'])} TRY).
 
-**Verdict: economically feasible on the stated assumptions; to be validated with the survey data.**
+**Verdict: not economically feasible as a cash-saving investment on the evidence available.** The measurable staff-time benefit is small because the interviewed lab loans only about 7.5 devices per week and already has online booking. The project is justified, if at all, by its intangible value (traceability, fault visibility for students, a single integrated status, learning value for the team) and by the possibility that the university could avoid asset losses that the team could not quantify. This verdict must be stated openly to the reader and confirmed with measured data from the engineering laboratories.
 
 ## Feasibility Summary
 
@@ -427,7 +432,7 @@ Section 5.11 quantifies the economics. In the base case the initial investment i
         ["Technical", "Mature open-source stack; prototype and tests delivered; modest load", "Concurrency and transaction correctness; team learning curve", "Feasible"],
         ["Legal (KVKK)", "Minimal data, local hosting, RBAC, retention and notice defined; permissive licences", "Controller's confirmation of legal basis and VERBİS position", "Feasible with conditions"],
         ["Schedule", f"TE = {pr['TE']:.1f} d vs {pr['deadline_day']} d; P = {pr['prob'] * 100:.1f} % (analytical), {pr['mc_prob'] * 100:.1f} % (simulated)", "Part-time availability; no slack; merge bias", "Feasible, high risk (little slack)"],
-        ["Economic", f"NPV {n0(cba['npv'])} TRY, ROI {pc(cba['roi'])}, payback {cba['pb']:.1f} y", "Benefit assumptions unvalidated; −21 % benefits breaks even", "Feasible on assumptions"],
+        ["Economic", f"NPV {n0(cba['npv'])} TRY, ROI {pc(cba['roi'])}, no payback within 5 y (credited benefit {n0(cba['ben']['total'])} TRY/y vs operating cost {n0(cba['ops']['total'])} TRY/y)", "Benefits are small because existing online booking is not credited; loss and overdue benefits have no evidence", "Not feasible on cash benefits alone; intangible value only"],
     ]))
     s.append("\n" + refs(["kvkk2016", "owasp2021"]))
     return "\n".join(s)
@@ -439,16 +444,20 @@ def sec11():
     ben = c["ben"]
     ops = c["ops"]
     s = ["# 5.11 Value and Benefit Analysis\n"]
-    s.append("""All amounts are in Turkish lira (TRY). **Every benefit figure is an estimate based on the stated assumptions**; the team's survey and interviews with the labs (section 5.4) will later validate or replace them. All values are computed by `docs/calculations/calculations.py`; a spreadsheet with live formulas (`LabCore_Financials.xlsx`) is provided for what-if analysis.
+    sc = c["scenarios"]
+    assert c["npv"] < 0 and c["pb"] is None, "5.11 wording assumes a negative base-case NPV"
+    s.append("""All amounts are in Turkish lira (TRY). **Every benefit figure is an estimate based on the stated assumptions.** Where real evidence exists it is cited: **INT-1** is the lab-staff interview (one research laboratory; the figures are respondent estimates, not audited records) and **FF-S1** is the student survey (27 consenting students, self-reported, not representative; section 5.4). Midpoints of INT-1 ranges are *scenario inputs*, not measured averages. Assumptions without any evidence are marked **ASSUMPTION** in Table 5.11-1. All values are computed by `docs/calculations/calculations.py`; a spreadsheet with live formulas (`LabCore_Financials.xlsx`) is provided for what-if analysis.
 
-> **[TEAM INPUT REQUIRED]** Replace the assumed values for loans per week, minutes saved per loan, fleet size and fleet value (Table 5.11-1) with the survey results and re-run the script.
+**Scaling and scope.** INT-1 describes one laboratory (7.5 loans/week, 40 devices). The model scales these values to **four labs** (the scope of section 5.2), giving 30 loans/week and 160 devices; the scaling is an assumption. A one-lab scenario (S2) shows the result without scaling.
+
+**Incremental value only.** INT-1 states that the interviewed laboratory already has an online reservation system and that its real gap is that fault, maintenance and calibration status is not integrated with reservations. LabCore is therefore credited only for what a booking system does not already do: return inspection that automatically creates a fault ticket, assigns a technician and restores availability after repair, and fewer faulty devices handed out (FF-S1: 17/27 = 63.0 % of students received faulty equipment at least once). Availability display, borrower records and overdue flags are *not* counted as benefits, and benefits without evidence (loss and damage, overdue follow-up, stock-take) are excluded from the base case and shown only as upside scenarios (Table 5.11-7).
 
 **Table 5.11-1:** Assumptions
 
 """)
     keys = ["rate_dev", "rate_staff", "rate_it", "students", "weeks", "h_week", "contingency", "hw_sw", "train_att", "train_h", "trainers", "train_sessions", "refresh_h",
-            "vm", "it_h", "backup", "watt", "kwh_price", "loans_wk", "teach_wk", "min_before", "min_after", "overdue_pct", "chase_before", "chase_after", "fleet_n", "fleet_val",
-            "loss_pct", "loss_cut", "fault_pct", "coord_before", "coord_after", "dup_before", "dup_cut", "inv_h", "inv_cut", "infl", "disc"]
+            "vm", "it_h", "backup", "watt", "kwh_price", "labs", "loans_lab", "loans_wk", "teach_wk", "min_before", "min_after", "saved_if_no_booking", "overdue_pct", "chase_before", "chase_after",
+            "fleet_per_lab", "fleet_n", "fleet_val", "fleet_val_int", "loss_pct", "loss_cut", "fault_pct", "coord_before", "coord_after", "reh_share", "reh_min", "inv_h", "inv_cut", "infl", "disc", "fx", "saas_usd"]
     s.append(tab(["Assumption", "Value", "Unit", "Rationale"], [[k, AS[k]["value"], AS[k]["unit"], AS[k]["why"]] for k in keys]))
     s.append(f"""
 
@@ -488,33 +497,38 @@ From Year 2 these costs are escalated by {pc(v('infl'), 0)} per year: cost in ye
 
 ## 5.11.2 Tangible and Intangible Benefits
 
-**Tangible benefits (TRY per year, Year-1 prices).** Loans per year = {v('loans_wk')} loans/week × {v('teach_wk')} teaching weeks = **{n0(ben['loans'])}**.
+**Tangible benefits (TRY per year, Year-1 prices).** Loans per year = {v('loans_wk'):g} loans/week (4 labs × {v('loans_lab')} loans/week/lab, INT-1 midpoint) × {v('teach_wk')} teaching weeks = **{n0(ben['loans'])}**. Faulty returns = {pc(v('fault_pct'), 0)} (INT-1: 3–5 %) × {n0(ben['loans'])} = {ben['faults']:.1f} per year.
 
-**Table 5.11-4:** Tangible benefits
+**Table 5.11-4:** Tangible benefits (potential value and the amount credited in the base case)
 
 """)
-    s.append(tab(["ID", "Benefit", "Calculation", "TRY per year"], [
-        ["B1", "Staff time saved per loan (paper logbook vs system)", f"({v('min_before')} − {v('min_after')}) min × {n0(ben['loans'])} loans = {n0(ben['b1_min'])} min = {ben['b1_min'] / 60:.1f} h × {v('rate_staff')} TRY/h", n0(ben["b1"])],
-        ["B2", "Overdue follow-up (automatic overdue flag)", f"{pc(v('overdue_pct'), 0)} × {n0(ben['loans'])} = {ben['cases']:.0f} cases × ({v('chase_before')} − {v('chase_after')}) min = {n0(ben['b2_min'])} min = {ben['b2_min'] / 60:.1f} h × {v('rate_staff')}", n0(ben["b2"])],
-        ["B3", "Reduced equipment loss and damage", f"Fleet = {v('fleet_n')} × {n0(v('fleet_val'))} = {n0(ben['fleet'])}; loss = {pc(v('loss_pct'), 0)} × {n0(ben['fleet'])} = {n0(ben['loss'])}; saved = {pc(v('loss_cut'), 0)} × {n0(ben['loss'])}", n0(ben["b3"])],
-        ["B4", "Faster repair turnaround, avoided duplicate purchases", f"{v('dup_before')} devices × {pc(v('dup_cut'), 0)} × {n0(v('fleet_val'))} TRY", n0(ben["b4"])],
-        ["B5", "Reduced technician coordination time (automatic assignment)", f"{pc(v('fault_pct'), 0)} × {n0(ben['loans'])} = {ben['faults']:.0f} faults × ({v('coord_before')} − {v('coord_after')}) min = {n0(ben['b5_min'])} min = {ben['b5_min'] / 60:.1f} h × {v('rate_staff')}", n0(ben["b5"])],
-        ["B6", "Faster stock-take (live status per asset)", f"{v('inv_h')} h × {pc(v('inv_cut'), 0)} × {v('rate_staff')} TRY/h", n0(ben["b6"])],
-        ["", "**Total tangible benefit, Year 1**", f"{n0(ben['b1'])} + {n0(ben['b2'])} + {n0(ben['b3'])} + {n0(ben['b4'])} + {n0(ben['b5'])} + {n0(ben['b6'])}", f"**{n0(ben['total'])}**"]]))
+    cr = lambda k: n0(ben[k])
+    nc = "0 (not credited)"
+    s.append(tab(["ID", "Benefit (incremental to existing booking)", "Calculation", "Potential TRY/year", "Credited in base case"], [
+        ["B1", "Integrated hand-over and return recording in one screen (INT-1: 4 min per loan today)", f"({v('min_before')} − {v('min_after')}) min × {n0(ben['loans'])} loans = {n0(ben['b1_min'])} min = {ben['b1_min'] / 60:.1f} h × {v('rate_staff')} TRY/h", cr("b1"), cr("b1")],
+        ["B2", "Overdue follow-up (ASSUMPTION; existing booking may already flag overdue)", f"{pc(v('overdue_pct'), 0)} × {n0(ben['loans'])} = {ben['cases']:.0f} cases × ({v('chase_before')} − {v('chase_after')}) min = {n0(ben['b2_min'])} min = {ben['b2_min'] / 60:.1f} h × {v('rate_staff')}", cr("b2"), nc],
+        ["B3", "Reduced equipment loss and damage (ASSUMPTION; no loss rate known)", f"Fleet = {v('fleet_n')} × {n0(v('fleet_val'))} = {n0(ben['fleet'])}; loss = {pc(v('loss_pct'), 0)} × {n0(ben['fleet'])} = {n0(ben['loss'])}; saved = {pc(v('loss_cut'), 0)} × {n0(ben['loss'])}", cr("b3"), nc],
+        ["B4", "Fewer faulty devices handed out (fault status blocks reservations; FF-S1 Q6: 63.0 % received a faulty device)", f"{ben['faults']:.1f} faults × {pc(v('reh_share'), 0)} (ASSUMPTION) = {ben['reh']:.1f} cases × {v('reh_min')} min = {n0(ben['b4_min'])} min = {ben['b4_min'] / 60:.1f} h × {v('rate_staff')}", cr("b4"), cr("b4")],
+        ["B5", "Technician coordination time (automatic ticket and assignment)", f"{ben['faults']:.1f} faults × ({v('coord_before')} − {v('coord_after')}) min = {n0(ben['b5_min'])} min = {ben['b5_min'] / 60:.1f} h × {v('rate_staff')}", cr("b5"), cr("b5")],
+        ["B6", "Faster stock-take (ASSUMPTION; live status per asset)", f"{v('inv_h')} h × {pc(v('inv_cut'), 0)} × {v('rate_staff')} TRY/h", cr("b6"), nc],
+        ["", "**Total, Year 1**", f"Credited: {n0(ben['b1'])} + {n0(ben['b4'])} + {n0(ben['b5'])}", n0(ben["potential"]), f"**{n0(ben['total'])}**"]]))
+    hrs = (ben['b1_min'] + ben['b4_min'] + ben['b5_min']) / 60
     s.append(f"""
 
-Staff-time savings (B1, B2, B5, B6) amount to {n0(ben['b1'] + ben['b2'] + ben['b5'] + ben['b6'])} TRY ({pc((ben['b1'] + ben['b2'] + ben['b5'] + ben['b6']) / ben['total'], 0)} of the total); they are a re-allocation of staff capacity to supervision rather than a cash saving, unless overtime or temporary staff is avoided. B3 and B4 are potential cash savings. From Year 2 the benefits are escalated by {pc(v('infl'), 0)} per year.
+All credited benefits are staff time ({hrs:.1f} h per year across four labs); they are a re-allocation of staff capacity, not a cash saving. The total is small because INT-1 reports a low volume (7.5 loans per week per lab) and because the existing online booking already provides the largest part of what a booking system can give. The minutes after the change (B1, {v('min_after')} min) and the share of faulty returns that would be re-lent (B4) are assumptions without measurement. From Year 2 the benefits are escalated by {pc(v('infl'), 0)} per year.
 
 **Intangible benefits (not monetised).**
 
+* Visibility of devices under repair: a faulty return blocks further reservations, so students do not discover the fault at the lab door (FF-S1: 63.0 % received faulty equipment; only 38.5 % of those asked received quick feedback after a breakdown; 15.4 % received none).
 * Transparency and accountability: every state change is in the audit log, which reduces disputes about who held a device.
-* Better student experience: remote request, visible availability, no paper forms or queueing.
+* One integrated status for reservation, return inspection and repair, which INT-1 names as the biggest problem of the current setup.
 * Data for decisions: the dashboard reports the most-faulty equipment, informing purchasing and maintenance.
 * KVKK-aligned access control and central, secure storage of personal data instead of scattered spreadsheets.
-* Fairness through enforced rules (maximum of three loans, overdue block).
+* Fairness through enforced rules (maximum of three active loans, maximum loan period of 7 days, overdue block).
 * Learning value and portfolio for the team; a base for integration with the university's identity provider.
 
-## 5.11.3 Cost–Benefit Table
+""")
+    s.append(f"""## 5.11.3 Cost–Benefit Table
 
 Cash flow in year t: benefits = {n0(ben['total'])} × 1.25^(t−1), operating costs = {n0(ops['total'])} × 1.25^(t−1); Year 0 holds the initial investment. Discount factor DF = 1 / (1 + r)^t with r = {pc(v('disc'), 0)}.
 
@@ -529,7 +543,9 @@ Cash flow in year t: benefits = {n0(ben['total'])} × 1.25^(t−1), operating co
     s.append("\n\n## 5.11.4 NPV, ROI and Payback Period\n")
     dfs = "; ".join(f"DF{int(x['t'])} = 1/1.32^{int(x['t'])} = {x['df']:.4f}" for x in c["rows"][1:])
     r1 = c["rows"][1]
-    s.append(f"""**Discount rate.** A nominal rate of **{pc(v('disc'), 0)}** is used. Rationale: cash flows are in nominal lira, and Turkish nominal interest rates are high because of high inflation. The central bank policy rate has been far above 25 % in recent years (to be checked against the current published rate); a rate in the low 30s represents the opportunity cost of public funds and is consistent with the {pc(v('infl'), 0)} escalation of wages and prices (the implied real rate is 1.32 / 1.25 − 1 = {(1.32 / 1.25 - 1) * 100:.1f} %). The rate is an assumption and should be compared with the current policy rate when the report is finalised. Sensitivity to 25 % and 40 % is shown below.
+    s.append(f"""**Discount rate.** A nominal rate of **32 %** is used. Rationale: cash flows are in nominal lira, and Turkish nominal interest rates are high because of high inflation. A rate in the low 30s is taken as the opportunity cost of public funds and is consistent with the 25 % escalation of wages and prices (the implied real rate is 1.32 / 1.25 − 1 = 5.6 %). The rate is an assumption, not a published figure. Sensitivity to 25 % and 40 % is shown below.
+
+**Check against the policy rate.** The Central Bank of the Republic of Türkiye lowered its policy rate (the one-week repo auction rate) from 37 % to **36 %** at its Monetary Policy Committee meeting of 22 October 2026, and that rate was still in force on 1 December 2026 [@tcmb2026]. The 32 % used here is below today's policy rate. This is deliberate: the rate is meant to be an average over the five-year horizon, and the policy rate is falling as inflation comes down. Both 32 % and 36 % lie within the 25–40 % sensitivity range. As a direct check, discounting the same cash flows at the current policy rate of 36 % gives PV benefits = {n0(c['tcmb36']['pvb'])} TRY, PV costs = {n0(c['tcmb36']['pvc'])} TRY, **NPV = {n0(c['tcmb36']['npv'])} TRY** and ROI = {n0(c['tcmb36']['npv'])} / {n0(c['tcmb36']['pvc'])} = **{pc(c['tcmb36']['roi'])}**. The investment is therefore not profitable at today's policy rate either; the conclusion does not depend on the discount rate chosen.
 
 **Formulas.**
 
@@ -546,40 +562,45 @@ Cash flow in year t: benefits = {n0(ben['total'])} × 1.25^(t−1), operating co
 
 """)
     rows = c["rows"]
-    k = next(i for i in range(1, 6) if rows[i]["cum"] >= 0 > rows[i - 1]["cum"])
-    kd = next(i for i in range(1, 6) if rows[i]["dcum"] >= 0 > rows[i - 1]["dcum"])
+    assert all(x["cum"] < 0 for x in rows) and all(x["dcum"] < 0 for x in rows)
     s.append(f"""**Payback period.**
 
-* Simple: the cumulative net turns positive in Year {k} (from {n0(rows[k - 1]['cum'])} to {n0(rows[k]['cum'])}). Payback = {k - 1} + {n0(-rows[k - 1]['cum'])} / {n0(rows[k]['net'])} = **{c['pb']:.2f} years** (about {c['pb'] * 12:.0f} months).
-* Discounted: the cumulative PV net turns positive in Year {kd} (from {n0(rows[kd - 1]['dcum'])} to {n0(rows[kd]['dcum'])}). Payback = {kd - 1} + {n0(-rows[kd - 1]['dcum'])} / {n0(rows[kd]['pvn'])} = **{c['dpb']:.2f} years**.
+* Simple: the cumulative net cash flow is still {n0(rows[5]['cum'])} TRY in Year 5 (it falls every year because the operating cost exceeds the credited benefit): there is **no payback within five years**.
+* Discounted: the cumulative PV net is {n0(rows[5]['dcum'])} TRY in Year 5: **no discounted payback within five years**.
 
 **Table 5.11-6:** Sensitivity to the discount rate
 
 """)
     s.append(tab(["Discount rate", "PV benefits", "PV costs", "NPV", "ROI", "Discounted payback (years)"],
-                 [[pc(x["r"], 0), n0(x["pvb"]), n0(x["pvc"]), n0(x["npv"]), pc(x["roi"]), f"{x['dpb']:.2f}"] for x in c["rate_tab"]]))
+                 [[pc(x["r"], 0), n0(x["pvb"]), n0(x["pvc"]), n0(x["npv"]), pc(x["roi"]), "> 5 y" if x["dpb"] is None else f"{x['dpb']:.2f}"] for x in c["rate_tab"]]))
     s.append("\n\n**Table 5.11-7:** Scenario sensitivity (r = 32 %)\n\n")
     s.append(tab(["Scenario", "Year-0 cost", "PV benefits", "PV costs", "NPV", "ROI", "Simple payback", "Discounted payback"],
                  [[x["name"], n0(x["y0"]), n0(x["pvb"]), n0(x["pvc"]), n0(x["npv"]), pc(x["roi"]), "> 5 y" if x["pb"] is None else f"{x['pb']:.2f} y", "> 5 y" if x["dpb"] is None else f"{x['dpb']:.2f} y"] for x in c["scenarios"]]))
     sc = c["scenarios"]
     s.append(f"""
 
-**Interpretation.** With benefits reduced by 30 % (Year-1 benefits {n0(ben['total'] * 0.7)} TRY) the NPV becomes {n0(sc[1]['npv'])} TRY: the project does not pay back within five years in discounted terms, and the break-even level is **{pc(c['breakeven_ben'])}** of the estimated benefits (a shortfall of {pc(1 - c['breakeven_ben'])} is tolerable). Without wage and price escalation the project only just breaks even (NPV {n0(sc[2]['npv'])} TRY). If the development were charged at the COCOMO-equivalent effort of {n0(R['cocomo']['inter']['hours'])} h, the project would not be economically justified (NPV {n0(sc[3]['npv'])} TRY) – this shows that the economic case rests on the low cost of student labour and reuse of existing infrastructure; an external contractor could not deliver it at this price. From the university's cash perspective (student hours not charged) the NPV is {n0(sc[4]['npv'])} TRY. The economic case is therefore **positive but not robust**, and should be confirmed with the survey data, particularly the loans per week (B1, B2, B5) and the loss rate (B3).
+**Interpretation.** The base case is clearly negative: the credited benefit of {n0(ben['total'])} TRY in Year 1 is only {pc(ben['total'] / ops['total'], 0)} of the Year-1 operating cost of {n0(ops['total'])} TRY, so every year adds a loss and the project never pays back. The result does not turn positive in any scenario that is based on evidence: one lab only (S2) gives NPV {n0(sc[1]['npv'])} TRY, the INT-1 upper bounds (S3) {n0(sc[2]['npv'])} TRY, and crediting the full booking benefit as if the engineering labs had no online booking (S7) {n0(sc[6]['npv'])} TRY. Without escalation the NPV is {n0(sc[4]['npv'])} TRY. If the development were charged at the COCOMO-equivalent effort of {n0(R['cocomo']['inter']['hours'])} h (S6), the NPV would be {n0(sc[5]['npv'])} TRY. Even from the university's cash perspective (student hours not charged, S8) the NPV is {n0(sc[7]['npv'])} TRY. Break-even (NPV = 0) requires Year-1 benefits of {n0(c['breakeven_ben'] * ben['total'])} TRY, {c['breakeven_ben']:.1f} times the credited amount (cash view: {n0(c['breakeven_cash'] * ben['total'])} TRY, {c['breakeven_cash']:.1f} times).
+
+The two upside scenarios show where the value would have to come from. If the assumption-only benefits B2, B3 and B6 are also credited (potential {n0(ben['potential'])} TRY per year) with the conservative engineering-lab device value of {n0(v('fleet_val'))} TRY, the NPV is still {n0(sc[8]['npv'])} TRY (S9). Only if, in addition, the research-laboratory device value derived from INT-1 ({n0(v('fleet_val_int'))} TRY per device) is applied to all four labs does the NPV become positive ({n0(sc[9]['npv'])} TRY, simple payback {sc[9]['pb']:.2f} years; S10) – but this rests entirely on a loss rate (4 % of fleet value per year, 35 % reduction) for which the team has **no evidence** and on a device value that INT-1 gives only for a research laboratory. These figures must not be read as an expected result.
+
+**Decision for the report.** Fleet value: the model uses the conservative engineering-lab value of {n0(v('fleet_val'))} TRY per device as its primary figure and shows the INT-1 research-lab value ({n0(v('fleet_val_int'))} TRY = TRY 4 million / 40 devices) as scenario S10, because INT-1 itself warns that its values must not be generalised to engineering laboratories; both values enter only the uncredited benefit B3. The economic case is therefore **negative on measurable, evidence-based benefits**; the project is justified, if at all, by intangible value (section 5.11.2), by its educational purpose and by the possibility of avoided asset losses that the team could not quantify. This conclusion should be confirmed with measured data from the engineering laboratories.
 
 ## 5.11.5 Value Created and for Whom
+
+**Table 5.11-8:** Value created for each stakeholder.
 """)
     s.append(tab(["Stakeholder", "Value created", "Related benefit"], [
-        ["Students", "Check availability and request equipment online; transparent decision; fewer delays when devices are faulty (a device under repair is visible, not discovered at the lab door)", "Intangible; indirect B4"],
-        ["Lab staff", f"Less paperwork and phone follow-up; automatic overdue list; one-click approve and inspection; live stock status", f"B1 {n0(ben['b1'])}, B2 {n0(ben['b2'])}, B6 {n0(ben['b6'])} TRY/year"],
+        ["Students", "Check availability and request equipment online; transparent decision; fewer delays when devices are faulty (a device under repair is visible, not discovered at the lab door)", "Intangible (visible repair status, request status); indirect B4"],
+        ["Lab staff", "Hand-over and return inspection in one screen; faulty returns recorded once and routed automatically", f"B1 {n0(ben['b1'])}, B4 {n0(ben['b4'])} TRY/year"],
         ["Technicians", "Tickets arrive automatically with equipment, reporter and issue description; fair, least-loaded distribution of work", f"B5 {n0(ben['b5'])} TRY/year"],
-        ["Faculty management and university", "Fewer lost or broken devices, avoided duplicate purchases, audit trail, data on most-faulty equipment for purchasing decisions", f"B3 {n0(ben['b3'])}, B4 {n0(ben['b4'])} TRY/year"],
+        ["Faculty management and university", "Audit trail, one integrated status of reservations and faults, data on most-faulty equipment for purchasing decisions; possible avoided losses (not credited)", f"Not credited (B3 potential {n0(ben['b3'])} TRY/year, no evidence)"],
         ["University IT", "A containerised, documented system that stays on university infrastructure; central KVKK-compliant data handling; modest maintenance load", f"Cost: {n0(ops['it'])} TRY/year IT time, accepted"],
         ["The project team", "Practical experience of the full SDLC, a portfolio system and an estimation case study", "Intangible"]]))
     s.append(f"""
 
-**Summary.** On the stated assumptions the system returns about {pc(c['pvb'] / c['pvc'] - 1, 0)} more discounted benefit than discounted cost over five years (ROI {pc(c['roi'])}, NPV {n0(c['npv'])} TRY, payback {c['pb']:.1f} years simple / {c['dpb']:.1f} years discounted). The main value is operational control of equipment and faster fault handling; the main uncertainty is the validation of the loan volume and loss assumptions.
+**Summary.** On the evidence of INT-1 and FF-S1, and crediting LabCore only for its incremental value over the existing online booking, the credited benefit is {n0(ben['total'])} TRY in Year 1 against an operating cost of {n0(ops['total'])} TRY and an initial investment of {n0(c['y0'])} TRY. The five-year NPV is **{n0(c['npv'])} TRY** (ROI {pc(c['roi'])}; NPV {n0(c['tcmb36']['npv'])} TRY at 36 %), and there is no simple or discounted payback within five years. The system is **not justified as a cash-saving investment**; its value is intangible (visible fault status for students, one integrated reservation-and-repair record, traceability, learning value) and depends on validating the loss-related benefits that have no evidence yet.
 """)
-    s.append("\n" + refs(["boehm1981", "pmi2021", "kvkk2016"]))
+    s.append("\n" + refs(["tcmb2026", "boehm1981", "pmi2021", "kvkk2016"]))
     return "\n".join(s)
 
 

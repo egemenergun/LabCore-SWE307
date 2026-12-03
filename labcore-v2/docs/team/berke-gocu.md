@@ -60,7 +60,7 @@ Yıllık 150×28 = 4.200 ödünç. B1 ödünç başına (8−3) dk × 4.200 = 35
 - Dayanıklılık: eşit ağırlık → A1 3,57; A2 3,43; A3 2,71; A4 4,00; A5 3,43. Uyum ağırlığı 25→15: A1 3,40; A2 3,45; A3 2,87; A4 3,98; A5 3,55.
 
 ### 3.7 Karar tabloları
-- **Rezervasyon uygunluğu:** C1 cihaz müsait, C2 gecikmiş ödünç yok, C3 aktif rezervasyon < 3, C4 son tarih gelecekte ve ≤ 14 gün; 2⁴ = 16 kural; yalnız YYYY → rezervasyon oluşturulur (`domain/ReservationEligibilityPolicy.ts`, ilk yanlış koşul kazanır).
+- **Rezervasyon uygunluğu:** C1 cihaz müsait, C2 gecikmiş ödünç yok, C3 aktif rezervasyon < 3, C4 son tarih gelecekte ve ≤ 7 gün; 2⁴ = 16 kural; yalnız YYYY → rezervasyon oluşturulur (`domain/ReservationEligibilityPolicy.ts`, ilk yanlış koşul kazanır).
 - **İade muayenesi:** D1 arızalı, D2 açıklama ≥5 karakter, D3 teknisyen var; 2³ = 8 kural → sadeleştirme sonucu 4 kural (T1 OK: tek başına; T2 arızalı+açıklama yok → 400; T3 arızalı+açıklama+teknisyen → ticket atanır; T4 teknisyen yok → ticket atanmamış).
 
 ### 3.8 Fizibilite

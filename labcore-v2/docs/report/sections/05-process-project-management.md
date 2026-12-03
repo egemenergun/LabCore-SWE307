@@ -162,7 +162,7 @@ Not counted as separate functions: `GET /health` – technical liveness probe, n
 | 2 | Distributed data processing | 1 | Single server and single database; only the SPA runs on the client. |
 | 3 | Performance | 2 | Response time matters but load is low (tens of users); pagination only. |
 | 4 | Heavily used configuration | 1 | Runs locally in Docker on one machine; no hardware constraints. |
-| 5 | Transaction rate | 2 | About 150 loans/week across four labs, no peak-load requirement. |
+| 5 | Transaction rate | 2 | About 30 loans/week across four labs (INT-1 midpoint 7.5 per lab x 4), no peak-load requirement. |
 | 6 | Online data entry | 5 | All inputs are entered online through forms and dialogs. |
 | 7 | End-user efficiency | 4 | Role-specific dashboard, filters, tabs and one-click approve/return dialogs. |
 | 8 | Online update | 4 | All five ILFs are updated online, with transactional integrity for the faulty-return workflow. |
