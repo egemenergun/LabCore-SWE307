@@ -1,0 +1,7 @@
+# Iteration-1 prototype artefacts (regenerated locally)
+__pycache__/
+*.pyc
+labcore.db
+
+# macOS
+.DS_Store

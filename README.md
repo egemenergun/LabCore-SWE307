@@ -4,6 +4,10 @@
 **Institution:** İstinye University  
 **Group:** Group 18 (`LabCore`)
 
+> **The final system is in [`labcore-v2/`](labcore-v2/).** It is a React + Node.js + PostgreSQL application, with the report, slides, video and team notes; see [`labcore-v2/README.md`](labcore-v2/README.md).
+>
+> The files in this root folder (`app.py`, `database.py`, `templates/`, `test_app.py`) are the **iteration-1 prototype** (Flask + SQLite). They are kept unchanged because the report refers to them: the two-iteration process in section 5.5 and alternative A5 in section 5.9. The rest of this page describes that prototype.
+
 ---
 
 ## 1. Project Overview
