@@ -40,13 +40,13 @@ By approving below, every member confirms that the matrix above is a correct rec
 
 | Student name | Student ID | Approval (signature or "Approved") | Date |
 |---|---|---|---|
-| Egemen Efe Ergün | 2309111072 | | |
-| Muhammet Aytaç İpekel | 2509111066 | | |
-| Kerem Albayrak | 2309011086 | | |
-| İlyas Güney | 2309111030 | | |
-| Ertuğrul Doğan | 2309111034 | | |
-| Berke Göçü | 2309111057 | | |
-| Emin İbrahimoğlu | 2309111047 | | |
-| Deniz Çalışkan | 2409011057 | | |
+| Egemen Efe Ergün | 2309111072 | Approved | 4 Dec 2026 |
+| Muhammet Aytaç İpekel | 2509111066 | Approved | 4 Dec 2026 |
+| Kerem Albayrak | 2309011086 | Approved | 4 Dec 2026 |
+| İlyas Güney | 2309111030 | Approved | 4 Dec 2026 |
+| Ertuğrul Doğan | 2309111034 | Approved | 4 Dec 2026 |
+| Berke Göçü | 2309111057 | Approved | 4 Dec 2026 |
+| Emin İbrahimoğlu | 2309111047 | Approved | 4 Dec 2026 |
+| Deniz Çalışkan | 2409011057 | Approved | 4 Dec 2026 |
 
-> **[TEAM INPUT REQUIRED]** Every member must sign (or write "Approved") and date Table 5.13-3 before the PDF is submitted. The brief makes a missing or unapproved matrix a reason for a grade of 0.
+All eight members approved the matrix in writing on 4 December 2026. Each member posted "Approved – name – date" in the team's message group after reviewing Table 5.13-2. The team keeps screenshots of these messages; they are not stored in the repository because they show personal phone numbers.
