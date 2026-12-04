@@ -4,6 +4,8 @@
 
 ### Problem statement
 
+LabCore is the group's **own topic**, not one of the example topics in the project brief. Its scope was set by the group and is defined in section 5.2.2.
+
 The faculty laboratories of İstinye University (B-Block Electronics Lab, A-Block IoT Lab, C-Block Digital Design Lab and C-Block Media Studio) lend measurement instruments, microcontroller kits, AR/VR headsets, media equipment and 3D printers to students. The process is largely manual in the laboratories described by the survey: requests are made in person or through informal channels (five different channels are used, none by more than 25.9 % of the 27 respondents), loans are noted on paper or in spreadsheets, availability is known only by looking at the shelf or asking a colleague, and returned devices are inspected without a standard record. As a consequence, three connected problems appear (the effect analysed in the fishbone diagram of section 5.4.2):
 
 1. **Unavailability.** Students cannot see in advance whether a device is available and may travel to the lab in vain; devices that are lost, overdue or broken are not visible to the next borrower.
