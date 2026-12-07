@@ -18,16 +18,3 @@ The video `LabCore_Group18_Video.webm` has no sound. Maximum length is 2:00; the
 | 1:33 | "The value, honestly: the lab already books online, so the cash saving is small and the five-year net present value is negative. LabCore's value is intangible: no faulty device is lent again, repairs are visible, and every step is traceable. In our decision matrix the custom solution scored 4.10 out of 5." |
 | 1:44 | "Thank you." |
 
-## MP4'e çevirme (gerekirse)
-
-Video `.webm` formatındadır. Teslim sistemi MP4 isterse:
-
-- **HandBrake** (ücretsiz): HandBrake'i açın, `LabCore_Group18_Video.webm` dosyasını sürükleyin. Format olarak "MP4", preset olarak "Fast 1080p30" seçin, kayıt yerini belirleyip "Start Encode" düğmesine basın.
-- **VLC**: Medya menüsünden "Dönüştür / Kaydet" seçin, dosyayı ekleyin ve "Dönüştür / Kaydet" deyin. Profil olarak "Video - H.264 + MP3 (MP4)" seçin, hedef dosyaya `.mp4` uzantılı bir ad verip "Başlat" düğmesine basın.
-
-## Seslendirme ekleme (iMovie veya CapCut)
-
-1. Önce yukarıdaki yöntemle MP4 üretin (iMovie bazı sistemlerde WebM'i doğrudan açmaz; CapCut genelde açar).
-2. **iMovie**: Yeni proje oluşturun, videoyu içe aktarıp zaman çizelgesine sürükleyin. Mikrofon simgesiyle "Seslendirme Kaydet" seçin; videoyu izlerken yukarıdaki metni zamanlamaya uyarak okuyun. Kayıt otomatik olarak zaman çizelgesine eklenir.
-3. **CapCut**: Videoyu ekleyin, alt menüden "Ses" > "Seslendirme" (Voiceover) seçin, kaydı başlatıp metni okuyun. Gerekirse sesi sürükleyerek video ile hizalayın.
-4. Toplam süre 2:00'yi geçmemelidir; dışa aktarırken MP4 seçin.
