@@ -2,7 +2,8 @@
 
 **Course:** SWE307 – Software Systems Analysis and Design (Fall 2026)  
 **Institution:** İstinye University  
-**Group:** Group 18 (`LabCore`)
+**Group:** Group 18 (`LabCore`)  
+**Repository:** <https://github.com/egemenergun/LabCore-SWE307>
 
 > **The final system is in [`labcore-v2/`](labcore-v2/).** It is a React + Node.js + PostgreSQL application, with the report, slides, video and team notes; see [`labcore-v2/README.md`](labcore-v2/README.md).
 >

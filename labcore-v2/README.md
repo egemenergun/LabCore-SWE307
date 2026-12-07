@@ -2,6 +2,8 @@
 
 **SWE307 – Software Systems Analysis and Design (Fall 2026) · İstinye University · Group 18**
 
+**Repository:** <https://github.com/egemenergun/LabCore-SWE307> (this folder: `labcore-v2/`)
+
 LabCore digitises the loan cycle of university laboratory equipment. Students request devices online and lab staff approve the requests and inspect each device when it comes back. When a device is returned **faulty**, a single database transaction:
 
 1. locks the device as *under maintenance*,
@@ -35,7 +37,8 @@ The technician repairs the device and resolves the ticket, which makes the devic
 
 ## Quick start (demo mode: everything in Docker)
 ```bash
-cd labcore-v2
+git clone https://github.com/egemenergun/LabCore-SWE307.git
+cd LabCore-SWE307/labcore-v2
 cp .env.example .env
 docker compose --profile full up -d --build
 # open http://localhost:8080
@@ -78,8 +81,9 @@ e2e               Playwright end-to-end tests and report screenshots
 docs/architecture Engineering contract
 docs/report       Report sections (Markdown), build script → LabCore_Group18_Report.pdf
 docs/diagrams     Diagram sources (Mermaid/HTML) and rendered PNGs
+docs/screenshots  Application screenshots used in the report and as the demo fallback
 docs/calculations FPA, COCOMO, PERT, NPV/ROI/payback, decision matrix (calculations.py, LabCore_Financials.xlsx)
-docs/fact-finding Survey, interview, observation and document-review instruments (+ results)
+docs/fact-finding Fact-finding instruments and results: student survey (n = 27), one lab-staff interview, document review photos
 docs/slides       Presentation deck
 docs/video        2-minute project video and its recording script
 docs/team         Per-member speaking notes and the live-demo script
@@ -92,6 +96,9 @@ python3 -I docs/calculations/calculations.py
 node docs/report/build.mjs           # → docs/report/LabCore_Group18_Report.pdf
 node docs/slides/build-slides.mjs    # → docs/slides/LabCore_Group18_Presentation.pptx
 ```
+
+## AI usage
+AI tools were used in this project and are declared in report section 5.14 (AI Usage Statement). Claude Code was also used to draft the repository documentation (README files and the team speaking notes); each was reviewed by the team.
 
 ## Team (Group 18)
 | Member | Role |

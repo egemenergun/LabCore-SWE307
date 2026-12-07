@@ -90,6 +90,6 @@ Raporun 5.14 bölümünde Claude Code (Opus ve Sonnet modelleri) ve ChatGPT (yal
 
 ## 6. Dürüstlük notu (soru gelirse)
 
-- Fact-finding sonuçları artık raporda (5.4.1): öğrenci anketi n = 27 (1 Aralık 2026), 1 lab personeli görüşmesi (araştırma laboratuvarı; tahmin). Personel anketi ve gözlem **yapılmadı**; sunumda yapılmış gibi anlatmayın. Fayda hesaplarındaki girdiler (görüşme aralıklarının orta noktaları dahil) **senaryo varsayımıdır**, ölçüm değildir; slaytta/hesapta böyle etiketlidir. Ayrıntı için `kerem-albayrak.md`.
+- Fact-finding sonuçları artık raporda (5.4.1). **Yapılanlar:** öğrenci anketi (**yapıldı**, Google Forms, n = 27, 1 Aralık 2026), 1 lab personeli görüşmesi (araştırma laboratuvarı, 3 Aralık 2026; görüşmedeki sayılar katılımcının kendi tahminidir, ölçüm değildir) ve doküman incelemesi (poster ve fotoğraflar). **Yapılmayanlar:** ayrı olarak planlanan lab personeli/teknisyen anketi ve gözlem; sunumda bunları yapılmış gibi anlatmayın. Fayda hesaplarındaki girdiler (görüşme aralıklarının orta noktaları dahil) **senaryo varsayımıdır**, ölçüm değildir; slaytta/hesapta böyle etiketlidir. Ayrıntı için `kerem-albayrak.md`.
 - Güvenlik/KVKK değerlendirmesi ekibin teknik öz değerlendirmesidir, hukuki görüş değildir.
 - Dağıtım yereldir (Docker); TLS, SSO, e-posta bildirimi, RFID kapsam dışıdır.

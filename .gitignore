@@ -5,3 +5,6 @@ labcore.db
 
 # macOS
 .DS_Store
+
+# Office lock files
+~$*

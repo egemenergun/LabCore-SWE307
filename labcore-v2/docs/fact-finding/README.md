@@ -1,6 +1,6 @@
 # Bilgi Toplama (Fact-Finding) Rehberi – LabCore v2
 
-Bu klasör, rapordaki **5.4 Fact-Finding and Requirements Analysis** bölümü için gerçek verilerin nasıl toplanacağını anlatır. **Önemli kural: Anket/görüşme verisi asla uydurulmaz.** Rapordaki `[TEAM INPUT REQUIRED]` kutuları yalnızca gerçek veriyle doldurulur. Not sistemi 0/50/100 olduğu için tek bir eksik alt madde bile puanı yarıya düşürür.
+Bu klasör, rapordaki **5.4 Fact-Finding and Requirements Analysis** bölümünün veri toplama araçlarını (anket, görüşme, gözlem, doküman incelemesi formları) ve toplanan gerçek sonuçları içerir. **Kural: Anket/görüşme verisi asla uydurulmaz.**
 
 ## 0. Durum (4 Aralık 2026): ne yapıldı, ne yapılmadı
 
@@ -13,8 +13,6 @@ Bu klasör, rapordaki **5.4 Fact-Finding and Requirements Analysis** bölümü i
 | Gözlem (FF-O1) | **Yapılmadı** | Yok; `observation-checklist.md` hazırlandı ama kullanılmadı |
 
 Rapor 5.4.1 yalnızca yapılan teknikleri raporlar; yapılmayanlar "planned but not conducted" olarak belirtilir. **Yapılmayan teknikler için asla sonuç uydurmayın.** Aşağıdaki bölümler (1–6) orijinal planı anlatır; 1. tablodaki hedeflerden FF-S2 ve FF-O1 gerçekleşmemiştir, FF-I1'de 2 yerine 1 görüşme yapılmıştır.
-
-**Son teslim tarihi (veri toplama bitişi): 3 Aralık 2026.** Final rapor teslimi 6 Aralık 2026 23:59. Sonuçları rapora işlemek için en az 2 gün bırakılmıştır, tarihi kaçırmayın.
 
 ## 1. Hedef örneklem
 
@@ -60,20 +58,17 @@ Rol dağılımı sadece öneridir; ekip içinde değiştirebilirsiniz, ancak **k
 2. Yanıtlar sekmesindeki **Google E-Tablolar'da görüntüle** > **Dosya > İndir > Virgülle ayrılmış değerler (.csv)** ile CSV indirin.
 3. CSV'de zaman damgası dışında kişisel veri olmadığını kontrol edin. Serbest metin yanıtlarda isim varsa silin.
 
-## 3. Dosyaların konacağı yer: `docs/fact-finding/results/`
+## 3. Dosyalar: `docs/fact-finding/results/`
 
-| Dosya adı (öneri) | İçerik |
+Klasördeki gerçek dosyalar (planlanan personel anketi, gözlem ve logbook dosyaları yoktur, çünkü bu teknikler yapılmadı):
+
+| Dosya | İçerik |
 |---|---|
-| `students-survey-responses.csv` | Öğrenci anketi ham yanıtları (anonim) |
-| `staff-survey-responses.csv` | Personel/teknisyen anketi ham yanıtları |
-| `students-survey-summary.png` | Google Forms özet ekran görüntüsü (öğrenci) |
-| `staff-survey-summary.png` | Google Forms özet ekran görüntüsü (personel) |
-| `interview-INT-1-notes.md`, `interview-INT-2-notes.md` (`INT-3` varsa) | Anonimleştirilmiş görüşme notları |
-| `observation-OBS-1.md` | Doldurulmuş gözlem tablosu ve özeti |
-| `document-review-findings.md` | Doldurulmuş bulgu tablosu |
-| `logbook-sample-anonymised.jpg` | Kişisel verisi kapatılmış logbook fotoğrafı |
-| `form-links.txt` | Form bağlantıları |
-| `analysis.md` veya `analysis.xlsx` | Ortalama, yüzde, medyan hesapları |
+| `student-survey-raw.csv` | Öğrenci anketi ham yanıtları (anonim, Google Forms dışa aktarımı) |
+| `student-survey-results.docx` / `.extract.md` | Öğrenci anketi sonuçları ve analizi (n = 27) |
+| `survey-screenshots/forms-summary-01..19.jpeg` | Google Forms özet ekran görüntüleri |
+| `interview-lab-staff-A.docx` / `.extract.md` | Lab Personeli A görüşme notları (anonim) |
+| `photos/*.jpeg` | Doküman incelemesi: kurallar posteri, dolap ve tezgâh fotoğrafları (kişi içermez) |
 
 ## 4. Raporda saklanacak kanıtlar
 - Anket özet **ekran görüntüleri** (n sayısı görünür olmalı).
@@ -81,8 +76,8 @@ Rol dağılımı sadece öneridir; ekip içinde değiştirebilirsiniz, ancak **k
 - **Kişisel veri içermeyen** logbook/belge fotoğrafları.
 - Tarih, katılımcı sayısı ve kimin yaptığını gösteren kayıt (rapor 5.4.1 tablosu).
 
-## 5. Raporu doldurma
-Dosya `docs/report/sections/04-fact-finding-requirements.md` içinde `> **[TEAM INPUT REQUIRED]**` ile başlayan tüm kutuları bulun (`grep -n "TEAM INPUT REQUIRED" docs/report/sections/*.md`). Her kutuyu gerçek sayı, tarih ve (anonim) alıntıyla değiştirin, kutuyu silin. Ayrıca `02-problem-scope-stakeholders.md` içindeki "baseline" hedeflerini anket sonuçlarıyla güncelleyin.
+## 5. Raporu doldurma (tamamlandı)
+Sonuçlar `docs/report/sections/04-fact-finding-requirements.md` (5.4.1) içine işlendi; raporda `[TEAM INPUT REQUIRED]` kutusu kalmadı. Kontrol için: `grep -n "TEAM INPUT REQUIRED" docs/report/sections/*.md` (çıktı boş olmalı).
 
 ## 6. KVKK hatırlatması
 - Anketlerde ad, numara, e-posta, IP toplanmaz. Görüşmede ad yerine rol kullanılır.
